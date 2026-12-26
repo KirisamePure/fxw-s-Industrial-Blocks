@@ -1,5 +1,7 @@
 package com.kirisamepure.fxwsindustrialblocks.lighting;
 
+import java.util.List;
+
 import io.netty.buffer.ByteBuf;
 import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -28,6 +30,19 @@ public final class LampNetworking {
 		}
 	}
 
+	/** Server to client: all lighthouse lamps around the player, also those in chunks that the client does not have. */
+	public record LighthouseList(List<Lighthouses.Entry> lamps) implements CustomPacketPayload {
+		public static final Type<LighthouseList> TYPE = new Type<>(IndustrialBlocks.id("lighthouse_list"));
+		private static final StreamCodec<ByteBuf, Lighthouses.Entry> ENTRY_CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Lighthouses.Entry::pos,
+				ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), Lighthouses.Entry::state, Lighthouses.Entry::new);
+		public static final StreamCodec<ByteBuf, LighthouseList> CODEC = ENTRY_CODEC.apply(ByteBufCodecs.list()).map(LighthouseList::new, LighthouseList::lamps);
+
+		@Override
+		public Type<LighthouseList> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: the block with new settings. Everything that is not a setting is ignored. */
 	public record UpdateLamp(BlockPos pos, BlockState state) implements CustomPacketPayload {
 		public static final Type<UpdateLamp> TYPE = new Type<>(IndustrialBlocks.id("update_lamp"));
@@ -42,6 +57,7 @@ public final class LampNetworking {
 
 	static void register() {
 		PayloadTypeRegistry.playS2C().register(OpenLampScreen.TYPE, OpenLampScreen.CODEC);
+		PayloadTypeRegistry.playS2C().register(LighthouseList.TYPE, LighthouseList.CODEC);
 		PayloadTypeRegistry.playC2S().register(UpdateLamp.TYPE, UpdateLamp.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateLamp.TYPE, (payload, context) -> update(context.player(), payload));
 	}

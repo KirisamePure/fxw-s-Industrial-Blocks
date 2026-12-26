@@ -2,6 +2,7 @@ package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -16,6 +17,7 @@ import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampStyle;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
+import com.kirisamepure.fxwsindustrialblocks.lighting.Lighthouses;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer.Hit;
 import net.minecraft.client.Minecraft;
@@ -41,14 +43,22 @@ public final class LighthouseEffects {
 	private static final double SPREAD = Math.toRadians(1.8);
 	private static final double START_RADIUS = 0.3;
 	private static final double RAY_SPACING = Math.toRadians(0.4);
+	/** Light that meets a surface at a smaller angle than this (as a sine) does not show. */
+	private static final double GRAZING = 0.12;
 	private static final int MAX_FACES = 2500;
 	private static final float[] COLOR = LampStyle.WHITE.haze;
 
-	private final Map<LampBlockEntity, Beams> lamps = new IdentityHashMap<>();
+	/** In chunks that this client has. */
+	private final Set<LampBlockEntity> loaded = Collections.newSetFromMap(new IdentityHashMap<>());
+	/** Told by the server, for lamps too far away. */
+	private List<Lighthouses.Entry> known = List.of();
+	private ClientLevel knownLevel;
+	private Map<BlockPos, Beams> lamps = Map.of();
 	/** Follows the time of the world, but smoothly: the server corrects it every second, which would make the beams jerk. */
 	private double time;
 
 	private static final class Beams {
+		private BlockState state;
 		private Map<Face, Surface> surfaces = Map.of();
 	}
 
@@ -63,11 +73,16 @@ public final class LighthouseEffects {
 	}
 
 	void add(LampBlockEntity lamp) {
-		lamps.put(lamp, new Beams());
+		loaded.add(lamp);
 	}
 
 	void remove(LampBlockEntity lamp) {
-		lamps.remove(lamp);
+		loaded.remove(lamp);
+	}
+
+	public void receive(ClientLevel level, List<Lighthouses.Entry> entries) {
+		knownLevel = level;
+		known = entries;
 	}
 
 	boolean isEmpty() {
@@ -96,29 +111,48 @@ public final class LighthouseEffects {
 	void tick(Minecraft client) {
 		double behind = client.level.getGameTime() - time;
 		time += Math.abs(behind) > 20 ? behind : 1 + Mth.clamp(behind - 1, -0.05, 0.05);
-		lamps.forEach((blockEntity, beams) -> {
-			BlockState state = blockEntity.getBlockState();
-			if (blockEntity.getLevel() != client.level || !(state.getBlock() instanceof LighthouseBlock) || !state.getValue(LighthouseBlock.ON)) {
-				beams.surfaces = Map.of();
-				return;
+		Map<BlockPos, BlockState> states = new HashMap<>();
+		for (LampBlockEntity lamp : loaded) {
+			if (lamp.getLevel() == client.level) {
+				states.put(lamp.getBlockPos(), lamp.getBlockState());
 			}
-			// All that the beams can meet until the next tick
-			double sweep = Math.toRadians(LighthouseBlock.turn(state)) / 2 + Math.toRadians(0.1);
-			double yaw = Math.toRadians(state.getValue(LighthouseBlock.FACING).toYRot() + time * LighthouseBlock.turn(state) % 360) + sweep;
-			Map<Face, Surface> surfaces = new HashMap<>();
-			trace(client, origin(blockEntity.getBlockPos()), yaw, sweep, beams.surfaces, surfaces);
-			trace(client, origin(blockEntity.getBlockPos()), yaw + Math.PI, sweep, beams.surfaces, surfaces);
-			beams.surfaces = surfaces;
+		}
+		if (knownLevel == client.level) {
+			for (Lighthouses.Entry entry : known) {
+				if (!client.level.isLoaded(entry.pos())) {
+					states.put(entry.pos(), entry.state());
+				}
+			}
+		}
+		Map<BlockPos, Beams> current = new HashMap<>();
+		states.forEach((pos, state) -> {
+			if (state.getBlock() instanceof LighthouseBlock && state.getValue(LighthouseBlock.ON)) {
+				Beams beams = lamps.getOrDefault(pos, new Beams());
+				beams.state = state;
+				// All that the beams can meet until the next tick
+				double sweep = Math.toRadians(LighthouseBlock.turn(state)) / 2 + Math.toRadians(0.1);
+				double yaw = Math.toRadians(state.getValue(LighthouseBlock.FACING).toYRot() + time * LighthouseBlock.turn(state) % 360) + sweep;
+				Map<Face, Surface> surfaces = new HashMap<>();
+				trace(client, origin(pos), yaw, pitch(state), sweep, beams.surfaces, surfaces);
+				trace(client, origin(pos), yaw + Math.PI, pitch(state), sweep, beams.surfaces, surfaces);
+				beams.surfaces = surfaces;
+				current.put(pos, beams);
+			}
 		});
+		lamps = current;
 	}
 
-	private static void trace(Minecraft client, Vec3 origin, double yaw, double sweep, Map<Face, Surface> old, Map<Face, Surface> found) {
+	private static double pitch(BlockState state) {
+		return -Math.toRadians(state.getValue(LighthouseBlock.TILT));
+	}
+
+	private static void trace(Minecraft client, Vec3 origin, double yaw, double pitch, double sweep, Map<Face, Surface> old, Map<Face, Surface> found) {
 		ArrayDeque<Face> open = new ArrayDeque<>();
 		int across = Mth.ceil((SPREAD + sweep) / RAY_SPACING);
 		int above = Mth.ceil(SPREAD / RAY_SPACING);
 		for (int i = -across; i <= across; i++) {
 			for (int j = -above; j <= above; j++) {
-				visit(client, origin, direction(yaw + (SPREAD + sweep) * i / across, SPREAD * j / above), old, found, open);
+				visit(client, origin, direction(yaw + (SPREAD + sweep) * i / across, pitch + SPREAD * j / above), old, found, open);
 			}
 		}
 		// From each face to its neighbours, as far as the beams reach
@@ -134,7 +168,7 @@ public final class LighthouseEffects {
 					double distance = ray.length();
 					double margin = SPREAD + (START_RADIUS + 0.8) / distance;
 					double turned = Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(-ray.x, ray.z) - yaw)));
-					if (Math.abs(Math.asin(ray.y / distance)) < margin && Math.toRadians(turned) < margin + sweep) {
+					if (Math.abs(Math.asin(ray.y / distance) - pitch) < margin && Math.toRadians(turned) < margin + sweep) {
 						visit(client, origin, ray.scale(1 / distance), old, found, open);
 					}
 				}
@@ -143,14 +177,14 @@ public final class LighthouseEffects {
 	}
 
 	private static void visit(Minecraft client, Vec3 origin, Vec3 direction, Map<Face, Surface> old, Map<Face, Surface> found, ArrayDeque<Face> open) {
-		Hit hit = LightTracer.trace(client.level, origin, direction, LighthouseBlock.RANGE);
+		Hit hit = LightTracer.trace(client.level, origin, direction, LighthouseBlock.RANGE, true);
 		if (hit == null) {
 			return;
 		}
 		Face face = new Face(hit.pos(), hit.side(), hit.box());
 		// Light that only grazes a surface, like the ground far away, is not worth it.
 		Vec3 normal = Vec3.atLowerCornerOf(face.side().getUnitVec3i());
-		if (found.containsKey(face) || -normal.dot(direction) < 0.03) {
+		if (found.containsKey(face) || -normal.dot(direction) < GRAZING) {
 			return;
 		}
 		Surface known = old.get(face);
@@ -201,33 +235,29 @@ public final class LighthouseEffects {
 		double view = client.options.getEffectiveRenderDistance() * 16;
 		double fog = Mth.clamp(view / 10, 4, 64);
 		VertexConsumer lit = buffers.getBuffer(LampRenderTypes.LIT_SURFACE);
-		lamps.forEach((blockEntity, beams) -> {
-			if (!beams.surfaces.isEmpty()) {
-				double yaw = Math.toRadians(yaw(blockEntity.getBlockState()));
-				Vec3 origin = origin(blockEntity.getBlockPos());
-				Vec3 axis = direction(yaw, 0);
-				for (Surface surface : beams.surfaces.values()) {
-					Vec3 beam = surface.center.subtract(origin).dot(axis) > 0 ? axis : axis.scale(-1);
-					double away = surface.center.subtract(camera).horizontalDistance();
-					float clear = (float) Mth.clamp((view - away) / fog, 0, 1);
-					if (clear > 0) {
-						surface(lit, pose, surface, origin, beam, camera, clear * (1 - daylight * 0.85F * surface.sky / 15));
-					}
+		lamps.forEach((pos, beams) -> {
+			double yaw = Math.toRadians(yaw(beams.state));
+			Vec3 origin = origin(pos);
+			Vec3 front = direction(yaw, pitch(beams.state));
+			Vec3 back = direction(yaw + Math.PI, pitch(beams.state));
+			for (Surface surface : beams.surfaces.values()) {
+				double away = surface.center.subtract(camera).horizontalDistance();
+				float clear = (float) Mth.clamp((view - away) / fog, 0, 1);
+				if (clear > 0) {
+					Vec3 ray = surface.center.subtract(origin);
+					surface(lit, pose, surface, origin, ray.dot(front) > ray.dot(back) ? front : back, camera, clear * (1 - daylight * 0.85F * surface.sky / 15));
 				}
 			}
 		});
 		buffers.endBatch(LampRenderTypes.LIT_SURFACE);
 
 		VertexConsumer haze = buffers.getBuffer(LampRenderTypes.BEAM);
-		for (LampBlockEntity blockEntity : lamps.keySet()) {
-			BlockState state = blockEntity.getBlockState();
-			if (blockEntity.getLevel() == client.level && state.getBlock() instanceof LighthouseBlock && state.getValue(LighthouseBlock.ON)) {
-				float dark = 1 - daylight * 0.85F * client.level.getBrightness(LightLayer.SKY, blockEntity.getBlockPos()) / 15;
-				double yaw = Math.toRadians(yaw(state));
-				beam(client, haze, pose, blockEntity.getBlockPos(), yaw, camera, dark);
-				beam(client, haze, pose, blockEntity.getBlockPos(), yaw + Math.PI, camera, dark);
-			}
-		}
+		lamps.forEach((pos, beams) -> {
+			float dark = 1 - daylight * 0.85F * client.level.getBrightness(LightLayer.SKY, pos) / 15;
+			double yaw = Math.toRadians(yaw(beams.state));
+			beam(client, haze, pose, pos, yaw, pitch(beams.state), camera, dark);
+			beam(client, haze, pose, pos, yaw + Math.PI, pitch(beams.state), camera, dark);
+		});
 		buffers.endBatch(LampRenderTypes.BEAM);
 	}
 
@@ -263,22 +293,30 @@ public final class LighthouseEffects {
 		}
 		double off = ray.subtract(beam.scale(along)).length() / (START_RADIUS + along * Math.tan(SPREAD));
 		double facing = -normal.dot(beam);
-		if (off >= 1 || facing <= 0) {
+		if (off >= 1 || facing <= GRAZING) {
 			return 0;
 		}
 		double edge = 1 - off * off;
 		double far = along / LighthouseBlock.RANGE;
-		return edge * edge * (3 - 2 * edge) * Math.sqrt(facing) * (1 - 0.7 * far * far);
+		return edge * edge * (3 - 2 * edge) * Math.sqrt((facing - GRAZING) / (1 - GRAZING)) * (1 - 0.7 * far * far);
 	}
 
-	private static void beam(Minecraft client, VertexConsumer buffer, PoseStack.Pose pose, BlockPos pos, double yaw, Vec3 camera, float strength) {
+	/** Each segment of the beam ends where it meets something, so light goes past an obstacle that covers a part of it. */
+	private static double length(Minecraft client, LampBeam beam, int segment) {
+		Vec3 direction = LampEffects.around(beam.axis(), beam.right(), beam.up(), segment, Math.tan(SPREAD) * 0.8).normalize();
+		Hit hit = LightTracer.trace(client.level, beam.origin(), direction, LighthouseBlock.RANGE, true);
+		return hit == null ? LighthouseBlock.RANGE : hit.distance();
+	}
+
+	private static void beam(Minecraft client, VertexConsumer buffer, PoseStack.Pose pose, BlockPos pos, double yaw, double pitch, Vec3 camera, float strength) {
 		Vec3 origin = origin(pos);
-		Vec3 axis = direction(yaw, 0);
-		LampBeam beam = new LampBeam(pos, origin, axis, new Vec3(-axis.z, 0, axis.x), new Vec3(0, 1, 0), SPREAD, LighthouseBlock.RANGE, 0);
-		Hit hit = LightTracer.trace(client.level, origin, axis, LighthouseBlock.RANGE);
-		double length = hit == null ? LighthouseBlock.RANGE : hit.distance();
+		Vec3 axis = direction(yaw, pitch);
+		Vec3 right = direction(yaw + Math.PI / 2, 0);
+		LampBeam beam = new LampBeam(pos, origin, axis, right, right.cross(axis), SPREAD, LighthouseBlock.RANGE, 0);
 		Vec3 from = origin.subtract(camera);
-		LampEffects.cone(buffer, pose, beam, from, 0.2, Math.tan(SPREAD), length, LighthouseBlock.RANGE, 12, COLOR, strength * 0.4F);
+		// Never thinner than a few pixels, or the beam of a distant lighthouse would start as a broken line.
+		double start = Math.max(0.2, from.length() * 0.002);
+		LampEffects.cone(buffer, pose, beam, from, start, Math.tan(SPREAD), segment -> length(client, beam, segment), LighthouseBlock.RANGE, 20, COLOR, strength * 0.5F, 1);
 
 		// A flash when the beam passes the camera, as seen from ships
 		Vec3 view = from.scale(-1);
@@ -287,8 +325,8 @@ public final class LighthouseEffects {
 			double angle = Math.acos(Mth.clamp(view.dot(axis) / distance, -1, 1));
 			double flash = Math.max(0, 1 - angle / (SPREAD * 3));
 			double glow = Math.max(0, Math.cos(angle));
-			LampEffects.glare(buffer, pose, from.add(view.scale(0.6 / distance)), 0.6 + glow * 0.8 + flash * flash * (3 + distance * 0.14), COLOR,
-					(float) ((0.12 + 0.28 * glow + 0.6 * flash) * (0.3 + 0.7 * strength)));
+			LampEffects.glare(buffer, pose, from.add(view.scale(0.6 / distance)), 1.2 + distance * 0.012 + glow * 0.8 + flash * flash * (3 + distance * 0.14), COLOR,
+					(float) ((0.2 + 0.25 * glow + 0.6 * flash) * (0.3 + 0.7 * strength)));
 		}
 	}
 }

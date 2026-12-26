@@ -4,6 +4,8 @@ import com.kirisamepure.fxwsindustrialblocks.SoundBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.SoundBlockNetworking.OpenScreen;
 import com.kirisamepure.fxwsindustrialblocks.SoundBlocks;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampEffects;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LampNetworking.LighthouseList;
+import com.kirisamepure.fxwsindustrialblocks.client.lighting.LighthouseEffects;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampRenderer;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampScreen;
 import com.kirisamepure.fxwsindustrialblocks.client.sound.SoundBlockSounds;
@@ -46,6 +48,7 @@ public final class IndustrialBlocksClient implements ClientModInitializer {
 				context.client().setScreen(new SoundBlockScreen(payload.pos(), payload.settings(), context.client().level)));
 
 		BlockEntityRenderers.register(LightingBlocks.LAMP_BLOCK_ENTITY, LampRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(LighthouseList.TYPE, (payload, context) -> LighthouseEffects.INSTANCE.receive(context.client().level, payload.lamps()));
 		ClientTickEvents.END_CLIENT_TICK.register(LampEffects.INSTANCE::tick);
 		WorldRenderEvents.BEFORE_TRANSLUCENT.register(LampEffects.INSTANCE::render);
 		ClientPlayNetworking.registerGlobalReceiver(OpenLampScreen.TYPE, (payload, context) -> {

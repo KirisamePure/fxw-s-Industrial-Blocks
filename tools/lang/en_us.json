@@ -34,5 +34,7 @@
   "screen.fxw-s-industrial-blocks.lamp.turned": "Turned 90°",
   "block.fxw-s-industrial-blocks.lighthouse_lamp": "Lighthouse Lamp",
   "block.fxw-s-industrial-blocks.led_tube_light": "LED Tube Light",
-  "block.fxw-s-industrial-blocks.rusted_led_tube_light": "Rusted LED Tube Light"
+  "block.fxw-s-industrial-blocks.rusted_led_tube_light": "Rusted LED Tube Light",
+  "screen.fxw-s-industrial-blocks.lamp.tilt": "Tilt down",
+  "screen.fxw-s-industrial-blocks.lamp.tilt.value": "%s°"
 }

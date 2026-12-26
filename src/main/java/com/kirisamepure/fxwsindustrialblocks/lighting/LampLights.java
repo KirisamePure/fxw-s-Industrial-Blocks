@@ -23,6 +23,8 @@ public final class LampLights {
 	private static final Map<ServerLevel, LampLights> LEVELS = new WeakHashMap<>();
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	private static final int MAX_RANGE_CHUNKS = 3;
+	private static final int AROUND_SPACING = 8;
+	private static final int AROUND_DEPTH = 64;
 
 	private final Map<BlockPos, Map<BlockPos, Integer>> cellsByLamp = new HashMap<>();
 	private final Map<BlockPos, Map<BlockPos, Integer>> lampsByCell = new HashMap<>();
@@ -47,6 +49,47 @@ public final class LampLights {
 	/** Works out again what the lamp lights up. Also repairs light blocks that something else replaced. */
 	static void refresh(ServerLevel level, LampBeam beam) {
 		of(level).set(level, beam.lamp(), cells(level, beam));
+	}
+
+	/** Light on the ground and the water all around a lighthouse, however high it stands. */
+	static void refreshAround(ServerLevel level, BlockPos lamp, boolean on) {
+		Map<BlockPos, Integer> cells = new HashMap<>();
+		for (int ring = 1; on && ring <= 4; ring++) {
+			int count = ring * 6;
+			for (int i = 0; i < count; i++) {
+				double angle = Math.PI * 2 * i / count;
+				Vec3 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+				double distance = ring * AROUND_SPACING;
+				LightTracer.Hit wall = LightTracer.trace(level, Vec3.atCenterOf(lamp), direction, distance);
+				if (wall == null) {
+					down(level, BlockPos.containing(Vec3.atCenterOf(lamp).add(direction.scale(distance))), ring < 3 ? 15 : 17 - ring, ring == 1, cells);
+				}
+			}
+		}
+		of(level).set(level, lamp, cells);
+	}
+
+	/** @param air also put lights into the air on the way down, for the tower */
+	private static void down(ServerLevel level, BlockPos from, int light, boolean air, Map<BlockPos, Integer> cells) {
+		BlockPos free = null;
+		for (int i = 0; i < AROUND_DEPTH; i++) {
+			BlockPos cell = from.below(i);
+			if (!level.isLoaded(cell)) {
+				return;
+			}
+			BlockState state = level.getBlockState(cell);
+			if (state.isAir() || state.is(LightingBlocks.LAMP_LIGHT)) {
+				free = cell;
+				if (air && i % AROUND_SPACING == 0) {
+					cells.put(cell, light);
+				}
+			} else if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level, cell).isEmpty()) {
+				if (free != null) {
+					cells.put(free, light);
+				}
+				return;
+			}
+		}
 	}
 
 	/** The block entity is gone: either the lamp was removed or its chunk is unloaded. That is only known later. */

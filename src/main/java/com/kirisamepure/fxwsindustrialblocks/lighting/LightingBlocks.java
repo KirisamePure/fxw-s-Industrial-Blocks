@@ -48,6 +48,7 @@ public final class LightingBlocks {
 				.build());
 		LampLights.register();
 		LampNetworking.register();
+		Lighthouses.register();
 	}
 
 	private static BlockBehaviour.Properties metal() {

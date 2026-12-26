@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntToDoubleFunction;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -41,7 +42,7 @@ public final class LampEffects {
 	private static final double VIEW_DISTANCE = 160;
 	private static final int RETRACE_INTERVAL = 40;
 	private static final int TRACES_PER_TICK = 4;
-	private static final int SEGMENTS = 24;
+	static final int SEGMENTS = 24;
 	private static final float GLOW = 0.2F;
 	private static final float GLOW_SHADERS = 0.08F;
 
@@ -255,7 +256,7 @@ public final class LampEffects {
 		boolean strong = beam.range() > 16;
 		double length = strong ? 11 : 2.2;
 		Vec3 from = beam.origin().subtract(camera);
-		cone(buffer, pose, beam, from, strong ? 0.27 : 0.08, Math.tan(beam.halfAngle()) * 0.65, length, length, 4, color, strength * 0.22F);
+		cone(buffer, pose, beam, from, strong ? 0.27 : 0.08, Math.tan(beam.halfAngle()) * 0.65, segment -> length, length, 4, color, strength * 0.22F, 2);
 
 		// Glare, stronger when looking into the lamp.
 		Vec3 view = from.scale(-1);
@@ -269,19 +270,26 @@ public final class LampEffects {
 	/**
 	 * The side of a cone of light, fading out along the beam and where it is seen edge-on, so that it has no hard outline.
 	 *
-	 * @param length where the beam ends
+	 * @param length where the beam ends, for each segment of its side
 	 * @param reach where it would have faded out completely
+	 * @param falloff 1 for even fading, more if most of the light is lost early
 	 */
-	static void cone(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, double start, double spread, double length, double reach,
-			int rings, float[] color, float alpha) {
+	static void cone(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, double start, double spread, IntToDoubleFunction length, double reach,
+			int rings, float[] color, float alpha, double falloff) {
+		double[] lengths = new double[SEGMENTS + 1];
+		for (int i = 0; i <= SEGMENTS; i++) {
+			lengths[i] = i == SEGMENTS ? lengths[0] : length.applyAsDouble(i);
+		}
 		for (int i = 0; i < SEGMENTS; i++) {
 			for (int ring = 0; ring < rings; ring++) {
-				double near = length * ring * ring / (rings * rings);
-				double far = length * (ring + 1) * (ring + 1) / (rings * rings);
-				haze(buffer, pose, beam, from, i, near, start + near * spread, reach, spread, color, alpha);
-				haze(buffer, pose, beam, from, i + 1, near, start + near * spread, reach, spread, color, alpha);
-				haze(buffer, pose, beam, from, i + 1, far, start + far * spread, reach, spread, color, alpha);
-				haze(buffer, pose, beam, from, i, far, start + far * spread, reach, spread, color, alpha);
+				double near = (double) (ring * ring) / (rings * rings);
+				double far = (double) ((ring + 1) * (ring + 1)) / (rings * rings);
+				double left = lengths[i];
+				double right = lengths[i + 1];
+				haze(buffer, pose, beam, from, i, near * left, start + near * left * spread, reach, spread, color, alpha, falloff);
+				haze(buffer, pose, beam, from, i + 1, near * right, start + near * right * spread, reach, spread, color, alpha, falloff);
+				haze(buffer, pose, beam, from, i + 1, far * right, start + far * right * spread, reach, spread, color, alpha, falloff);
+				haze(buffer, pose, beam, from, i, far * left, start + far * left * spread, reach, spread, color, alpha, falloff);
 			}
 		}
 	}
@@ -306,15 +314,15 @@ public final class LampEffects {
 	}
 
 	private static void haze(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, int segment, double along, double radius,
-			double reach, double spread, float[] color, float alpha) {
+			double reach, double spread, float[] color, float alpha, double falloff) {
 		Vec3 point = around(from.add(beam.axis().scale(along)), beam.right(), beam.up(), segment, radius);
 		Vec3 normal = around(beam.axis().scale(-spread), beam.right(), beam.up(), segment, 1).normalize();
 		double edge = Math.abs(normal.dot(point.normalize()));
 		double fade = 1 - along / reach;
-		vertex(buffer, pose, point, color, (float) (alpha * fade * fade * edge * edge));
+		vertex(buffer, pose, point, color, (float) (alpha * Math.pow(fade, falloff) * edge * edge));
 	}
 
-	private static Vec3 around(Vec3 center, Vec3 right, Vec3 up, int segment, double radius) {
+	static Vec3 around(Vec3 center, Vec3 right, Vec3 up, int segment, double radius) {
 		double angle = Math.PI * 2 * segment / SEGMENTS;
 		return center.add(right.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius));
 	}

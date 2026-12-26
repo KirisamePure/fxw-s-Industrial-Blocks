@@ -35,6 +35,8 @@
   "block.fxw-s-industrial-blocks.lighthouse_lamp": "灯塔灯",
   "block.fxw-s-industrial-blocks.led_tube_light": "LED 灯管",
   "block.fxw-s-industrial-blocks.rusted_led_tube_light": "锈蚀的 LED 灯管",
+  "screen.fxw-s-industrial-blocks.lamp.tilt": "俯角",
+  "screen.fxw-s-industrial-blocks.lamp.tilt.value": "%s°",
   "block.fxw-s-industrial-blocks.assembler_sound_block": "组装机声音方块",
   "subtitles.fxw-s-industrial-blocks.assembler": "组装机：运转",
   "block.fxw-s-industrial-blocks.arc_furnace_sound_block": "电弧炉声音方块",

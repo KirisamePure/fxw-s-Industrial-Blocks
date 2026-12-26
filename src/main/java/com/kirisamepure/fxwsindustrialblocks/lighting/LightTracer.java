@@ -28,6 +28,12 @@ public final class LightTracer {
 	/** @return null if nothing is hit within range, or if the ray starts inside a block */
 	@Nullable
 	public static Hit trace(Level level, Vec3 from, Vec3 direction, double range) {
+		return trace(level, from, direction, range, false);
+	}
+
+	/** @param unloaded whether light passes through chunks that are not loaded, as if they were empty */
+	@Nullable
+	public static Hit trace(Level level, Vec3 from, Vec3 direction, double range, boolean unloaded) {
 		BlockPos.MutableBlockPos pos = BlockPos.containing(from).mutable();
 		int stepX = direction.x > 0 ? 1 : -1;
 		int stepY = direction.y > 0 ? 1 : -1;
@@ -48,12 +54,13 @@ public final class LightTracer {
 			// Long rays mostly cross empty sections, which are only looked at once.
 			long key = SectionPos.asLong(pos);
 			if (key != sectionKey) {
-				if (!level.isLoaded(pos)) {
+				boolean loaded = level.isLoaded(pos);
+				if (!loaded && !unloaded) {
 					return null;
 				}
 				sectionKey = key;
-				section = level.getChunkAt(pos).getSection(level.getSectionIndex(pos.getY()));
-				if (section.hasOnlyAir()) {
+				section = loaded ? level.getChunkAt(pos).getSection(level.getSectionIndex(pos.getY())) : null;
+				if (section != null && section.hasOnlyAir()) {
 					section = null;
 				}
 			}

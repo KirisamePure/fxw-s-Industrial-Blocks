@@ -13,6 +13,7 @@ import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
 
 /** The lighthouse lamp between two walls, 200 and 60 blocks away. */
@@ -27,6 +28,21 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 			run(world, "gamemode creative @a", "time set 18000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "tp @a 0.5 -60 12.5 180 0");
 			world.getClientWorld().waitForChunksRender();
 			lighthouse(context, world);
+		}
+		context.waitTicks(40);
+		TestWorldSave save;
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			run(world, "gamemode creative @a", "time set 18000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "tp @a 0.5 -60 12.5 180 0");
+			island(context, world);
+			save = world.getWorldSave();
+		}
+		context.waitTicks(40);
+		try (TestSingleplayerContext world = save.open()) {
+			context.waitFor(client -> LighthouseEffects.INSTANCE.litFaces() > 60, 200);
+			check(!lampLoaded(world), "the lamp should not be loaded");
+			// Removed far away: the beams go out here too
+			run(world, "forceload add 0 -300", "setblock 0 -40 -300 air");
+			context.waitFor(client -> LighthouseEffects.INSTANCE.litFaces() == 0, 200);
 		}
 	}
 
@@ -76,7 +92,11 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 		context.waitFor(client -> LighthouseEffects.INSTANCE.litFaces() > 60, 200);
 		context.clickScreenButton("options.off");
 		context.waitTicks(5);
-		check(!state(world, new BlockPos(0, -50, 0)).getValue(LighthouseBlock.ON) && light(world, 0, -50, 0) == 0, "the lighthouse is still on");
+		check(!state(world, new BlockPos(0, -50, 0)).getValue(LighthouseBlock.ON), "the lighthouse is still on");
+		context.waitTicks(20);
+		for (int x = 0; x <= 32; x += 4) {
+			check(light(world, x, -60, 5) == 0 && light(world, x, -50, 0) == 0, "light left behind at " + x);
+		}
 		check(context.computeOnClient(client -> LighthouseEffects.INSTANCE.litFaces()) == 0, "the beams are still there");
 		context.clickScreenButton("gui.done");
 		context.waitForScreen(null);
@@ -86,5 +106,44 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 			client.options.renderDistance().set(before);
 			client.options.broadcastOptions();
 		});
+	}
+
+	private static boolean lampLoaded(TestSingleplayerContext world) {
+		return world.getServer().computeOnServer(server -> server.overworld().isLoaded(new BlockPos(0, -40, -300)));
+	}
+
+	/** A lamp 300 blocks away, in a chunk that nobody has loaded, and walls near the player. */
+	private static void island(ClientGameTestContext context, TestSingleplayerContext world) {
+		run(world, "forceload add -48 -348 48 -252");
+		context.waitTicks(60);
+		run(world, "fill -4 -60 -304 4 -41 -296 stone_bricks", "fill 9 -60 -320 24 -60 -280 water", "setblock 0 -40 -300 " + MOD + "lighthouse_lamp[facing=south,speed=0,tilt=3]",
+				"fill -20 -60 -4 -6 -50 -4 bricks", "fill -5 -60 -20 6 -48 -20 white_concrete", "fill 7 -60 -2 16 -54 -2 oak_planks");
+		// Until the water has stopped flowing
+		context.waitTicks(100);
+		check(light(world, 0, -60, -290) >= 8 && light(world, 28, -59, -300) >= 8 && light(world, 20, -59, -300) >= 8,
+				"light around the lighthouse: " + light(world, 0, -60, -290) + " " + light(world, 28, -59, -300) + " on water " + light(world, 20, -59, -300));
+		run(world, "forceload remove all");
+		for (int i = 0; i < 30 && lampLoaded(world); i++) {
+			context.waitTicks(20);
+		}
+		check(!lampLoaded(world), "the lamp is still loaded");
+		check(context.computeOnClient(client -> !client.level.isLoaded(new BlockPos(0, -40, -100))), "the chunks in between should be missing");
+		int faces = context.computeOnClient(client -> LighthouseEffects.INSTANCE.litFaces());
+		check(faces > 60, "the distant lighthouse lights only " + faces + " faces");
+		view(context, world, "island-walls", "12 -54 -52 12 0");
+		view(context, world, "island-high", "30 -40 30 150 8");
+		run(world, "forceload add 0 -300", "setblock 0 -40 -300 " + MOD + "lighthouse_lamp[facing=south,speed=1,tilt=3]");
+		context.waitTicks(20);
+		run(world, "forceload remove all");
+		view(context, world, "island-turning-1", "12 -54 40 175 -4");
+		context.waitTicks(100);
+		view(context, world, "island-turning-2", "30 -45 30 165 0");
+		run(world, "forceload add -48 -348 48 -252");
+		context.waitTicks(20);
+		run(world, "setblock 0 -40 -300 " + MOD + "lighthouse_lamp[facing=south,speed=0,tilt=3]", "tp @a 30 -35 -260");
+		context.waitTicks(100);
+		view(context, world, "island-lamp", "45 -30 -262 128 18");
+		run(world, "forceload remove all", "tp @a 0.5 -60 12.5 180 0");
+		context.waitTicks(100);
 	}
 }

@@ -35,6 +35,8 @@
   "block.fxw-s-industrial-blocks.lighthouse_lamp": "Lighthouse Lamp",
   "block.fxw-s-industrial-blocks.led_tube_light": "LED Tube Light",
   "block.fxw-s-industrial-blocks.rusted_led_tube_light": "Rusted LED Tube Light",
+  "screen.fxw-s-industrial-blocks.lamp.tilt": "Tilt down",
+  "screen.fxw-s-industrial-blocks.lamp.tilt.value": "%s°",
   "block.fxw-s-industrial-blocks.assembler_sound_block": "Assembler Sound Block",
   "subtitles.fxw-s-industrial-blocks.assembler": "Assembler runs",
   "block.fxw-s-industrial-blocks.arc_furnace_sound_block": "Arc Furnace Sound Block",
