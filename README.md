@@ -1,8 +1,10 @@
 # fxw-s-Industrial-Blocks
 
-Minecraft **1.21.10** / Fabric 模组：外观取自 GregTech（GTNH）机器、会循环播放对应机器运行声的装饰方块。
+Minecraft **1.21.10** / Fabric 模组：外观取自 GregTech（GTNH）机器、会循环播放对应机器运行声的装饰方块，以及工业风的灯具。
 
-## 功能
+## 声音方块
+
+物品栏：`fxw-s-Industrial-Blocks-Sound`
 
 - 67 个声音方块，每种机器循环音对应一个，例如 *Assembler Sound Block*、*Electric Blast Furnace Sound Block*。
 - 贴图取自 GT5-Unofficial 中对应多方块主机，停止和运行时不同，运行指示会发光；主面朝向放置者。
@@ -17,6 +19,21 @@ Minecraft **1.21.10** / Fabric 模组：外观取自 GregTech（GTNH）机器、
   | 红石控制 | 忽略 / 有信号时运行 / 无信号时运行 | 忽略 |
 
 - 声音属于“方块”音量分类。
+
+## 灯具
+
+物品栏：`fxw-s-Industrial-Blocks-Lighting`
+
+- **高压钠灯**：工地、隧道用的强光灯，向前打出锥形光束，最远 40 格。
+  - 创造模式右键设置黄光 / 白光和照射角度（0°、15°、30°、45°、60°、75°、90°，0° 为水平，90° 为垂直向下），灯头随角度转动。
+  - 相邻的高压钠灯会在背后连成一排，也会连接灯杆，以及上方、下方、背后的实心方块。
+  - 手持高压钠灯点击已有的高压钠灯，会沿用它的朝向、颜色和角度，方便成排摆放。
+- **路灯**：装在墙面上的小灯，在前方路面投下光斑。创造模式右键设置黄光 / 白光。墙被拆掉时会掉落。
+- **灯杆**：上下相连，立在方块上时出现底座，可与上下左右的高压钠灯相连。
+
+照明是真实的方块光，会被方块挡住，也能阻止怪物生成。它由光束落点处不可见的 `lamp_light` 方块提供，拆掉灯后自动消失。
+原版光照没有颜色，黄 / 白色调由客户端叠加在被照亮的表面上。
+设置都保存在方块状态里，命令也能用，例如 `/setblock ~ ~ ~ fxw-s-industrial-blocks:high_pressure_sodium_lamp[facing=south,angle=60,color=white]`。
 
 ## Sound Physics Remastered 联动
 
@@ -49,7 +66,7 @@ Minecraft **1.21.10** / Fabric 模组：外观取自 GregTech（GTNH）机器、
 ./gradlew runClientGameTest -PsoundPhysics
 ```
 
-增删方块：改 `tools/generate_assets.py` 里的表和 `SoundBlocks.IDS`，然后重新生成素材：
+增删方块：改 `tools/generate_assets.py` 里的表和 `SoundBlocks.IDS`，然后重新生成素材（灯具的贴图和模型在 `tools/generate_lighting.py`，会一并生成）：
 
 ```bash
 python3 tools/generate_assets.py /path/to/GT5-Unofficial
@@ -57,5 +74,5 @@ python3 tools/generate_assets.py /path/to/GT5-Unofficial
 
 ## 许可
 
-代码为 MIT。贴图和音效来自 GT5-Unofficial（LGPL-3.0-or-later），其中 5 个音效源自 IndustrialCraft 2，
+代码和灯具素材为 MIT。声音方块的贴图和音效来自 GT5-Unofficial（LGPL-3.0-or-later），其中 5 个音效源自 IndustrialCraft 2，
 **公开发布前请先看 [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md)**。

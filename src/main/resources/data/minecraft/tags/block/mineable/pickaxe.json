@@ -66,6 +66,9 @@
     "fxw-s-industrial-blocks:research_station_sound_block",
     "fxw-s-industrial-blocks:quantum_computer_sound_block",
     "fxw-s-industrial-blocks:active_transformer_sound_block",
-    "fxw-s-industrial-blocks:space_elevator_sound_block"
+    "fxw-s-industrial-blocks:space_elevator_sound_block",
+    "fxw-s-industrial-blocks:high_pressure_sodium_lamp",
+    "fxw-s-industrial-blocks:street_light",
+    "fxw-s-industrial-blocks:lamp_pole"
   ]
 }

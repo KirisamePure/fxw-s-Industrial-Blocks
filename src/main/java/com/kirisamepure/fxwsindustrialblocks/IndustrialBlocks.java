@@ -1,5 +1,6 @@
 package com.kirisamepure.fxwsindustrialblocks;
 
+import com.kirisamepure.fxwsindustrialblocks.lighting.LightingBlocks;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -17,5 +18,6 @@ public final class IndustrialBlocks implements ModInitializer {
 	public void onInitialize() {
 		SoundBlocks.register();
 		SoundBlockNetworking.register();
+		LightingBlocks.register();
 	}
 }

@@ -5,7 +5,7 @@
 	"name": "fxw-s-Industrial-Blocks tests",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["com.kirisamepure.fxwsindustrialblocks.test.SoundBlockClientTest"]
+		"fabric-client-gametest": ["com.kirisamepure.fxwsindustrialblocks.test.SoundBlockClientTest", "com.kirisamepure.fxwsindustrialblocks.test.LightingClientTest"]
 	},
 	"depends": {
 		"fxw-s-industrial-blocks": "*"

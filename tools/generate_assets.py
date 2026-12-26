@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import generate_lighting
+
 MOD = "fxw-s-industrial-blocks"
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -282,7 +284,10 @@ def main():
     dump(OUT / "sounds.json", sounds)
     dump(OUT / "lang/en_us.json", en)
     dump(OUT / "lang/zh_cn.json", zh)
-    dump(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:{i}_sound_block" for i in ids]})
+    dump(DATA / "minecraft/tags/block/mineable/pickaxe.json", {
+        "values": [f"{MOD}:{i}_sound_block" for i in ids] + [f"{MOD}:{i}" for i in generate_lighting.BLOCKS]})
+    shutil.rmtree(OUT / "textures/entity", ignore_errors=True)
+    generate_lighting.generate(OUT, DATA)
     with ThreadPoolExecutor() as pool:
         list(pool.map(convert_sound, jobs))
     assets.frame(GT + "MACHINE_HEATPROOFCASING").resize((128, 128), Image.NEAREST).save(OUT / "icon.png")

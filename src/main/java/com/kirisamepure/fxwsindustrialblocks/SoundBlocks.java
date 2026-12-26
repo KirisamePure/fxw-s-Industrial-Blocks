@@ -115,7 +115,7 @@ public final class SoundBlocks {
 				FabricBlockEntityTypeBuilder.create(SoundBlockEntity::new, BLOCKS.toArray(Block[]::new)).build());
 
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, IndustrialBlocks.id("sound_blocks"), FabricItemGroup.builder()
-				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID))
+				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".sound"))
 				.icon(() -> new ItemStack(BLOCKS.getFirst()))
 				.displayItems((parameters, output) -> BLOCKS.forEach(output::accept))
 				.build());

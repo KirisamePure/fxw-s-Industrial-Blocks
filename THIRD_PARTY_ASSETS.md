@@ -1,6 +1,7 @@
 # Third-party assets
 
-The code of this mod is MIT (see `LICENSE`). Its textures and sounds are **not** covered by that licence.
+The code of this mod is MIT (see `LICENSE`). The textures and sounds of its sound blocks are
+**not** covered by that licence; the lighting blocks are original and are.
 
 They come from [GT5-Unofficial](https://github.com/GTNewHorizons/GT5-Unofficial) (commit `8dd6579`), which is
 distributed under the GNU Lesser General Public License v3 or later (`licenses/LGPL-3.0.txt`), and were changed by

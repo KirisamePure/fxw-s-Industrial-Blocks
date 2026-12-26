@@ -1,0 +1,65 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_pole"
+      }
+    },
+    {
+      "when": {
+        "base": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_pole_base"
+      }
+    },
+    {
+      "when": {
+        "cap": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_pole_cap"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_arm",
+        "y": 0,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_arm",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_arm",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/lamp_arm",
+        "y": 270,
+        "uvlock": true
+      }
+    }
+  ]
+}

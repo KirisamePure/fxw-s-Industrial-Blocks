@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "color=yellow,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/street_light_yellow",
+      "y": 0
+    },
+    "color=yellow,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/street_light_yellow",
+      "y": 90
+    },
+    "color=yellow,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/street_light_yellow",
+      "y": 180
+    },
+    "color=yellow,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/street_light_yellow",
+      "y": 270
+    },
+    "color=white,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/street_light_white",
+      "y": 0
+    },
+    "color=white,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/street_light_white",
+      "y": 90
+    },
+    "color=white,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/street_light_white",
+      "y": 180
+    },
+    "color=white,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/street_light_white",
+      "y": 270
+    }
+  }
+}
