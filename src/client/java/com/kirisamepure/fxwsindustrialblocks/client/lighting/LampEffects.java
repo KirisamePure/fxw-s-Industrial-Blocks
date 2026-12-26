@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Face;
@@ -25,6 +26,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4fStack;
+import org.joml.Quaternionf;
 
 /**
  * What block light cannot do: colour. Tints the surfaces in the cone of each lamp and draws the haze in the beam.
@@ -40,10 +43,14 @@ public final class LampEffects {
 	/** Factors for the colour that is already on the screen. */
 	private static final float[] YELLOW_TINT = {1.98F, 1.3F, 0.45F};
 	private static final float[] WHITE_TINT = {1.6F, 1.75F, 1.95F};
+	/** Shader packs already show block light much brighter. */
+	private static final float[] YELLOW_TINT_SHADERS = {1.45F, 0.98F, 0.4F};
+	private static final float[] WHITE_TINT_SHADERS = {0.98F, 1.08F, 1.24F};
 	private static final float[] YELLOW_HAZE = {1.0F, 0.66F, 0.22F};
 	private static final float[] WHITE_HAZE = {0.82F, 0.92F, 1.0F};
 
 	private static final float GLOW = 0.2F;
+	private static final float GLOW_SHADERS = 0.08F;
 
 	private final Map<LampBlockEntity, Lamp> lamps = new IdentityHashMap<>();
 	private Map<Long, List<Patch>> sections = Map.of();
@@ -137,19 +144,40 @@ public final class LampEffects {
 		sections = result;
 	}
 
+	/** Without a shader pack: in the middle of the world, so that water and fog in front stay in front. */
 	public void render(WorldRenderContext context) {
+		if (!ShaderPackCompat.active() && context.consumers() instanceof MultiBufferSource.BufferSource buffers) {
+			draw(context.matrices().last(), buffers, false);
+		}
+	}
+
+	/**
+	 * A shader pack replaces the shaders of everything in the world and knows nothing of these effects, they would
+	 * be lost. So they are drawn onto its finished picture.
+	 */
+	public void renderAfterShaderPack() {
+		if (!lamps.isEmpty() && ShaderPackCompat.active()) {
+			Minecraft client = Minecraft.getInstance();
+			Matrix4fStack modelView = RenderSystem.getModelViewStack();
+			modelView.pushMatrix();
+			modelView.rotation(client.gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf()));
+			draw(new PoseStack().last(), client.renderBuffers().bufferSource(), true);
+			modelView.popMatrix();
+		}
+	}
+
+	private void draw(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, boolean shaders) {
 		Minecraft client = Minecraft.getInstance();
-		if (lamps.isEmpty() || client.level == null || !(context.consumers() instanceof MultiBufferSource.BufferSource buffers)) {
+		if (lamps.isEmpty() || client.level == null) {
 			return;
 		}
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		Vec3 look = new Vec3(client.gameRenderer.getMainCamera().getLookVector());
-		PoseStack.Pose pose = context.matrices().last();
 		// 0 at night, 1 at noon
 		float daylight = Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
 
-		pools(buffers, LampRenderTypes.POOL, pose, camera, look, daylight);
-		pools(buffers, LampRenderTypes.GLOW, pose, camera, look, daylight);
+		pools(buffers, LampRenderTypes.POOL, pose, camera, look, daylight, shaders);
+		pools(buffers, LampRenderTypes.GLOW, pose, camera, look, daylight, shaders);
 
 		VertexConsumer beams = buffers.getBuffer(LampRenderTypes.BEAM);
 		for (Lamp lamp : lamps.values()) {
@@ -160,7 +188,7 @@ public final class LampEffects {
 		buffers.endBatch(LampRenderTypes.BEAM);
 	}
 
-	private void pools(MultiBufferSource.BufferSource buffers, RenderType type, PoseStack.Pose pose, Vec3 camera, Vec3 look, float daylight) {
+	private void pools(MultiBufferSource.BufferSource buffers, RenderType type, PoseStack.Pose pose, Vec3 camera, Vec3 look, float daylight, boolean shaders) {
 		VertexConsumer buffer = buffers.getBuffer(type);
 		sections.forEach((key, patches) -> {
 			Vec3 center = Vec3.atCenterOf(SectionPos.of(key).center()).subtract(camera);
@@ -169,7 +197,7 @@ public final class LampEffects {
 			if (distance < VIEW_DISTANCE && center.dot(look) > -14) {
 				float fade = (float) Mth.clamp((VIEW_DISTANCE - distance) / 32, 0, 1);
 				for (Patch patch : patches) {
-					pool(buffer, pose, patch, camera, fade * (1 - daylight * 0.9F * patch.sky / 15), type == LampRenderTypes.GLOW);
+					pool(buffer, pose, patch, camera, fade * (1 - daylight * 0.9F * patch.sky / 15), type == LampRenderTypes.GLOW, shaders);
 				}
 			}
 		});
@@ -180,7 +208,7 @@ public final class LampEffects {
 		return 1 - daylight * 0.9F * level.getBrightness(LightLayer.SKY, beam.lamp()) / 15;
 	}
 
-	private static void pool(VertexConsumer buffer, PoseStack.Pose pose, Patch patch, Vec3 camera, float strength, boolean glow) {
+	private static void pool(VertexConsumer buffer, PoseStack.Pose pose, Patch patch, Vec3 camera, float strength, boolean glow, boolean shaders) {
 		for (int i = 0; i < 4; i++) {
 			float yellow = patch.yellow[i];
 			float white = patch.white[i];
@@ -190,16 +218,18 @@ public final class LampEffects {
 			Vec3 at = patch.corners[i].subtract(camera);
 			if (glow) {
 				buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(Mth.lerp(share, WHITE_HAZE[0], YELLOW_HAZE[0]),
-						Mth.lerp(share, WHITE_HAZE[1], YELLOW_HAZE[1]), Mth.lerp(share, WHITE_HAZE[2], YELLOW_HAZE[2]), amount * GLOW);
+						Mth.lerp(share, WHITE_HAZE[1], YELLOW_HAZE[1]), Mth.lerp(share, WHITE_HAZE[2], YELLOW_HAZE[2]), amount * (shaders ? GLOW_SHADERS : GLOW));
 				continue;
 			}
 			buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(
-					tint(amount, share, 0), tint(amount, share, 1), tint(amount, share, 2), 1.0F);
+					tint(amount, share, 0, shaders), tint(amount, share, 1, shaders), tint(amount, share, 2, shaders), 1.0F);
 		}
 	}
 
-	private static float tint(float amount, float yellow, int channel) {
-		return Mth.lerp(amount, 1, Mth.lerp(yellow, WHITE_TINT[channel], YELLOW_TINT[channel])) / 2;
+	private static float tint(float amount, float yellow, int channel, boolean shaders) {
+		float[] whiteTint = shaders ? WHITE_TINT_SHADERS : WHITE_TINT;
+		float[] yellowTint = shaders ? YELLOW_TINT_SHADERS : YELLOW_TINT;
+		return Mth.lerp(amount, 1, Mth.lerp(yellow, whiteTint[channel], yellowTint[channel])) / 2;
 	}
 
 	private static void beam(VertexConsumer buffer, PoseStack.Pose pose, Lamp lamp, Vec3 camera, float strength) {
@@ -208,7 +238,7 @@ public final class LampEffects {
 		boolean strong = beam.range() > 16;
 		double length = strong ? 11 : 2.2;
 		double start = strong ? 0.27 : 0.08;
-		double spread = Math.tan(beam.halfAngle()) * 0.8;
+		double spread = Math.tan(beam.halfAngle()) * 0.65;
 		Vec3 from = beam.origin().subtract(camera);
 		Vec3 view = from.scale(-1);
 

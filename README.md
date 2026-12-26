@@ -35,6 +35,13 @@ Minecraft **1.21.10** / Fabric 模组：外观取自 GregTech（GTNH）机器、
 原版光照没有颜色，黄 / 白色调由客户端叠加在被照亮的表面上。
 设置都保存在方块状态里，命令也能用，例如 `/setblock ~ ~ ~ fxw-s-industrial-blocks:high_pressure_sodium_lamp[facing=south,angle=60,color=white]`。
 
+### Sodium 与光影
+
+- **Sodium**：外观与原版一致。
+- **Iris 光影包**：光影包会替换世界里的着色器，所以开启光影时，灯光的颜色、光锥和光晕改为画在光影合成后的画面上，亮度也相应降低。
+  已在 Sodium 0.7.3、Iris 1.9.7 下用 Complementary Reimagined r5.10.1 和 BSL v10.1.10 测试。
+  限制：开光影时，这些效果会画在水面、玻璃和雾的上层，隔着浓雾看会比周围略亮。
+
 ## Sound Physics Remastered 联动
 
 可选，装上即生效，设置界面底部会显示联动状态。
