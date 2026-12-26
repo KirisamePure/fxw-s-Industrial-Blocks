@@ -227,7 +227,7 @@ public final class LighthouseEffects {
 		return new Quad(corners, u, v, (tint >> 16 & 255) / 255.0F, (tint >> 8 & 255) / 255.0F, (tint & 255) / 255.0F);
 	}
 
-	void draw(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float daylight) {
+	void drawSurfaces(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float daylight) {
 		if (lamps.isEmpty()) {
 			return;
 		}
@@ -250,15 +250,31 @@ public final class LighthouseEffects {
 			}
 		});
 		buffers.endBatch(LampRenderTypes.LIT_SURFACE);
+	}
 
+	void drawBeams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float daylight) {
+		if (lamps.isEmpty()) {
+			return;
+		}
 		VertexConsumer haze = buffers.getBuffer(LampRenderTypes.BEAM);
 		lamps.forEach((pos, beams) -> {
 			float dark = 1 - daylight * 0.85F * client.level.getBrightness(LightLayer.SKY, pos) / 15;
 			double yaw = Math.toRadians(yaw(beams.state));
 			beam(client, haze, pose, pos, yaw, pitch(beams.state), camera, dark);
 			beam(client, haze, pose, pos, yaw + Math.PI, pitch(beams.state), camera, dark);
+			lamp(haze, pose, origin(pos).subtract(camera), dark);
 		});
 		buffers.endBatch(LampRenderTypes.BEAM);
+	}
+
+	/** The lamp itself. It grows with the distance, so that it is a big spot of light from any distance. */
+	private static void lamp(VertexConsumer buffer, PoseStack.Pose pose, Vec3 from, float strength) {
+		double distance = from.length();
+		if (distance > 1) {
+			double size = 1.5 + distance * 0.17;
+			float alpha = (float) Mth.clamp(0.45 + distance / 100, 0, 1) * (0.25F + 0.75F * strength);
+			LampEffects.spot(buffer, pose, from.scale(1 - 0.6 / distance), size, COLOR, alpha);
+		}
 	}
 
 	private static void surface(VertexConsumer buffer, PoseStack.Pose pose, Surface surface, Vec3 origin, Vec3 beam, Vec3 camera, float strength) {
@@ -308,6 +324,16 @@ public final class LighthouseEffects {
 		return hit == null ? LighthouseBlock.RANGE : hit.distance();
 	}
 
+	/** From inside the beam its haze would be a grey veil over everything, with a hole in the middle. */
+	private static float outside(Vec3 camera, Vec3 axis) {
+		double along = camera.dot(axis);
+		if (along <= 0) {
+			return 1;
+		}
+		double off = camera.subtract(axis.scale(along)).length() / (START_RADIUS + along * Math.tan(SPREAD));
+		return (float) Mth.clamp(0.2 + 0.8 * (off - 0.5), 0.2, 1);
+	}
+
 	private static void beam(Minecraft client, VertexConsumer buffer, PoseStack.Pose pose, BlockPos pos, double yaw, double pitch, Vec3 camera, float strength) {
 		Vec3 origin = origin(pos);
 		Vec3 axis = direction(yaw, pitch);
@@ -316,7 +342,7 @@ public final class LighthouseEffects {
 		Vec3 from = origin.subtract(camera);
 		// Never thinner than a few pixels, or the beam of a distant lighthouse would start as a broken line.
 		double start = Math.max(0.2, from.length() * 0.002);
-		LampEffects.cone(buffer, pose, beam, from, start, Math.tan(SPREAD), segment -> length(client, beam, segment), LighthouseBlock.RANGE, 20, COLOR, strength * 0.5F, 1);
+		LampEffects.cone(buffer, pose, beam, from, start, Math.tan(SPREAD), segment -> length(client, beam, segment), LighthouseBlock.RANGE, 20, COLOR, strength * 0.5F * outside(from.scale(-1), axis), 1);
 
 		// A flash when the beam passes the camera, as seen from ships
 		Vec3 view = from.scale(-1);
@@ -324,9 +350,9 @@ public final class LighthouseEffects {
 		if (distance > 1) {
 			double angle = Math.acos(Mth.clamp(view.dot(axis) / distance, -1, 1));
 			double flash = Math.max(0, 1 - angle / (SPREAD * 3));
-			double glow = Math.max(0, Math.cos(angle));
-			LampEffects.glare(buffer, pose, from.add(view.scale(0.6 / distance)), 1.2 + distance * 0.012 + glow * 0.8 + flash * flash * (3 + distance * 0.14), COLOR,
-					(float) ((0.2 + 0.25 * glow + 0.6 * flash) * (0.3 + 0.7 * strength)));
+			if (flash > 0) {
+				LampEffects.spot(buffer, pose, from.add(view.scale(0.6 / distance)), 3 + distance * 0.2 * flash, COLOR, (float) flash * (0.3F + 0.7F * strength));
+			}
 		}
 	}
 }

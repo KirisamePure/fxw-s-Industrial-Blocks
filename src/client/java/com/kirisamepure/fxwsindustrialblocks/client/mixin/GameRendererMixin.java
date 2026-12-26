@@ -14,6 +14,6 @@ abstract class GameRendererMixin {
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
 			target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V"))
 	private void fxwsib$afterLevel(DeltaTracker deltaTracker, CallbackInfo info) {
-		LampEffects.INSTANCE.renderAfterShaderPack();
+		LampEffects.INSTANCE.renderAfterLevel();
 	}
 }

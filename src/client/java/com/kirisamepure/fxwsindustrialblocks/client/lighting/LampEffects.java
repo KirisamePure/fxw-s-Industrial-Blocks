@@ -162,18 +162,30 @@ public final class LampEffects {
 	}
 
 	/**
+	 * The beams of lighthouses come after clouds and rain, which would otherwise cover them even from behind.
 	 * A shader pack replaces the shaders of everything in the world and knows nothing of these effects, they would
-	 * be lost. So they are drawn onto its finished picture.
+	 * be lost. So with one all of them are drawn onto its finished picture.
 	 */
-	public void renderAfterShaderPack() {
-		if ((!lamps.isEmpty() || !LighthouseEffects.INSTANCE.isEmpty()) && ShaderPackCompat.active()) {
-			Minecraft client = Minecraft.getInstance();
-			Matrix4fStack modelView = RenderSystem.getModelViewStack();
-			modelView.pushMatrix();
-			modelView.rotation(client.gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf()));
-			draw(new PoseStack().last(), client.renderBuffers().bufferSource(), true);
-			modelView.popMatrix();
+	public void renderAfterLevel() {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || lamps.isEmpty() && LighthouseEffects.INSTANCE.isEmpty()) {
+			return;
 		}
+		Matrix4fStack modelView = RenderSystem.getModelViewStack();
+		modelView.pushMatrix();
+		modelView.rotation(client.gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf()));
+		PoseStack.Pose pose = new PoseStack().last();
+		MultiBufferSource.BufferSource buffers = client.renderBuffers().bufferSource();
+		if (ShaderPackCompat.active()) {
+			draw(pose, buffers, true);
+		}
+		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, client.gameRenderer.getMainCamera().getPosition(), daylight(client));
+		modelView.popMatrix();
+	}
+
+	/** 0 at night, 1 at noon */
+	private static float daylight(Minecraft client) {
+		return Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
 	}
 
 	private void draw(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, boolean shaders) {
@@ -183,10 +195,9 @@ public final class LampEffects {
 		}
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		Vec3 look = new Vec3(client.gameRenderer.getMainCamera().getLookVector());
-		// 0 at night, 1 at noon
-		float daylight = Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
+		float daylight = daylight(client);
 
-		LighthouseEffects.INSTANCE.draw(client, pose, buffers, camera, daylight);
+		LighthouseEffects.INSTANCE.drawSurfaces(client, pose, buffers, camera, daylight);
 		if (lamps.isEmpty()) {
 			return;
 		}
@@ -310,6 +321,26 @@ public final class LampEffects {
 			vertex(buffer, pose, around(center, side, up, i + 1, size * 0.35), color, alpha * 0.3F);
 			vertex(buffer, pose, around(center, side, up, i + 1, size), color, 0);
 			vertex(buffer, pose, around(center, side, up, i, size), color, 0);
+		}
+	}
+
+	/** A big round light that always faces the camera, very bright in the middle and fading smoothly to nothing. */
+	static void spot(VertexConsumer buffer, PoseStack.Pose pose, Vec3 center, double size, float[] color, float alpha) {
+		Vec3 toCamera = center.normalize().scale(-1);
+		Vec3 side = Math.abs(toCamera.y) > 0.99 ? new Vec3(1, 0, 0) : toCamera.cross(new Vec3(0, 1, 0)).normalize();
+		Vec3 up = side.cross(toCamera);
+		int rings = 10;
+		for (int ring = 0; ring < rings; ring++) {
+			double inner = (double) ring / rings;
+			double outer = (double) (ring + 1) / rings;
+			float innerAlpha = alpha * (float) Math.pow(1 - inner, 2.5);
+			float outerAlpha = alpha * (float) Math.pow(1 - outer, 2.5);
+			for (int i = 0; i < SEGMENTS; i++) {
+				vertex(buffer, pose, around(center, side, up, i, size * inner), color, innerAlpha);
+				vertex(buffer, pose, around(center, side, up, i + 1, size * inner), color, innerAlpha);
+				vertex(buffer, pose, around(center, side, up, i + 1, size * outer), color, outerAlpha);
+				vertex(buffer, pose, around(center, side, up, i, size * outer), color, outerAlpha);
+			}
 		}
 	}
 

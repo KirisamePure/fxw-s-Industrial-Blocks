@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.core.BlockPos;
 
 /** The lighthouse lamp between two walls, 200 and 60 blocks away. */
@@ -138,6 +139,14 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 		view(context, world, "island-turning-1", "12 -54 40 175 -4");
 		context.waitTicks(100);
 		view(context, world, "island-turning-2", "30 -45 30 165 0");
+		// Clouds and rain must not cover the beam
+		context.runOnClient(client -> client.options.cloudStatus().set(CloudStatus.FANCY));
+		run(world, "weather rain");
+		context.waitTicks(100);
+		view(context, world, "island-rain", "40 -58 40 170 -8");
+		view(context, world, "island-clouds", "40 -58 -170 163 -8");
+		run(world, "weather clear");
+		context.runOnClient(client -> client.options.cloudStatus().set(CloudStatus.OFF));
 		run(world, "forceload add -48 -348 48 -252");
 		context.waitTicks(20);
 		run(world, "setblock 0 -40 -300 " + MOD + "lighthouse_lamp[facing=south,speed=0,tilt=3]", "tp @a 30 -35 -260");
