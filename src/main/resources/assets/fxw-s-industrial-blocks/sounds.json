@@ -1,0 +1,404 @@
+{
+  "loop.assembler": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.assembler",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/assembler"
+    ]
+  },
+  "loop.arc_furnace": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.arc_furnace",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/arc_furnace"
+    ]
+  },
+  "loop.chemical_bath": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.chemical_bath",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/chemical_bath"
+    ]
+  },
+  "loop.large_boiler": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.large_boiler",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/large_boiler"
+    ]
+  },
+  "loop.centrifuge": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.centrifuge",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/centrifuge"
+    ]
+  },
+  "loop.chemical_reactor": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.chemical_reactor",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/chemical_reactor"
+    ]
+  },
+  "loop.compressor": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.compressor",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/compressor"
+    ]
+  },
+  "loop.fluid_solidifier": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.fluid_solidifier",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/fluid_solidifier"
+    ]
+  },
+  "loop.cutting_machine": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.cutting_machine",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/cutting_machine"
+    ]
+  },
+  "loop.electrolyzer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.electrolyzer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/electrolyzer"
+    ]
+  },
+  "loop.pyrolyse_oven": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.pyrolyse_oven",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/pyrolyse_oven"
+    ]
+  },
+  "loop.forge_hammer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.forge_hammer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/forge_hammer"
+    ]
+  },
+  "loop.electric_furnace": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.electric_furnace",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/electric_furnace"
+    ]
+  },
+  "loop.microwave": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.microwave",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/microwave"
+    ]
+  },
+  "loop.macerator": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.macerator",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/macerator"
+    ]
+  },
+  "loop.ore_drilling_plant": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.ore_drilling_plant",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/ore_drilling_plant"
+    ]
+  },
+  "loop.mixer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.mixer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/mixer"
+    ]
+  },
+  "loop.wiremill": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.wiremill",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/wiremill"
+    ]
+  },
+  "loop.pump": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.pump",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/pump"
+    ]
+  },
+  "loop.replicator": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.replicator",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/replicator"
+    ]
+  },
+  "loop.alloy_smelter": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.alloy_smelter",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/alloy_smelter"
+    ]
+  },
+  "loop.electromagnetic_separator": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.electromagnetic_separator",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/electromagnetic_separator"
+    ]
+  },
+  "loop.extractor": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.extractor",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/extractor"
+    ]
+  },
+  "loop.printer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.printer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/printer"
+    ]
+  },
+  "loop.recycler": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.recycler",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/recycler"
+    ]
+  },
+  "loop.electric_blast_furnace": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.electric_blast_furnace",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/electric_blast_furnace"
+    ]
+  },
+  "loop.vacuum_freezer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.vacuum_freezer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/vacuum_freezer"
+    ]
+  },
+  "loop.distillation_tower": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.distillation_tower",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/distillation_tower"
+    ]
+  },
+  "loop.oil_drilling_rig": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.oil_drilling_rig",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/oil_drilling_rig"
+    ]
+  },
+  "loop.large_turbine": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.large_turbine",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/large_turbine"
+    ]
+  },
+  "loop.fusion_reactor": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.fusion_reactor",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/fusion_reactor"
+    ]
+  },
+  "loop.precise_assembler": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.precise_assembler",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/precise_assembler"
+    ]
+  },
+  "loop.industrial_lathe": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.industrial_lathe",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/industrial_lathe"
+    ]
+  },
+  "loop.industrial_autoclave": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.industrial_autoclave",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/industrial_autoclave"
+    ]
+  },
+  "loop.industrial_arc_furnace": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.industrial_arc_furnace",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/industrial_arc_furnace"
+    ]
+  },
+  "loop.ore_washing_plant": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.ore_washing_plant",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/ore_washing_plant"
+    ]
+  },
+  "loop.industrial_cutting_factory": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.industrial_cutting_factory",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/industrial_cutting_factory"
+    ]
+  },
+  "loop.large_thermal_refinery": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.large_thermal_refinery",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/large_thermal_refinery"
+    ]
+  },
+  "loop.large_sifter": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.large_sifter",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/large_sifter"
+    ]
+  },
+  "loop.algae_farm": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.algae_farm",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/algae_farm"
+    ]
+  },
+  "loop.cryogenic_freezer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.cryogenic_freezer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/cryogenic_freezer"
+    ]
+  },
+  "loop.volcanus": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.volcanus",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/volcanus"
+    ]
+  },
+  "loop.exothermic_hearth": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.exothermic_hearth",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/exothermic_hearth"
+    ]
+  },
+  "loop.endothermic_fridge": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.endothermic_fridge",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/endothermic_fridge"
+    ]
+  },
+  "loop.steam_washer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.steam_washer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/steam_washer"
+    ]
+  },
+  "loop.steam_centrifuge": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.steam_centrifuge",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/steam_centrifuge"
+    ]
+  },
+  "loop.water_pump": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.water_pump",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/water_pump"
+    ]
+  },
+  "loop.clarifier_purification_unit": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.clarifier_purification_unit",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/clarifier_purification_unit"
+    ]
+  },
+  "loop.ozonation_purification_unit": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.ozonation_purification_unit",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/ozonation_purification_unit"
+    ]
+  },
+  "loop.flocculation_purification_unit": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.flocculation_purification_unit",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/flocculation_purification_unit"
+    ]
+  },
+  "loop.ph_neutralization_purification_unit": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.ph_neutralization_purification_unit",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/ph_neutralization_purification_unit"
+    ]
+  },
+  "loop.plasma_heating_purification_unit": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.plasma_heating_purification_unit",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/plasma_heating_purification_unit"
+    ]
+  },
+  "loop.black_hole_compressor": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.black_hole_compressor",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/black_hole_compressor"
+    ]
+  },
+  "loop.extreme_entity_crusher": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.extreme_entity_crusher",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/extreme_entity_crusher"
+    ]
+  },
+  "loop.mega_apiary": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.mega_apiary",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/mega_apiary"
+    ]
+  },
+  "loop.spinmatron": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.spinmatron",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/spinmatron"
+    ]
+  },
+  "loop.exo_foundry": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.exo_foundry",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/exo_foundry"
+    ]
+  },
+  "loop.nanochip_assembly_complex": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.nanochip_assembly_complex",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/nanochip_assembly_complex"
+    ]
+  },
+  "loop.quantum_force_transformer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.quantum_force_transformer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/quantum_force_transformer"
+    ]
+  },
+  "loop.bec_generator": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.bec_generator",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/bec_generator"
+    ]
+  },
+  "loop.dimensionally_transcendent_plasma_forge": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.dimensionally_transcendent_plasma_forge",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/dimensionally_transcendent_plasma_forge"
+    ]
+  },
+  "loop.eye_of_harmony": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.eye_of_harmony",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/eye_of_harmony"
+    ]
+  },
+  "loop.forge_of_the_gods": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.forge_of_the_gods",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/forge_of_the_gods"
+    ]
+  },
+  "loop.research_station": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.research_station",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/research_station"
+    ]
+  },
+  "loop.quantum_computer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.quantum_computer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/quantum_computer"
+    ]
+  },
+  "loop.active_transformer": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.active_transformer",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/active_transformer"
+    ]
+  },
+  "loop.space_elevator": {
+    "subtitle": "subtitles.fxw-s-industrial-blocks.space_elevator",
+    "sounds": [
+      "fxw-s-industrial-blocks:loop/space_elevator"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fxw-s-industrial-blocks:block/electric_furnace_sound_block_active"
+  }
+}

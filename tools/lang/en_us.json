@@ -1,0 +1,16 @@
+{
+  "itemGroup.fxw-s-industrial-blocks": "fxw-s-Industrial-Blocks",
+  "screen.fxw-s-industrial-blocks.power": "Power",
+  "screen.fxw-s-industrial-blocks.range": "Range: %s blocks",
+  "screen.fxw-s-industrial-blocks.volume": "Volume: %s%%",
+  "screen.fxw-s-industrial-blocks.pitch": "Pitch: %s%%",
+  "screen.fxw-s-industrial-blocks.redstone": "Redstone",
+  "screen.fxw-s-industrial-blocks.redstone.ignored": "Ignored",
+  "screen.fxw-s-industrial-blocks.redstone.high": "Runs with signal",
+  "screen.fxw-s-industrial-blocks.redstone.low": "Runs without signal",
+  "screen.fxw-s-industrial-blocks.reset": "Reset",
+  "screen.fxw-s-industrial-blocks.physics.active": "Sound Physics Remastered: linked",
+  "screen.fxw-s-industrial-blocks.physics.disabled": "Sound Physics Remastered: turned off in its settings",
+  "screen.fxw-s-industrial-blocks.physics.incompatible": "Sound Physics Remastered: unsupported version",
+  "screen.fxw-s-industrial-blocks.physics.missing": "Sound Physics Remastered: not installed"
+}

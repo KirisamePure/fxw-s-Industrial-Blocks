@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fxw-s-industrial-blocks:block/cutting_machine_sound_block_active"
+  }
+}

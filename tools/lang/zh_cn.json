@@ -1,0 +1,16 @@
+{
+  "itemGroup.fxw-s-industrial-blocks": "fxw-s-Industrial-Blocks",
+  "screen.fxw-s-industrial-blocks.power": "开关",
+  "screen.fxw-s-industrial-blocks.range": "传播距离：%s 格",
+  "screen.fxw-s-industrial-blocks.volume": "音量：%s%%",
+  "screen.fxw-s-industrial-blocks.pitch": "音调：%s%%",
+  "screen.fxw-s-industrial-blocks.redstone": "红石控制",
+  "screen.fxw-s-industrial-blocks.redstone.ignored": "忽略",
+  "screen.fxw-s-industrial-blocks.redstone.high": "有信号时运行",
+  "screen.fxw-s-industrial-blocks.redstone.low": "无信号时运行",
+  "screen.fxw-s-industrial-blocks.reset": "恢复默认",
+  "screen.fxw-s-industrial-blocks.physics.active": "Sound Physics Remastered：已联动",
+  "screen.fxw-s-industrial-blocks.physics.disabled": "Sound Physics Remastered：已在其设置中关闭",
+  "screen.fxw-s-industrial-blocks.physics.incompatible": "Sound Physics Remastered：版本不受支持",
+  "screen.fxw-s-industrial-blocks.physics.missing": "Sound Physics Remastered：未安装"
+}

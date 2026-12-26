@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "com.kirisamepure.fxwsindustrialblocks.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ChannelAccessor",
+		"SoundEngineAccessor",
+		"SoundManagerAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

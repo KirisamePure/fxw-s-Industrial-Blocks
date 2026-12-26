@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "fxw-s-industrial-blocks",
+	"version": "${version}",
+	"name": "fxw-s-Industrial-Blocks",
+	"description": "Decorative blocks that look like GregTech machines and play their running loops. Range, volume, pitch and switch are set per block in creative mode. Works with Sound Physics Remastered.",
+	"authors": ["KirisamePure"],
+	"contact": {
+		"sources": "https://github.com/KirisamePure/fxw-s-Industrial-Blocks"
+	},
+	"license": ["MIT", "LGPL-3.0-or-later"],
+	"icon": "assets/fxw-s-industrial-blocks/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks"],
+		"client": ["com.kirisamepure.fxwsindustrialblocks.client.IndustrialBlocksClient"]
+	},
+	"mixins": [
+		{
+			"config": "fxw-s-industrial-blocks.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.17.0",
+		"minecraft": "1.21.10",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"sound_physics_remastered": "*"
+	}
+}

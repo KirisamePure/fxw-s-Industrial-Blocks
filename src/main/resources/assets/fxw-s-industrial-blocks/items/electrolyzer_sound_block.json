@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fxw-s-industrial-blocks:block/electrolyzer_sound_block_active"
+  }
+}

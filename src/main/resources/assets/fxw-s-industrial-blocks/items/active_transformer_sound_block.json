@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fxw-s-industrial-blocks:block/active_transformer_sound_block_active"
+  }
+}
