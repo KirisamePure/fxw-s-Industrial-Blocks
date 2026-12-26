@@ -26,13 +26,16 @@ public final class LightingBlocks {
 	public static final SodiumLampBlock SODIUM_LAMP = register("high_pressure_sodium_lamp", SodiumLampBlock::new, metal().lightLevel(state -> 7));
 	public static final StreetLightBlock STREET_LIGHT = register("street_light", StreetLightBlock::new, metal().lightLevel(state -> 9));
 	public static final LampPoleBlock LAMP_POLE = register("lamp_pole", LampPoleBlock::new, metal());
+	public static final LighthouseBlock LIGHTHOUSE = register("lighthouse_lamp", LighthouseBlock::new, metal().lightLevel(state -> state.getValue(LighthouseBlock.ON) ? 15 : 0));
+	public static final LedTubeBlock LED_TUBE = register("led_tube_light", LedTubeBlock::new, metal().lightLevel(LedTubeBlock::light));
+	public static final LedTubeBlock RUSTED_LED_TUBE = register("rusted_led_tube_light", LedTubeBlock::new, metal().lightLevel(LedTubeBlock::light));
 	/** Has no item: only placed by lamps. */
 	public static final LampLightBlock LAMP_LIGHT = registerBlock("lamp_light", LampLightBlock::new, BlockBehaviour.Properties.of()
 			.replaceable().noCollision().noOcclusion().noLootTable().strength(-1.0F, 3600000.8F).randomTicks()
 			.pushReaction(PushReaction.DESTROY).lightLevel(state -> state.getValue(LampLightBlock.LEVEL)));
 
 	public static final BlockEntityType<LampBlockEntity> LAMP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-			IndustrialBlocks.id("lamp"), FabricBlockEntityTypeBuilder.create(LampBlockEntity::new, SODIUM_LAMP, STREET_LIGHT).build());
+			IndustrialBlocks.id("lamp"), FabricBlockEntityTypeBuilder.create(LampBlockEntity::new, SODIUM_LAMP, STREET_LIGHT, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE).build());
 
 	private LightingBlocks() {
 	}
@@ -41,7 +44,7 @@ public final class LightingBlocks {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, IndustrialBlocks.id("lighting"), FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".lighting"))
 				.icon(() -> new ItemStack(SODIUM_LAMP))
-				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE).forEach(output::accept))
+				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE).forEach(output::accept))
 				.build());
 		LampLights.register();
 		LampNetworking.register();

@@ -1,104 +1,162 @@
 package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
+import java.util.List;
+
 import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
-import com.kirisamepure.fxwsindustrialblocks.lighting.LampAngle;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
-import com.kirisamepure.fxwsindustrialblocks.lighting.LampColor;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampNetworking.UpdateLamp;
 import com.kirisamepure.fxwsindustrialblocks.lighting.SodiumLampBlock;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 
-/** Every click is applied at once. The world behind stays sharp so that the lamp can be watched. */
+/**
+ * One row for each setting of the lamp: a slider for numbers, buttons for anything else. Changes are applied at once,
+ * and the world behind stays sharp so that the lamp can be watched.
+ */
 public final class LampScreen extends Screen {
-	private static final int WIDTH = 230;
-	private static final int GAP = 4;
+	private static final int LABEL = 74;
+	private static final int CONTROL = 196;
+	private static final int GAP = 3;
+	private static final int ROW = 23;
 
 	private final BlockPos pos;
-	private final boolean tilts;
-	private LampColor color;
-	private LampAngle angle;
+	private final List<Property<?>> settings;
+	private BlockState state;
+	private BlockState sent;
 
 	public LampScreen(BlockPos pos, BlockState state) {
 		super(state.getBlock().getName());
 		this.pos = pos;
-		this.color = state.getValue(LampBlock.COLOR);
-		this.tilts = state.hasProperty(SodiumLampBlock.ANGLE);
-		this.angle = state.getValueOrElse(SodiumLampBlock.ANGLE, LampAngle.DEG_45);
+		this.settings = ((LampBlock) state.getBlock()).settings();
+		this.state = state;
+		this.sent = state;
 	}
 
 	private static Component text(String key, Object... args) {
 		return Component.translatable("screen." + IndustrialBlocks.MOD_ID + ".lamp." + key, args);
 	}
 
+	private int left() {
+		return (width - LABEL - CONTROL) / 2;
+	}
+
 	private int top() {
-		return height - (tilts ? 112 : 74);
+		return height - 44 - settings.size() * ROW;
 	}
 
 	@Override
 	protected void init() {
-		int y = top() + 26;
-		LampColor[] colors = LampColor.values();
-		for (int i = 0; i < colors.length; i++) {
-			LampColor value = colors[i];
-			option(i, colors.length, y, text("color." + value.getSerializedName()), value == color, () -> color = value);
-		}
-		if (tilts) {
-			LampAngle[] angles = LampAngle.values();
-			for (int i = 0; i < angles.length; i++) {
-				LampAngle value = angles[i];
-				option(i, angles.length, y + 38, Component.literal(value.degrees() + "°"), value == angle, () -> angle = value);
+		int y = top() + 17;
+		for (Property<?> setting : settings) {
+			if (setting instanceof IntegerProperty number) {
+				addRenderableWidget(new Slider(left() + LABEL, y, number));
+			} else {
+				options(y, setting);
 			}
+			y += ROW;
 		}
-		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-				.bounds((width - 100) / 2, height - 24, 100, 20).build());
+		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds((width - 100) / 2, y + 2, 100, 20).build());
 	}
 
-	/** One of a row of buttons. The chosen one is pressed in, i.e. inactive. */
-	private void option(int index, int count, int y, Component label, boolean chosen, Runnable choose) {
-		int size = (WIDTH - GAP * (count - 1)) / count;
-		Button button = Button.builder(label, pressed -> {
-			choose.run();
-			if (ClientPlayNetworking.canSend(UpdateLamp.TYPE)) {
-				ClientPlayNetworking.send(new UpdateLamp(pos, color, angle));
-			}
-			rebuildWidgets();
-		}).bounds((width - WIDTH) / 2 + index * (size + GAP), y, size, 20).build();
-		button.active = !chosen;
-		addRenderableWidget(button);
+	/** The chosen button is pressed in, i.e. inactive. */
+	private <T extends Comparable<T>> void options(int y, Property<T> setting) {
+		List<T> values = setting.getPossibleValues();
+		int size = (CONTROL - GAP * (values.size() - 1)) / values.size();
+		for (int i = 0; i < values.size(); i++) {
+			T value = values.get(i);
+			Button button = Button.builder(label(setting, value), pressed -> {
+				state = state.setValue(setting, value);
+				rebuildWidgets();
+			}).bounds(left() + LABEL + i * (size + GAP), y, size, 20).build();
+			button.active = !state.getValue(setting).equals(value);
+			addRenderableWidget(button);
+		}
+	}
+
+	private static <T extends Comparable<T>> Component label(Property<T> setting, T value) {
+		if (value instanceof Boolean on) {
+			return on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+		}
+		String name = setting.getName(value);
+		return setting == SodiumLampBlock.ANGLE ? Component.literal(name + "°") : text(setting.getName() + "." + name);
 	}
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		super.render(graphics, mouseX, mouseY, partialTick);
-		graphics.drawCenteredString(font, title, width / 2, top(), 0xFFFFFFFF);
-		graphics.drawCenteredString(font, text("color"), width / 2, top() + 14, 0xFFC0C0C0);
-		if (tilts) {
-			graphics.drawCenteredString(font, text("angle", angle.degrees()), width / 2, top() + 52, 0xFFC0C0C0);
+		graphics.drawCenteredString(font, title, width / 2, top() + 3, 0xFFFFFFFF);
+		for (int i = 0; i < settings.size(); i++) {
+			graphics.drawString(font, text(settings.get(i).getName()), left(), top() + 23 + i * ROW, 0xFFD0D0D0);
 		}
 	}
 
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		graphics.fill((width - WIDTH) / 2 - 8, top() - 6, (width + WIDTH) / 2 + 8, height, 0xD8101010);
+		graphics.fill(left() - 8, top() - 3, left() + LABEL + CONTROL + 8, height, 0xD8101010);
 	}
 
 	@Override
 	public void tick() {
+		send();
 		if (minecraft.player == null || !minecraft.player.isCreative() || !minecraft.player.canInteractWithBlock(pos, 4.0)
-				|| !(minecraft.level.getBlockState(pos).getBlock() instanceof LampBlock)) {
+				|| !(minecraft.level.getBlockState(pos).is(state.getBlock()))) {
 			onClose();
 		}
+	}
+
+	private void send() {
+		if (state != sent && ClientPlayNetworking.canSend(UpdateLamp.TYPE)) {
+			ClientPlayNetworking.send(new UpdateLamp(pos, state));
+			sent = state;
+		}
+	}
+
+	@Override
+	public void removed() {
+		send();
 	}
 
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	private final class Slider extends AbstractSliderButton {
+		private final IntegerProperty number;
+		private final int min;
+		private final int max;
+
+		private Slider(int x, int y, IntegerProperty number) {
+			super(x, y, CONTROL, 20, Component.empty(), 0);
+			this.number = number;
+			this.min = number.getPossibleValues().getFirst();
+			this.max = number.getPossibleValues().getLast();
+			this.value = (double) (state.getValue(number) - min) / (max - min);
+			updateMessage();
+		}
+
+		private int current() {
+			return Mth.floor(Mth.lerp(value, min, max) + 0.5);
+		}
+
+		@Override
+		protected void updateMessage() {
+			setMessage(text(number.getName() + ".value", current()));
+		}
+
+		@Override
+		protected void applyValue() {
+			state = state.setValue(number, current());
+		}
 	}
 }

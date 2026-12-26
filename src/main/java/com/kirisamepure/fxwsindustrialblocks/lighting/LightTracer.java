@@ -2,10 +2,12 @@ package com.kirisamepure.fxwsindustrialblocks.lighting;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,13 +41,24 @@ public final class LightTracer {
 		double distance = 0;
 		Direction side = null;
 		Vec3 to = null;
+		LevelChunkSection section = null;
+		long sectionKey = Long.MIN_VALUE;
 
 		while (distance <= range) {
-			if (!level.isLoaded(pos)) {
-				return null;
+			// Long rays mostly cross empty sections, which are only looked at once.
+			long key = SectionPos.asLong(pos);
+			if (key != sectionKey) {
+				if (!level.isLoaded(pos)) {
+					return null;
+				}
+				sectionKey = key;
+				section = level.getChunkAt(pos).getSection(level.getSectionIndex(pos.getY()));
+				if (section.hasOnlyAir()) {
+					section = null;
+				}
 			}
-			BlockState state = level.getBlockState(pos);
-			if (!state.isAir() && !(state.getBlock() instanceof LampBlock)) {
+			BlockState state = section == null ? null : section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
+			if (state != null && !state.isAir() && !(state.getBlock() instanceof LampBlock)) {
 				boolean snow = state.getBlock() instanceof SnowLayerBlock;
 				if (state.isCollisionShapeFullBlock(level, pos) && !snow) {
 					// Glass and the like let light through.

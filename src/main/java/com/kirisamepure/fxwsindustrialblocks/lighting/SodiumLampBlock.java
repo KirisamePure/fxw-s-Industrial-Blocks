@@ -1,5 +1,6 @@
 package com.kirisamepure.fxwsindustrialblocks.lighting;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -84,6 +86,11 @@ public final class SodiumLampBlock extends LampBlock {
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(FACING, COLOR, ANGLE);
 		CONNECTIONS.values().forEach(builder::add);
+	}
+
+	@Override
+	public List<Property<?>> settings() {
+		return List.of(COLOR, ANGLE);
 	}
 
 	@Override

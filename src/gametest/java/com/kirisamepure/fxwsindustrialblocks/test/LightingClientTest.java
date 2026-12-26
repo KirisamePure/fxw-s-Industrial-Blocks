@@ -52,23 +52,23 @@ public final class LightingClientTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void run(TestSingleplayerContext world, String... commands) {
+	static void run(TestSingleplayerContext world, String... commands) {
 		for (String command : commands) {
 			world.getServer().runCommand(command);
 		}
 	}
 
-	private static void check(boolean condition, String message) {
+	static void check(boolean condition, String message) {
 		if (!condition) {
 			throw new AssertionError(message);
 		}
 	}
 
-	private static BlockState state(TestSingleplayerContext world, BlockPos pos) {
+	static BlockState state(TestSingleplayerContext world, BlockPos pos) {
 		return world.getServer().computeOnServer(server -> server.overworld().getBlockState(pos));
 	}
 
-	private static int light(TestSingleplayerContext world, int x, int y, int z) {
+	static int light(TestSingleplayerContext world, int x, int y, int z) {
 		return world.getServer().computeOnServer(server -> server.overworld().getBrightness(LightLayer.BLOCK, new BlockPos(x, y, z)));
 	}
 
@@ -84,7 +84,7 @@ public final class LightingClientTest implements FabricClientGameTest {
 		});
 	}
 
-	private static void shot(ClientGameTestContext context, TestSingleplayerContext world, String name, String camera) {
+	static void shot(ClientGameTestContext context, TestSingleplayerContext world, String name, String camera) {
 		run(world, "gamemode spectator @a", "tp @a " + camera);
 		context.runOnClient(client -> client.options.hideGui = true);
 		context.waitTicks(30);
@@ -169,7 +169,7 @@ public final class LightingClientTest implements FabricClientGameTest {
 		context.getInput().pressKey(options -> options.keyUse);
 		context.waitTicks(5);
 		check(context.computeOnClient(client -> client.screen == null), "the screen opened in survival mode");
-		context.runOnClient(client -> ClientPlayNetworking.send(new UpdateLamp(lamp, LampColor.YELLOW, LampAngle.DEG_0)));
+		context.runOnClient(client -> ClientPlayNetworking.send(new UpdateLamp(lamp, LightingBlocks.SODIUM_LAMP.defaultBlockState())));
 		context.waitTicks(5);
 		check(state(world, lamp).getValue(LampBlock.COLOR) == LampColor.WHITE, "the server accepted settings from a survival player");
 		run(world, "gamemode creative @a", "fill -2 -60 -2 3 -57 2 air");

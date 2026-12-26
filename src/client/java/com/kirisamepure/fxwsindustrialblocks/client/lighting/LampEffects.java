@@ -2,6 +2,7 @@ package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -15,7 +16,8 @@ import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Lit;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
-import com.kirisamepure.fxwsindustrialblocks.lighting.LampColor;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LampStyle;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -40,15 +42,6 @@ public final class LampEffects {
 	private static final int RETRACE_INTERVAL = 40;
 	private static final int TRACES_PER_TICK = 4;
 	private static final int SEGMENTS = 24;
-	/** Factors for the colour that is already on the screen. */
-	private static final float[] YELLOW_TINT = {1.98F, 1.3F, 0.45F};
-	private static final float[] WHITE_TINT = {1.6F, 1.75F, 1.95F};
-	/** Shader packs already show block light much brighter. */
-	private static final float[] YELLOW_TINT_SHADERS = {1.45F, 0.98F, 0.4F};
-	private static final float[] WHITE_TINT_SHADERS = {0.98F, 1.08F, 1.24F};
-	private static final float[] YELLOW_HAZE = {1.0F, 0.66F, 0.22F};
-	private static final float[] WHITE_HAZE = {0.82F, 0.92F, 1.0F};
-
 	private static final float GLOW = 0.2F;
 	private static final float GLOW_SHADERS = 0.08F;
 
@@ -64,18 +57,23 @@ public final class LampEffects {
 		private long traced = Long.MIN_VALUE / 2;
 	}
 
-	/** One face: four corners with the yellow and the white light on each. */
-	private record Patch(Vec3[] corners, float[] yellow, float[] white, int sky) {
+	/** One face, with the light of each style on its four corners. */
+	private record Patch(Vec3[] corners, Map<LampStyle, float[]> light, int sky) {
 	}
 
 	private LampEffects() {
 	}
 
 	public void add(LampBlockEntity lamp) {
-		lamps.put(lamp, new Lamp());
+		if (lamp.getBlockState().getBlock() instanceof LighthouseBlock) {
+			LighthouseEffects.INSTANCE.add(lamp);
+		} else {
+			lamps.put(lamp, new Lamp());
+		}
 	}
 
 	public void remove(LampBlockEntity lamp) {
+		LighthouseEffects.INSTANCE.remove(lamp);
 		changed |= lamps.remove(lamp) != null;
 	}
 
@@ -89,6 +87,7 @@ public final class LampEffects {
 		if (client.level == null || client.player == null) {
 			return;
 		}
+		LighthouseEffects.INSTANCE.tick(client);
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		List<Lamp> due = new ArrayList<>();
 		for (Map.Entry<LampBlockEntity, Lamp> entry : lamps.entrySet()) {
@@ -99,9 +98,15 @@ public final class LampEffects {
 				continue;
 			}
 			if (state != lamp.state) {
+				LampBeam beam = block.beam(state, blockEntity.getBlockPos());
+				if (beam == null) {
+					continue;
+				}
 				lamp.state = state;
-				lamp.beam = block.beam(state, blockEntity.getBlockPos());
-				lamp.traced = Long.MIN_VALUE / 2;
+				if (!beam.equals(lamp.beam)) {
+					lamp.beam = beam;
+					lamp.traced = Long.MIN_VALUE / 2;
+				}
 				changed = true;
 			}
 			if (ticks - lamp.traced >= RETRACE_INTERVAL && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
@@ -129,15 +134,19 @@ public final class LampEffects {
 			if (lamp.state == null) {
 				continue;
 			}
-			boolean yellow = lamp.state.getValue(LampBlock.COLOR) == LampColor.YELLOW;
-			lamp.pool.forEach((face, lit) -> {
-				Patch patch = patches.computeIfAbsent(face, key -> new Patch(key.corners(), new float[4], new float[4], lit.sky()));
-				float[] light = yellow ? patch.yellow : patch.white;
-				light[0] += lit.a();
-				light[1] += lit.b();
-				light[2] += lit.c();
-				light[3] += lit.d();
-			});
+			LampBlock block = (LampBlock) lamp.state.getBlock();
+			LampStyle style = block.style(lamp.state);
+			float strength = block.strength(lamp.state);
+			if (strength > 0) {
+				lamp.pool.forEach((face, lit) -> {
+					float[] light = patches.computeIfAbsent(face, key -> new Patch(key.corners(), new EnumMap<>(LampStyle.class), lit.sky()))
+							.light.computeIfAbsent(style, key -> new float[4]);
+					light[0] += lit.a() * strength;
+					light[1] += lit.b() * strength;
+					light[2] += lit.c() * strength;
+					light[3] += lit.d() * strength;
+				});
+			}
 		}
 		Map<Long, List<Patch>> result = new HashMap<>();
 		patches.forEach((face, patch) -> result.computeIfAbsent(SectionPos.asLong(face.pos()), key -> new ArrayList<>()).add(patch));
@@ -156,7 +165,7 @@ public final class LampEffects {
 	 * be lost. So they are drawn onto its finished picture.
 	 */
 	public void renderAfterShaderPack() {
-		if (!lamps.isEmpty() && ShaderPackCompat.active()) {
+		if ((!lamps.isEmpty() || !LighthouseEffects.INSTANCE.isEmpty()) && ShaderPackCompat.active()) {
 			Minecraft client = Minecraft.getInstance();
 			Matrix4fStack modelView = RenderSystem.getModelViewStack();
 			modelView.pushMatrix();
@@ -168,7 +177,7 @@ public final class LampEffects {
 
 	private void draw(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, boolean shaders) {
 		Minecraft client = Minecraft.getInstance();
-		if (lamps.isEmpty() || client.level == null) {
+		if (client.level == null) {
 			return;
 		}
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
@@ -176,12 +185,16 @@ public final class LampEffects {
 		// 0 at night, 1 at noon
 		float daylight = Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
 
+		LighthouseEffects.INSTANCE.draw(client, pose, buffers, camera, daylight);
+		if (lamps.isEmpty()) {
+			return;
+		}
 		pools(buffers, LampRenderTypes.POOL, pose, camera, look, daylight, shaders);
 		pools(buffers, LampRenderTypes.GLOW, pose, camera, look, daylight, shaders);
 
 		VertexConsumer beams = buffers.getBuffer(LampRenderTypes.BEAM);
 		for (Lamp lamp : lamps.values()) {
-			if (lamp.state != null && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
+			if (lamp.state != null && ((LampBlock) lamp.state.getBlock()).isFloodlight() && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
 				beam(beams, pose, lamp, camera, darkness(client.level, lamp.beam, daylight));
 			}
 		}
@@ -210,81 +223,94 @@ public final class LampEffects {
 
 	private static void pool(VertexConsumer buffer, PoseStack.Pose pose, Patch patch, Vec3 camera, float strength, boolean glow, boolean shaders) {
 		for (int i = 0; i < 4; i++) {
-			float yellow = patch.yellow[i];
-			float white = patch.white[i];
-			float total = yellow + white;
-			float amount = total == 0 ? 0 : (1 - (float) Math.exp(-2.2F * total)) * strength;
-			float share = total == 0 ? 0 : yellow / total;
-			Vec3 at = patch.corners[i].subtract(camera);
-			if (glow) {
-				buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(Mth.lerp(share, WHITE_HAZE[0], YELLOW_HAZE[0]),
-						Mth.lerp(share, WHITE_HAZE[1], YELLOW_HAZE[1]), Mth.lerp(share, WHITE_HAZE[2], YELLOW_HAZE[2]), amount * (shaders ? GLOW_SHADERS : GLOW));
-				continue;
+			// The mixture of all colours that fall on this corner
+			float total = 0;
+			float red = 0;
+			float green = 0;
+			float blue = 0;
+			for (Map.Entry<LampStyle, float[]> entry : patch.light.entrySet()) {
+				float light = entry.getValue()[i];
+				LampStyle style = entry.getKey();
+				float[] color = glow ? style.haze : shaders ? style.shaderTint : style.tint;
+				total += light;
+				red += light * color[0];
+				green += light * color[1];
+				blue += light * color[2];
 			}
-			buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(
-					tint(amount, share, 0, shaders), tint(amount, share, 1, shaders), tint(amount, share, 2, shaders), 1.0F);
+			float amount = (1 - (float) Math.exp(-2.2F * total)) * strength;
+			float share = total == 0 ? 0 : 1 / total;
+			Vec3 at = patch.corners[i].subtract(camera);
+			buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z);
+			if (glow) {
+				buffer.setColor(red * share, green * share, blue * share, amount * (shaders ? GLOW_SHADERS : GLOW));
+			} else {
+				buffer.setColor(Mth.lerp(amount, 1, red * share) / 2, Mth.lerp(amount, 1, green * share) / 2, Mth.lerp(amount, 1, blue * share) / 2, 1.0F);
+			}
 		}
-	}
-
-	private static float tint(float amount, float yellow, int channel, boolean shaders) {
-		float[] whiteTint = shaders ? WHITE_TINT_SHADERS : WHITE_TINT;
-		float[] yellowTint = shaders ? YELLOW_TINT_SHADERS : YELLOW_TINT;
-		return Mth.lerp(amount, 1, Mth.lerp(yellow, whiteTint[channel], yellowTint[channel])) / 2;
 	}
 
 	private static void beam(VertexConsumer buffer, PoseStack.Pose pose, Lamp lamp, Vec3 camera, float strength) {
 		LampBeam beam = lamp.beam;
-		float[] color = lamp.state.getValue(LampBlock.COLOR) == LampColor.YELLOW ? YELLOW_HAZE : WHITE_HAZE;
+		float[] color = ((LampBlock) lamp.state.getBlock()).style(lamp.state).haze;
 		boolean strong = beam.range() > 16;
 		double length = strong ? 11 : 2.2;
-		double start = strong ? 0.27 : 0.08;
-		double spread = Math.tan(beam.halfAngle()) * 0.65;
 		Vec3 from = beam.origin().subtract(camera);
-		Vec3 view = from.scale(-1);
+		cone(buffer, pose, beam, from, strong ? 0.27 : 0.08, Math.tan(beam.halfAngle()) * 0.65, length, length, 4, color, strength * 0.22F);
 
-		// The side of the cone, fading out along the beam and where it is seen edge-on, so that it has no hard outline.
-		int rings = 4;
+		// Glare, stronger when looking into the lamp.
+		Vec3 view = from.scale(-1);
+		double into = view.normalize().dot(beam.axis());
+		if (into > -0.1 && view.length() > 0.5) {
+			glare(buffer, pose, from.add(view.normalize().scale(0.3)), (strong ? 1.3 : 0.4) * (0.45 + 0.55 * Math.max(0, into)), color,
+					(float) (0.25 + 0.65 * Math.max(0, into)) * (0.35F + 0.65F * strength));
+		}
+	}
+
+	/**
+	 * The side of a cone of light, fading out along the beam and where it is seen edge-on, so that it has no hard outline.
+	 *
+	 * @param length where the beam ends
+	 * @param reach where it would have faded out completely
+	 */
+	static void cone(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, double start, double spread, double length, double reach,
+			int rings, float[] color, float alpha) {
 		for (int i = 0; i < SEGMENTS; i++) {
 			for (int ring = 0; ring < rings; ring++) {
 				double near = length * ring * ring / (rings * rings);
 				double far = length * (ring + 1) * (ring + 1) / (rings * rings);
-				haze(buffer, pose, beam, from, i, near, start + near * spread, length, spread, color, strength * 0.22F);
-				haze(buffer, pose, beam, from, i + 1, near, start + near * spread, length, spread, color, strength * 0.22F);
-				haze(buffer, pose, beam, from, i + 1, far, start + far * spread, length, spread, color, strength * 0.22F);
-				haze(buffer, pose, beam, from, i, far, start + far * spread, length, spread, color, strength * 0.22F);
-			}
-		}
-
-		// Glare, stronger when looking into the lamp.
-		double into = view.normalize().dot(beam.axis());
-		if (into > -0.1 && view.length() > 0.5) {
-			double size = (strong ? 1.3 : 0.4) * (0.45 + 0.55 * Math.max(0, into));
-			Vec3 toCamera = view.normalize();
-			Vec3 center = from.add(toCamera.scale(0.3));
-			Vec3 side = Math.abs(toCamera.y) > 0.99 ? new Vec3(1, 0, 0) : toCamera.cross(new Vec3(0, 1, 0)).normalize();
-			Vec3 up = side.cross(toCamera);
-			float alpha = (float) (0.25 + 0.65 * Math.max(0, into)) * (0.35F + 0.65F * strength);
-			for (int i = 0; i < SEGMENTS; i += 2) {
-				vertex(buffer, pose, center, color, alpha);
-				vertex(buffer, pose, around(center, side, up, i, size * 0.35), color, alpha * 0.3F);
-				vertex(buffer, pose, around(center, side, up, i + 1, size * 0.35), color, alpha * 0.3F);
-				vertex(buffer, pose, around(center, side, up, i + 2, size * 0.35), color, alpha * 0.3F);
-			}
-			for (int i = 0; i < SEGMENTS; i++) {
-				vertex(buffer, pose, around(center, side, up, i, size * 0.35), color, alpha * 0.3F);
-				vertex(buffer, pose, around(center, side, up, i + 1, size * 0.35), color, alpha * 0.3F);
-				vertex(buffer, pose, around(center, side, up, i + 1, size), color, 0);
-				vertex(buffer, pose, around(center, side, up, i, size), color, 0);
+				haze(buffer, pose, beam, from, i, near, start + near * spread, reach, spread, color, alpha);
+				haze(buffer, pose, beam, from, i + 1, near, start + near * spread, reach, spread, color, alpha);
+				haze(buffer, pose, beam, from, i + 1, far, start + far * spread, reach, spread, color, alpha);
+				haze(buffer, pose, beam, from, i, far, start + far * spread, reach, spread, color, alpha);
 			}
 		}
 	}
 
+	/** A round glow that always faces the camera, with a soft edge. */
+	static void glare(VertexConsumer buffer, PoseStack.Pose pose, Vec3 center, double size, float[] color, float alpha) {
+		Vec3 toCamera = center.normalize().scale(-1);
+		Vec3 side = Math.abs(toCamera.y) > 0.99 ? new Vec3(1, 0, 0) : toCamera.cross(new Vec3(0, 1, 0)).normalize();
+		Vec3 up = side.cross(toCamera);
+		for (int i = 0; i < SEGMENTS; i += 2) {
+			vertex(buffer, pose, center, color, alpha);
+			vertex(buffer, pose, around(center, side, up, i, size * 0.35), color, alpha * 0.3F);
+			vertex(buffer, pose, around(center, side, up, i + 1, size * 0.35), color, alpha * 0.3F);
+			vertex(buffer, pose, around(center, side, up, i + 2, size * 0.35), color, alpha * 0.3F);
+		}
+		for (int i = 0; i < SEGMENTS; i++) {
+			vertex(buffer, pose, around(center, side, up, i, size * 0.35), color, alpha * 0.3F);
+			vertex(buffer, pose, around(center, side, up, i + 1, size * 0.35), color, alpha * 0.3F);
+			vertex(buffer, pose, around(center, side, up, i + 1, size), color, 0);
+			vertex(buffer, pose, around(center, side, up, i, size), color, 0);
+		}
+	}
+
 	private static void haze(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, int segment, double along, double radius,
-			double length, double spread, float[] color, float alpha) {
+			double reach, double spread, float[] color, float alpha) {
 		Vec3 point = around(from.add(beam.axis().scale(along)), beam.right(), beam.up(), segment, radius);
 		Vec3 normal = around(beam.axis().scale(-spread), beam.right(), beam.up(), segment, 1).normalize();
 		double edge = Math.abs(normal.dot(point.normalize()));
-		double fade = 1 - along / length;
+		double fade = 1 - along / reach;
 		vertex(buffer, pose, point, color, (float) (alpha * fade * fade * edge * edge));
 	}
 

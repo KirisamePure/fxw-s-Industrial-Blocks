@@ -5,10 +5,13 @@ import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public final class LampNetworking {
 	private LampNetworking() {
@@ -25,11 +28,11 @@ public final class LampNetworking {
 		}
 	}
 
-	/** Client to server. The angle is ignored by lamps that cannot be tilted. */
-	public record UpdateLamp(BlockPos pos, LampColor color, LampAngle angle) implements CustomPacketPayload {
+	/** Client to server: the block with new settings. Everything that is not a setting is ignored. */
+	public record UpdateLamp(BlockPos pos, BlockState state) implements CustomPacketPayload {
 		public static final Type<UpdateLamp> TYPE = new Type<>(IndustrialBlocks.id("update_lamp"));
 		public static final StreamCodec<ByteBuf, UpdateLamp> CODEC = StreamCodec.composite(
-				BlockPos.STREAM_CODEC, UpdateLamp::pos, LampColor.STREAM_CODEC, UpdateLamp::color, LampAngle.STREAM_CODEC, UpdateLamp::angle, UpdateLamp::new);
+				BlockPos.STREAM_CODEC, UpdateLamp::pos, ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), UpdateLamp::state, UpdateLamp::new);
 
 		@Override
 		public Type<UpdateLamp> type() {
@@ -56,8 +59,15 @@ public final class LampNetworking {
 			return;
 		}
 		BlockState state = player.level().getBlockState(pos);
-		if (state.getBlock() instanceof LampBlock) {
-			player.level().setBlockAndUpdate(pos, state.setValue(LampBlock.COLOR, payload.color()).trySetValue(SodiumLampBlock.ANGLE, payload.angle()));
+		if (state.getBlock() instanceof LampBlock lamp && payload.state().is(lamp)) {
+			for (Property<?> setting : lamp.settings()) {
+				state = copy(setting, payload.state(), state);
+			}
+			player.level().setBlockAndUpdate(pos, state);
 		}
+	}
+
+	private static <T extends Comparable<T>> BlockState copy(Property<T> property, BlockState from, BlockState to) {
+		return to.setValue(property, from.getValue(property));
 	}
 }

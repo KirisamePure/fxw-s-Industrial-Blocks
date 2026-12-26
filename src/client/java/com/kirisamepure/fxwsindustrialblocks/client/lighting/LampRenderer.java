@@ -7,6 +7,7 @@ import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampColor;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.SodiumLampBlock;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
@@ -18,10 +19,12 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The head of the sodium lamp: block models can neither be tilted freely nor be round. */
+/** What block models cannot do: the head of the sodium lamp, tilted and round, and the turning body of the lighthouse lamp. */
 public final class LampRenderer implements BlockEntityRenderer<LampBlockEntity, BlockEntityRenderState> {
 	/** Left half: metal. Right half: from top to bottom reflector, yellow lens, white lens. */
 	private static final RenderType TEXTURE = RenderType.entityCutoutNoCull(IndustrialBlocks.id("textures/entity/sodium_lamp.png"));
+	/** Quarters: metal side, lit lens, dark lens. */
+	private static final RenderType LIGHTHOUSE = RenderType.entityCutoutNoCull(IndustrialBlocks.id("textures/entity/lighthouse_lamp.png"));
 	private static final int SIDES = 12;
 	private static final float PX = 1 / 16.0F;
 
@@ -35,12 +38,22 @@ public final class LampRenderer implements BlockEntityRenderer<LampBlockEntity, 
 
 	@Override
 	public int getViewDistance() {
-		return 160;
+		return 384;
 	}
 
 	@Override
 	public void submit(BlockEntityRenderState lamp, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
 		BlockState state = lamp.blockState;
+		if (state.getBlock() instanceof LighthouseBlock) {
+			poses.pushPose();
+			poses.translate(0.5F, 0, 0.5F);
+			poses.mulPose(Axis.YP.rotationDegrees((float) -LighthouseEffects.INSTANCE.yaw(state)));
+			poses.scale(PX, PX, PX);
+			int light = lamp.lightCoords;
+			collector.submitCustomGeometry(poses, LIGHTHOUSE, (pose, buffer) -> new Mesh(pose, buffer, light).frustum(state.getValue(LighthouseBlock.ON)));
+			poses.popPose();
+			return;
+		}
 		if (!(state.getBlock() instanceof SodiumLampBlock)) {
 			return;
 		}
@@ -110,6 +123,31 @@ public final class LampRenderer implements BlockEntityRenderer<LampBlockEntity, 
 				vertex(cos(i + 1) * r0, sin(i + 1) * r0, z0, right, v0, cos(i + 1) * out, sin(i + 1) * out, along);
 				vertex(cos(i + 1) * r1, sin(i + 1) * r1, z1, right, v1, cos(i + 1) * out, sin(i + 1) * out, along);
 				vertex(cos(i) * r1, sin(i) * r1, z1, left, v1, cos(i) * out, sin(i) * out, along);
+			}
+		}
+
+		/** The slender body of the lighthouse lamp: a square that tapers upwards, with a lens at the front and the back. */
+		private void frustum(boolean on) {
+			float y0 = 2.5F;
+			float y1 = 15;
+			float r0 = 4;
+			float r1 = 2.25F;
+			int metal = light;
+			for (int side = 0; side < 4; side++) {
+				boolean lens = side % 2 == 0;
+				light = lens && on ? LightTexture.FULL_BRIGHT : metal;
+				float u = lens && on ? 0.5F : 0;
+				float v = lens && !on ? 0.5F : 0;
+				float nx = side == 1 ? 1 : side == 3 ? -1 : 0;
+				float nz = side == 0 ? 1 : side == 2 ? -1 : 0;
+				// Fully lit lenses are not shaded by their direction
+				float ny = lens && on ? 1 : 0.14F;
+				float sx = nz;
+				float sz = -nx;
+				vertex(nx * r0 - sx * r0, y0, nz * r0 - sz * r0, u, v + 0.5F, lens && on ? 0 : nx, ny, lens && on ? 0 : nz);
+				vertex(nx * r0 + sx * r0, y0, nz * r0 + sz * r0, u + 0.5F, v + 0.5F, lens && on ? 0 : nx, ny, lens && on ? 0 : nz);
+				vertex(nx * r1 + sx * r1, y1, nz * r1 + sz * r1, u + 0.5F, v, lens && on ? 0 : nx, ny, lens && on ? 0 : nz);
+				vertex(nx * r1 - sx * r1, y1, nz * r1 - sz * r1, u, v, lens && on ? 0 : nx, ny, lens && on ? 0 : nz);
 			}
 		}
 
