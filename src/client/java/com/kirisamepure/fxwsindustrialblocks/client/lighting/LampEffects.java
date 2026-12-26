@@ -154,21 +154,26 @@ public final class LampEffects {
 		sections = result;
 	}
 
-	/** Without a shader pack: in the middle of the world, so that water and fog in front stay in front. */
+	/** Everything solid is drawn now, nothing translucent yet. Without a shader pack this is the time to tint surfaces. */
 	public void render(WorldRenderContext context) {
+		if (isEmpty()) {
+			return;
+		}
+		OpaqueDepth.capture();
 		if (!ShaderPackCompat.active() && context.consumers() instanceof MultiBufferSource.BufferSource buffers) {
-			draw(context.matrices().last(), buffers, false);
+			surfaces(context.matrices().last(), buffers, false);
 		}
 	}
 
 	/**
-	 * The beams of lighthouses come after clouds and rain, which would otherwise cover them even from behind.
+	 * Beams come after glass, clouds and rain, which would otherwise cover them even from behind, and only what is
+	 * solid hides them.
 	 * A shader pack replaces the shaders of everything in the world and knows nothing of these effects, they would
-	 * be lost. So with one all of them are drawn onto its finished picture.
+	 * be lost. So with one the surfaces are tinted on its finished picture, too.
 	 */
 	public void renderAfterLevel() {
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null || lamps.isEmpty() && LighthouseEffects.INSTANCE.isEmpty()) {
+		if (client.level == null || isEmpty()) {
 			return;
 		}
 		Matrix4fStack modelView = RenderSystem.getModelViewStack();
@@ -176,11 +181,17 @@ public final class LampEffects {
 		modelView.rotation(client.gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf()));
 		PoseStack.Pose pose = new PoseStack().last();
 		MultiBufferSource.BufferSource buffers = client.renderBuffers().bufferSource();
-		if (ShaderPackCompat.active()) {
-			draw(pose, buffers, true);
-		}
-		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, client.gameRenderer.getMainCamera().getPosition(), daylight(client));
+		OpaqueDepth.use(() -> {
+			if (ShaderPackCompat.active()) {
+				surfaces(pose, buffers, true);
+			}
+			beams(client, pose, buffers);
+		});
 		modelView.popMatrix();
+	}
+
+	private boolean isEmpty() {
+		return lamps.isEmpty() && LighthouseEffects.INSTANCE.isEmpty();
 	}
 
 	/** 0 at night, 1 at noon */
@@ -188,7 +199,7 @@ public final class LampEffects {
 		return Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
 	}
 
-	private void draw(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, boolean shaders) {
+	private void surfaces(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, boolean shaders) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) {
 			return;
@@ -203,7 +214,12 @@ public final class LampEffects {
 		}
 		pools(buffers, LampRenderTypes.POOL, pose, camera, look, daylight, shaders);
 		pools(buffers, LampRenderTypes.GLOW, pose, camera, look, daylight, shaders);
+	}
 
+	private void beams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
+		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+		float daylight = daylight(client);
+		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, camera, daylight);
 		VertexConsumer beams = buffers.getBuffer(LampRenderTypes.BEAM);
 		for (Lamp lamp : lamps.values()) {
 			if (lamp.state != null && ((LampBlock) lamp.state.getBlock()).isFloodlight() && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {

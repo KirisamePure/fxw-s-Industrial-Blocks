@@ -65,11 +65,11 @@ public final class LightTracer {
 				}
 			}
 			BlockState state = section == null ? null : section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
-			if (state != null && !state.isAir() && !(state.getBlock() instanceof LampBlock)) {
+			if (state != null && !state.isAir() && !(state.getBlock() instanceof LampBlock) && !ClearBlocks.isClear(state)) {
 				boolean snow = state.getBlock() instanceof SnowLayerBlock;
 				if (state.isCollisionShapeFullBlock(level, pos) && !snow) {
-					// Glass and the like let light through.
-					if (state.canOcclude() || state.getBlock() instanceof LeavesBlock) {
+					// Other blocks that can be seen through, but not tinted glass
+					if (state.canOcclude() || state.getLightBlock() >= ClearBlocks.OPAQUE || state.getBlock() instanceof LeavesBlock) {
 						return side == null ? null : new Hit(pos.immutable(), side, CUBE, distance);
 					}
 				} else if (snow || !state.getCollisionShape(level, pos).isEmpty()) {

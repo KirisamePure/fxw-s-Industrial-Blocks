@@ -31,6 +31,12 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 			lighthouse(context, world);
 		}
 		context.waitTicks(40);
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			run(world, "gamemode creative @a", "time set 18000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "tp @a 0.5 -60 12.5 180 0");
+			world.getClientWorld().waitForChunksRender();
+			glass(context, world);
+		}
+		context.waitTicks(40);
 		TestWorldSave save;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			run(world, "gamemode creative @a", "time set 18000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "tp @a 0.5 -60 12.5 180 0");
@@ -107,6 +113,36 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 			client.options.renderDistance().set(before);
 			client.options.broadcastOptions();
 		});
+	}
+
+	/** Beams shine through glass onto the wall behind it, and are seen through it. */
+	private static void glass(ClientGameTestContext context, TestSingleplayerContext world) {
+		run(world, "fill -12 -60 -40 12 -40 -40 bricks", "setblock 0 -50 0 " + MOD + "lighthouse_lamp[facing=north,speed=0]",
+				"fill 6 -60 10 6 -50 10 " + MOD + "lamp_pole", "setblock 6 -49 10 " + MOD + "high_pressure_sodium_lamp[facing=north,angle=45,color=white]");
+		context.waitTicks(40);
+		int open = context.computeOnClient(client -> LighthouseEffects.INSTANCE.litFaces());
+		check(open > 20, "wall in the open: " + open);
+		for (String clear : new String[] {"glass", "glass_pane", "red_stained_glass", "red_stained_glass_pane", "ice", "slime_block"}) {
+			run(world, "fill -12 -58 -20 12 -42 -20 " + clear);
+			context.waitTicks(20);
+			int faces = context.computeOnClient(client -> LighthouseEffects.INSTANCE.litFaces());
+			check(faces == open, clear + " lets through " + faces + " of " + open);
+		}
+		run(world, "fill -12 -58 -20 12 -42 -20 tinted_glass");
+		context.waitTicks(20);
+		// The spot is smaller here than on the wall, which lies twice as far away.
+		int tinted = context.computeOnClient(client -> LighthouseEffects.INSTANCE.litFaces());
+		check(tinted > 0 && tinted < open, "tinted glass lets light through: " + tinted + " of " + open);
+		view(context, world, "glass-tinted", "14 -50 -4 150 2");
+		run(world, "fill -12 -58 -20 12 -42 -20 light_blue_stained_glass");
+		view(context, world, "glass-wall", "14 -50 -4 150 2");
+		// Looking through windows of all kinds at beams, with clouds behind them
+		context.runOnClient(client -> client.options.cloudStatus().set(CloudStatus.FANCY));
+		run(world, "fill 20 -58 -14 20 -42 -9 red_stained_glass", "fill 20 -58 -8 20 -42 -3 ice", "fill 20 -58 -2 20 -42 3 glass", "fill 20 -58 4 20 -42 9 lime_stained_glass_pane", "fill 20 -58 10 20 -42 14 slime_block");
+		context.waitTicks(20);
+		view(context, world, "glass-windows", "36 -56 0 90 -8");
+		view(context, world, "lamp-clouds", "14 -59 22 140 -32");
+		context.runOnClient(client -> client.options.cloudStatus().set(CloudStatus.OFF));
 	}
 
 	private static boolean lampLoaded(TestSingleplayerContext world) {
