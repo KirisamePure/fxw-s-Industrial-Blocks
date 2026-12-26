@@ -12,6 +12,7 @@ import java.util.Set;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.kirisamepure.fxwsindustrialblocks.client.lighting.BlockQuads.Quad;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Face;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
@@ -23,12 +24,9 @@ import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer.Hit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -62,11 +60,8 @@ public final class LighthouseEffects {
 		private Map<Face, Surface> surfaces = Map.of();
 	}
 
-	/** The quads of a block that make up one of its faces: positions, texture coordinates and colour. */
-	private record Surface(List<Quad> quads, Vec3 normal, Vec3 center, int sky) {
-	}
-
-	private record Quad(Vec3[] corners, float[] u, float[] v, float red, float green, float blue) {
+	/** The quads of a block that make up one of its faces, or all that face the lamp if the block is not a cube. */
+	private record Surface(List<Quad> quads, Vec3 center, int sky) {
 	}
 
 	private LighthouseEffects() {
@@ -187,44 +182,31 @@ public final class LighthouseEffects {
 		if (found.containsKey(face) || -normal.dot(direction) < GRAZING) {
 			return;
 		}
-		Surface known = old.get(face);
-		found.put(face, known != null ? known : surface(client, face, normal));
+		if (BlockQuads.needed(client.level, hit)) {
+			// Its quads belong to the whole block, the boxes only lead to its neighbours.
+			found.put(face, new Surface(List.of(), center(face), 0));
+			Face block = new Face(face.pos(), null, LightTracer.CUBE);
+			if (!found.containsKey(block)) {
+				Surface known = old.get(block);
+				found.put(block, known != null ? known : new Surface(BlockQuads.lit(client.level, face.pos(), origin, true), Vec3.atCenterOf(face.pos()),
+						client.level.getBrightness(LightLayer.SKY, face.pos().relative(face.side()))));
+			}
+		} else {
+			Surface known = old.get(face);
+			found.put(face, known != null ? known : surface(client.level, face));
+		}
 		open.add(face);
 	}
 
-	private static Surface surface(Minecraft client, Face face, Vec3 normal) {
-		ClientLevel level = client.level;
-		BlockPos pos = face.pos();
-		BlockState state = level.getBlockState(pos);
-		Vec3 corner = Vec3.atLowerCornerOf(pos);
-		List<Quad> quads = new ArrayList<>();
-		for (BlockModelPart part : client.getBlockRenderer().getBlockModel(state).collectParts(RandomSource.create(state.getSeed(pos)))) {
-			for (Direction culled : new Direction[] {face.side(), null}) {
-				for (BakedQuad quad : part.getQuads(culled)) {
-					if (quad.direction() == face.side()) {
-						quads.add(quad(client, level, state, pos, corner, quad));
-					}
-				}
-			}
-		}
-		Vec3[] corners = face.corners();
-		return new Surface(quads, normal, corners[0].add(corners[2]).scale(0.5), level.getBrightness(LightLayer.SKY, pos.relative(face.side())));
+	private static Surface surface(ClientLevel level, Face face) {
+		List<Quad> quads = BlockQuads.of(level, face.pos());
+		quads.removeIf(quad -> quad.side() != face.side());
+		return new Surface(quads, center(face), level.getBrightness(LightLayer.SKY, face.pos().relative(face.side())));
 	}
 
-	private static Quad quad(Minecraft client, ClientLevel level, BlockState state, BlockPos pos, Vec3 corner, BakedQuad quad) {
-		Vec3[] corners = new Vec3[4];
-		float[] u = new float[4];
-		float[] v = new float[4];
-		int[] data = quad.vertices();
-		int stride = data.length / 4;
-		for (int i = 0; i < 4; i++) {
-			int at = i * stride;
-			corners[i] = corner.add(Float.intBitsToFloat(data[at]), Float.intBitsToFloat(data[at + 1]), Float.intBitsToFloat(data[at + 2]));
-			u[i] = Float.intBitsToFloat(data[at + 4]);
-			v[i] = Float.intBitsToFloat(data[at + 5]);
-		}
-		int tint = quad.isTinted() ? client.getBlockColors().getColor(state, level, pos, quad.tintIndex()) : -1;
-		return new Quad(corners, u, v, (tint >> 16 & 255) / 255.0F, (tint >> 8 & 255) / 255.0F, (tint & 255) / 255.0F);
+	private static Vec3 center(Face face) {
+		Vec3[] corners = face.corners();
+		return corners[0].add(corners[2]).scale(0.5);
 	}
 
 	void drawSurfaces(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float daylight) {
@@ -284,22 +266,22 @@ public final class LighthouseEffects {
 		for (Quad quad : surface.quads) {
 			for (int i = 0; i < parts; i++) {
 				for (int j = 0; j < parts; j++) {
-					corner(buffer, pose, surface, quad, (float) i / parts, (float) j / parts, origin, beam, camera, strength);
-					corner(buffer, pose, surface, quad, (float) (i + 1) / parts, (float) j / parts, origin, beam, camera, strength);
-					corner(buffer, pose, surface, quad, (float) (i + 1) / parts, (float) (j + 1) / parts, origin, beam, camera, strength);
-					corner(buffer, pose, surface, quad, (float) i / parts, (float) (j + 1) / parts, origin, beam, camera, strength);
+					corner(buffer, pose, quad, (float) i / parts, (float) j / parts, origin, beam, camera, strength);
+					corner(buffer, pose, quad, (float) (i + 1) / parts, (float) j / parts, origin, beam, camera, strength);
+					corner(buffer, pose, quad, (float) (i + 1) / parts, (float) (j + 1) / parts, origin, beam, camera, strength);
+					corner(buffer, pose, quad, (float) i / parts, (float) (j + 1) / parts, origin, beam, camera, strength);
 				}
 			}
 		}
 	}
 
-	private static void corner(VertexConsumer buffer, PoseStack.Pose pose, Surface surface, Quad quad, float s, float t, Vec3 origin, Vec3 beam, Vec3 camera, float strength) {
-		Vec3 at = quad.corners[0].lerp(quad.corners[1], s).lerp(quad.corners[3].lerp(quad.corners[2], s), t);
-		float u = Mth.lerp(t, Mth.lerp(s, quad.u[0], quad.u[1]), Mth.lerp(s, quad.u[3], quad.u[2]));
-		float v = Mth.lerp(t, Mth.lerp(s, quad.v[0], quad.v[1]), Mth.lerp(s, quad.v[3], quad.v[2]));
-		float light = (float) brightness(at.subtract(origin), surface.normal, beam) * strength;
+	private static void corner(VertexConsumer buffer, PoseStack.Pose pose, Quad quad, float s, float t, Vec3 origin, Vec3 beam, Vec3 camera, float strength) {
+		Vec3 at = quad.corners()[0].lerp(quad.corners()[1], s).lerp(quad.corners()[3].lerp(quad.corners()[2], s), t);
+		float u = Mth.lerp(t, Mth.lerp(s, quad.u()[0], quad.u()[1]), Mth.lerp(s, quad.u()[3], quad.u()[2]));
+		float v = Mth.lerp(t, Mth.lerp(s, quad.v()[0], quad.v()[1]), Mth.lerp(s, quad.v()[3], quad.v()[2]));
+		float light = (float) brightness(at.subtract(origin), quad.normal(), beam) * strength;
 		Vec3 seen = at.subtract(camera);
-		buffer.addVertex(pose, (float) seen.x, (float) seen.y, (float) seen.z).setUv(u, v).setColor(quad.red * COLOR[0], quad.green * COLOR[1], quad.blue * COLOR[2], light);
+		buffer.addVertex(pose, (float) seen.x, (float) seen.y, (float) seen.z).setUv(u, v).setColor(quad.red() * COLOR[0], quad.green() * COLOR[1], quad.blue() * COLOR[2], light);
 	}
 
 	private static double brightness(Vec3 ray, Vec3 normal, Vec3 beam) {

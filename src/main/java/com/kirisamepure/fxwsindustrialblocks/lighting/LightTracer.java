@@ -16,13 +16,17 @@ import org.jetbrains.annotations.Nullable;
 
 /** Follows a ray of light to the first surface that stops it. Used by both sides, so light and looks agree. */
 public final class LightTracer {
-	private static final AABB CUBE = new AABB(0, 0, 0, 1, 1, 1);
+	public static final AABB CUBE = new AABB(0, 0, 0, 1, 1, 1);
 
 	private LightTracer() {
 	}
 
 	/** @param box the part of the block that was hit, relative to the block */
 	public record Hit(BlockPos pos, Direction side, AABB box, double distance) {
+		/** Whether the block is a plain cube, as far as collisions are concerned. */
+		public boolean fullBlock() {
+			return box == CUBE;
+		}
 	}
 
 	/** @return null if nothing is hit within range, or if the ray starts inside a block */

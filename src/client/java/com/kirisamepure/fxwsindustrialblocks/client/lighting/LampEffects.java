@@ -12,7 +12,7 @@ import java.util.function.IntToDoubleFunction;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Face;
+import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Surface;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Lit;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
@@ -30,8 +30,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
-import org.joml.Quaternionf;
 
 /**
  * What block light cannot do: colour. Tints the surfaces in the cone of each lamp and draws the haze in the beam.
@@ -55,11 +55,13 @@ public final class LampEffects {
 	private Map<Long, List<Patch>> sections = Map.of();
 	private boolean changed;
 	private long ticks;
+	/** How the world was drawn in this frame. */
+	private final Matrix4f worldView = new Matrix4f();
 
 	private static final class Lamp {
 		private BlockState state;
 		private LampBeam beam;
-		private Map<Face, Lit> pool = Map.of();
+		private Map<Surface, Lit> pool = Map.of();
 		private double[] haze = new double[SEGMENTS];
 		private long traced = Long.MIN_VALUE / 2;
 	}
@@ -128,7 +130,7 @@ public final class LampEffects {
 			}
 			lamp.traced = ticks;
 			lamp.haze = haze(client.level, lamp.beam);
-			Map<Face, Lit> pool = LightPool.trace(client.level, lamp.beam);
+			Map<Surface, Lit> pool = LightPool.trace(client.level, lamp.beam);
 			faces += 500 + pool.size();
 			if (!pool.equals(lamp.pool)) {
 				lamp.pool = pool;
@@ -158,7 +160,7 @@ public final class LampEffects {
 	}
 
 	private void merge() {
-		Map<Face, Patch> patches = new HashMap<>();
+		Map<Surface, Patch> patches = new HashMap<>();
 		for (Lamp lamp : lamps.values()) {
 			if (lamp.state == null) {
 				continue;
@@ -167,8 +169,8 @@ public final class LampEffects {
 			LampStyle style = block.style(lamp.state);
 			float strength = block.strength(lamp.state);
 			if (strength > 0) {
-				lamp.pool.forEach((face, lit) -> {
-					float[] light = patches.computeIfAbsent(face, key -> new Patch(key.corners(), new EnumMap<>(LampStyle.class), lit.sky()))
+				lamp.pool.forEach((surface, lit) -> {
+					float[] light = patches.computeIfAbsent(surface, key -> new Patch(key.corners(), new EnumMap<>(LampStyle.class), lit.sky()))
 							.light.computeIfAbsent(style, key -> new float[4]);
 					light[0] += lit.a() * strength;
 					light[1] += lit.b() * strength;
@@ -178,7 +180,7 @@ public final class LampEffects {
 			}
 		}
 		Map<Long, List<Patch>> result = new HashMap<>();
-		patches.forEach((face, patch) -> result.computeIfAbsent(SectionPos.asLong(face.pos()), key -> new ArrayList<>()).add(patch));
+		patches.forEach((surface, patch) -> result.computeIfAbsent(SectionPos.asLong(surface.pos()), key -> new ArrayList<>()).add(patch));
 		sections = result;
 	}
 
@@ -188,6 +190,7 @@ public final class LampEffects {
 			return;
 		}
 		OpaqueDepth.capture();
+		RenderSystem.getModelViewMatrix().mul(context.matrices().last().pose(), worldView);
 		if (!ShaderPackCompat.active() && context.consumers() instanceof MultiBufferSource.BufferSource buffers) {
 			surfaces(context.matrices().last(), buffers, false);
 		}
@@ -201,12 +204,14 @@ public final class LampEffects {
 	 */
 	public void renderAfterLevel() {
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null || isEmpty()) {
+		if (client.level == null || isEmpty() || !OpaqueDepth.isCaptured()) {
 			return;
 		}
 		Matrix4fStack modelView = RenderSystem.getModelViewStack();
 		modelView.pushMatrix();
-		modelView.rotation(client.gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf()));
+		// Not just the rotation of the camera: Iris moves the bobbing of the view from the projection to here. Without it
+		// the light would shake against the ground while walking.
+		modelView.set(worldView);
 		PoseStack.Pose pose = new PoseStack().last();
 		MultiBufferSource.BufferSource buffers = client.renderBuffers().bufferSource();
 		OpaqueDepth.use(() -> {

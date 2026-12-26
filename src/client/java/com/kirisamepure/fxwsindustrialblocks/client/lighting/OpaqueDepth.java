@@ -30,12 +30,12 @@ final class OpaqueDepth {
 		captured = true;
 	}
 
-	/** Draws with the depth captured in this frame, or with the ordinary one if there is none. */
+	static boolean isCaptured() {
+		return captured;
+	}
+
+	/** Draws with the depth captured in this frame. */
 	static void use(Runnable drawing) {
-		if (!captured) {
-			drawing.run();
-			return;
-		}
 		captured = false;
 		GpuTextureView before = RenderSystem.outputDepthTextureOverride;
 		RenderSystem.outputDepthTextureOverride = copy.getDepthTextureView();

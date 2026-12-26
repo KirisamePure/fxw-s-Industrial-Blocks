@@ -1,15 +1,18 @@
 package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer.Hit;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -48,34 +51,52 @@ final class LightPool {
 		}
 	}
 
+	/** What is drawn: a face of a cube, or a quad of a block with another shape. */
+	record Surface(BlockPos pos, Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
+		Vec3[] corners() {
+			return new Vec3[] {a, b, c, d};
+		}
+	}
+
 	/** @param sky sky light in front of the face, 0 to 15: in daylight a lamp is hardly noticed */
 	record Lit(float a, float b, float c, float d, int sky) {
 	}
 
-	private LightPool() {
+	private final ClientLevel level;
+	private final LampBeam beam;
+	private final Map<Surface, Lit> pool = new LinkedHashMap<>();
+	private final Set<Face> found = new HashSet<>();
+	private final ArrayDeque<Face> open = new ArrayDeque<>();
+	private final Map<BlockPos, Boolean> modelled = new HashMap<>();
+
+	private LightPool(ClientLevel level, LampBeam beam) {
+		this.level = level;
+		this.beam = beam;
 	}
 
 	/** Finds surfaces with a coarse grid of rays, then follows each surface from block to block. */
-	static Map<Face, Lit> trace(Level level, LampBeam beam) {
-		Map<Face, Lit> pool = new LinkedHashMap<>();
-		ArrayDeque<Face> open = new ArrayDeque<>();
+	static Map<Surface, Lit> trace(ClientLevel level, LampBeam beam) {
+		return new LightPool(level, beam).trace();
+	}
+
+	private Map<Surface, Lit> trace() {
 		for (int i = 0; i < GRID; i++) {
 			for (int j = 0; j < GRID; j++) {
 				double u = (i + 0.5) / GRID * 2 - 1;
 				double v = (j + 0.5) / GRID * 2 - 1;
 				if (u * u + v * v < 1) {
-					visit(level, beam, beam.direction(u, v), pool, open);
+					visit(beam.direction(u, v));
 				}
 			}
 		}
-		while (!open.isEmpty() && pool.size() < MAX_FACES) {
+		while (!open.isEmpty() && found.size() < MAX_FACES) {
 			Face face = open.poll();
 			Vec3 center = face.center();
 			for (Direction direction : Direction.values()) {
-				if (direction.getAxis() != face.side.getAxis() && !pool.containsKey(new Face(face.pos.relative(direction), face.side, face.box))) {
+				if (direction.getAxis() != face.side.getAxis() && !found.contains(new Face(face.pos.relative(direction), face.side, face.box))) {
 					Vec3 next = center.add(Vec3.atLowerCornerOf(direction.getUnitVec3i()));
 					if (beam.brightness(next, normal(face.side)) > MIN_BRIGHTNESS) {
-						visit(level, beam, next.subtract(beam.origin()).normalize(), pool, open);
+						visit(next.subtract(beam.origin()).normalize());
 					}
 				}
 			}
@@ -87,20 +108,39 @@ final class LightPool {
 		return Vec3.atLowerCornerOf(side.getUnitVec3i());
 	}
 
-	private static void visit(Level level, LampBeam beam, Vec3 direction, Map<Face, Lit> pool, ArrayDeque<Face> open) {
+	private void visit(Vec3 direction) {
 		Hit hit = LightTracer.trace(level, beam.origin(), direction, beam.range());
 		if (hit == null) {
 			return;
 		}
 		Face face = new Face(hit.pos(), hit.side(), hit.box());
-		if (pool.containsKey(face)) {
+		if (!found.add(face)) {
 			return;
 		}
-		Vec3 normal = normal(face.side);
-		Vec3[] corners = face.corners();
-		pool.put(face, new Lit((float) beam.brightness(corners[0], normal), (float) beam.brightness(corners[1], normal),
-				(float) beam.brightness(corners[2], normal), (float) beam.brightness(corners[3], normal),
-				level.getBrightness(LightLayer.SKY, face.pos.relative(face.side))));
 		open.add(face);
+		if (BlockQuads.needed(level, hit) && modelled.computeIfAbsent(face.pos, this::model)) {
+			return;
+		}
+		add(face.pos, face.corners(), normal(face.side), level.getBrightness(LightLayer.SKY, face.pos.relative(face.side)));
+	}
+
+	/** @return false if the block has no model in the chunk, such as a chest */
+	private boolean model(BlockPos pos) {
+		if (BlockQuads.of(level, pos).isEmpty()) {
+			return false;
+		}
+		int sky = level.getBrightness(LightLayer.SKY, pos);
+		for (Direction side : Direction.values()) {
+			sky = Math.max(sky, level.getBrightness(LightLayer.SKY, pos.relative(side)));
+		}
+		for (BlockQuads.Quad quad : BlockQuads.lit(level, pos, beam.origin(), false)) {
+			add(pos, quad.corners(), quad.normal(), sky);
+		}
+		return true;
+	}
+
+	private void add(BlockPos pos, Vec3[] corners, Vec3 normal, int sky) {
+		pool.put(new Surface(pos, corners[0], corners[1], corners[2], corners[3]), new Lit((float) beam.brightness(corners[0], normal),
+				(float) beam.brightness(corners[1], normal), (float) beam.brightness(corners[2], normal), (float) beam.brightness(corners[3], normal), sky));
 	}
 }
