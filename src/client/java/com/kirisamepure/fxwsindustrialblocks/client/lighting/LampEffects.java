@@ -19,6 +19,7 @@ import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampStyle;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -39,9 +40,13 @@ import org.joml.Quaternionf;
 public final class LampEffects {
 	public static final LampEffects INSTANCE = new LampEffects();
 
-	private static final double VIEW_DISTANCE = 160;
+	private static final double VIEW_DISTANCE = 256;
 	private static final int RETRACE_INTERVAL = 40;
-	private static final int TRACES_PER_TICK = 4;
+	/** Large pools of light take longer to trace, so fewer of them are done at once and less often. */
+	private static final int FACES_PER_TICK = 4000;
+	/** How far the haze of a strong lamp reaches, if nothing is in the way. */
+	private static final double HAZE_REACH = 56;
+	private static final double HAZE_SPREAD = 0.65;
 	static final int SEGMENTS = 24;
 	private static final float GLOW = 0.2F;
 	private static final float GLOW_SHADERS = 0.08F;
@@ -55,6 +60,7 @@ public final class LampEffects {
 		private BlockState state;
 		private LampBeam beam;
 		private Map<Face, Lit> pool = Map.of();
+		private double[] haze = new double[SEGMENTS];
 		private long traced = Long.MIN_VALUE / 2;
 	}
 
@@ -110,14 +116,20 @@ public final class LampEffects {
 				}
 				changed = true;
 			}
-			if (ticks - lamp.traced >= RETRACE_INTERVAL && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
+			if (ticks - lamp.traced >= RETRACE_INTERVAL + lamp.pool.size() / 50 && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
 				due.add(lamp);
 			}
 		}
 		due.sort(Comparator.comparingLong(lamp -> lamp.traced));
-		for (Lamp lamp : due.subList(0, Math.min(TRACES_PER_TICK, due.size()))) {
+		int faces = 0;
+		for (Lamp lamp : due) {
+			if (faces >= FACES_PER_TICK) {
+				break;
+			}
 			lamp.traced = ticks;
+			lamp.haze = haze(client.level, lamp.beam);
 			Map<Face, Lit> pool = LightPool.trace(client.level, lamp.beam);
+			faces += 500 + pool.size();
 			if (!pool.equals(lamp.pool)) {
 				lamp.pool = pool;
 				changed = true;
@@ -127,6 +139,22 @@ public final class LampEffects {
 			changed = false;
 			merge();
 		}
+	}
+
+	/** Where the haze ends along each segment of its side: at the ground, or where it has faded out. */
+	private static double[] haze(ClientLevel level, LampBeam beam) {
+		double[] lengths = new double[SEGMENTS];
+		double reach = hazeReach(beam);
+		for (int i = 0; i < SEGMENTS; i++) {
+			Vec3 side = around(beam.axis(), beam.right(), beam.up(), i, Math.tan(beam.halfAngle()) * HAZE_SPREAD);
+			LightTracer.Hit hit = LightTracer.trace(level, beam.origin(), side.normalize(), reach * side.length());
+			lengths[i] = hit == null ? reach : hit.distance() / side.length();
+		}
+		return lengths;
+	}
+
+	private static double hazeReach(LampBeam beam) {
+		return beam.range() > 16 ? HAZE_REACH : 2.2;
 	}
 
 	private void merge() {
@@ -223,7 +251,8 @@ public final class LampEffects {
 		VertexConsumer beams = buffers.getBuffer(LampRenderTypes.BEAM);
 		for (Lamp lamp : lamps.values()) {
 			if (lamp.state != null && ((LampBlock) lamp.state.getBlock()).isFloodlight() && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
-				beam(beams, pose, lamp, camera, darkness(client.level, lamp.beam, daylight));
+				float fade = (float) Mth.clamp((VIEW_DISTANCE - lamp.beam.origin().distanceTo(camera)) / 32, 0, 1);
+				beam(beams, pose, lamp, camera, fade * darkness(client.level, lamp.beam, daylight));
 			}
 		}
 		buffers.endBatch(LampRenderTypes.BEAM);
@@ -231,13 +260,17 @@ public final class LampEffects {
 
 	private void pools(MultiBufferSource.BufferSource buffers, RenderType type, PoseStack.Pose pose, Vec3 camera, Vec3 look, float daylight, boolean shaders) {
 		VertexConsumer buffer = buffers.getBuffer(type);
+		// Chunks at the edge and new ones are known but not drawn, there is no surface to tint yet.
+		Minecraft client = Minecraft.getInstance();
+		double drawn = client.options.getEffectiveRenderDistance() * 16 - 8;
 		sections.forEach((key, patches) -> {
 			Vec3 center = Vec3.atCenterOf(SectionPos.of(key).center()).subtract(camera);
 			double distance = center.length();
 			// Behind the camera or too far away. 14 is the radius of a section.
-			if (distance < VIEW_DISTANCE && center.dot(look) > -14) {
-				float fade = (float) Mth.clamp((VIEW_DISTANCE - distance) / 32, 0, 1);
+			if (distance < VIEW_DISTANCE && center.horizontalDistance() < drawn + 12 && center.dot(look) > -14 && client.levelRenderer.isSectionCompiled(SectionPos.of(key).center())) {
 				for (Patch patch : patches) {
+					Vec3 at = patch.corners[0].subtract(camera);
+					float fade = (float) Mth.clamp(Math.min((VIEW_DISTANCE - 14 - at.length()) / 32, (drawn - at.horizontalDistance()) / 16), 0, 1);
 					pool(buffer, pose, patch, camera, fade * (1 - daylight * 0.9F * patch.sky / 15), type == LampRenderTypes.GLOW, shaders);
 				}
 			}
@@ -281,9 +314,9 @@ public final class LampEffects {
 		LampBeam beam = lamp.beam;
 		float[] color = ((LampBlock) lamp.state.getBlock()).style(lamp.state).haze;
 		boolean strong = beam.range() > 16;
-		double length = strong ? 11 : 2.2;
 		Vec3 from = beam.origin().subtract(camera);
-		cone(buffer, pose, beam, from, strong ? 0.27 : 0.08, Math.tan(beam.halfAngle()) * 0.65, segment -> length, length, 4, color, strength * 0.22F, 2);
+		cone(buffer, pose, beam, from, strong ? 0.27 : 0.08, Math.tan(beam.halfAngle()) * HAZE_SPREAD, segment -> lamp.haze[segment], hazeReach(beam),
+				strong ? 14 : 4, color, strength * 0.22F, strong ? 5 : 2);
 
 		// Glare, stronger when looking into the lamp.
 		Vec3 view = from.scale(-1);

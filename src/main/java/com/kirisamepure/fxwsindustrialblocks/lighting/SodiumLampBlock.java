@@ -98,7 +98,7 @@ public final class SodiumLampBlock extends LampBlock {
 		int degrees = state.getValue(ANGLE).degrees();
 		double tilt = Math.toRadians(degrees);
 		Vec3 origin = new Vec3(0, -Math.sin(tilt) * LENS, JOINT + Math.cos(tilt) * LENS);
-		return LampBeam.of(pos, state.getValue(FACING), origin, degrees, 36, 40, 15);
+		return LampBeam.of(pos, state.getValue(FACING), origin, degrees, 36, 96, 14);
 	}
 
 	/** Next to another lamp it continues the row with the same settings, otherwise it faces like the clicked side or the player. */

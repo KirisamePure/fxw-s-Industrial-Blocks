@@ -39,6 +39,7 @@ public final class LightingClientTest implements FabricClientGameTest {
 			streetLight(context, world);
 			tunnel(context, world);
 			heads(context, world);
+			highMast(context, world);
 			save = world.getWorldSave();
 		}
 		context.waitTicks(40);
@@ -123,6 +124,18 @@ public final class LightingClientTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(lightBlocks(world) == 0, lightBlocks(world) + " light blocks left behind");
 		context.waitFor(client -> LampEffects.INSTANCE.litFaces() == 0);
+	}
+
+	/** Four lamps on a cliff, 36 blocks above the beach. */
+	private static void highMast(ClientGameTestContext context, TestSingleplayerContext world) {
+		run(world, "fill 60 -60 -30 70 -45 30 stone_bricks", "fill 71 -61 -30 120 -61 30 cobblestone", "fill 68 -44 0 68 -25 0 " + MOD + "lamp_pole",
+				"fill 68 -24 0 68 -23 1 " + MOD + "high_pressure_sodium_lamp[facing=east,angle=60,color=white]", "tp @a 100 -50 40");
+		context.waitTicks(100);
+		check(light(world, 89, -60, 0) >= 12, "ground 36 blocks below has light " + light(world, 89, -60, 0));
+		check(light(world, 97, -60, 6) >= 10, "edge of the light 36 blocks below: " + light(world, 97, -60, 6));
+		shot(context, world, "high-mast", "56 -18 42 -145 16");
+		run(world, "fill 60 -60 -30 70 -23 30 air");
+		context.waitTicks(10);
 	}
 
 	/** A row built by hand against a pole, and the settings screen. */

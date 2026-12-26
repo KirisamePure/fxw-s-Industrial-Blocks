@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 /** The block faces one lamp shines on, and how bright each of their corners is. */
 final class LightPool {
 	private static final int GRID = 26;
-	private static final int MAX_FACES = 4000;
+	private static final int MAX_FACES = 8000;
 	private static final double MIN_BRIGHTNESS = 0.01;
 
 	record Face(BlockPos pos, Direction side, AABB box) {

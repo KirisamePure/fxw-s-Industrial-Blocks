@@ -8,6 +8,7 @@ import java.util.WeakHashMap;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -22,7 +23,9 @@ import net.minecraft.world.phys.Vec3;
 public final class LampLights {
 	private static final Map<ServerLevel, LampLights> LEVELS = new WeakHashMap<>();
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-	private static final int MAX_RANGE_CHUNKS = 3;
+	private static final int MAX_RANGE_CHUNKS = 7;
+	private static final int MAX_TARGETS = 700;
+	private static final int MAX_SPREAD = 64;
 	private static final int AROUND_SPACING = 8;
 	private static final int AROUND_DEPTH = 64;
 
@@ -169,28 +172,80 @@ public final class LampLights {
 
 	private static Map<BlockPos, Integer> cells(ServerLevel level, LampBeam beam) {
 		Map<BlockPos, Integer> cells = new HashMap<>();
-		ray(level, beam, 0, 0, beam.level(), 6, cells);
-		// The further the light falls, the more rays are needed for an even light: about one for ten blocks of ground.
+		ray(level, beam, beam.axis(), beam.level(), 6, cells);
 		LightTracer.Hit hit = LightTracer.trace(level, beam.origin(), beam.axis(), beam.range());
-		double radius = (hit == null ? beam.range() : hit.distance()) * Math.tan(beam.halfAngle());
-		int rays = Math.clamp((int) (Math.PI * radius * radius / 10), 12, 90);
+		if (hit != null) {
+			List<Vec3> targets = targets(beam, hit, 5);
+			if (targets.size() > MAX_TARGETS) {
+				targets = targets(beam, hit, 13);
+			}
+			for (Vec3 target : targets) {
+				Vec3 direction = target.subtract(beam.origin()).normalize();
+				ray(level, beam, direction, beam.level(), 0, cells);
+			}
+		}
+		// The rest of the cone, that goes past the surface in the middle: spread like the seeds of a sunflower
+		int rays = hit == null ? 90 : 30;
 		for (int i = 1; i <= rays; i++) {
-			// Spread like the seeds of a sunflower
 			double out = Math.sqrt((double) i / rays) * 0.9;
 			double angle = i * 2.399963;
-			ray(level, beam, Math.cos(angle) * out, Math.sin(angle) * out, out < 0.7 ? beam.level() : beam.level() - 2, 0, cells);
+			Vec3 direction = beam.direction(Math.cos(angle) * out, Math.sin(angle) * out);
+			if (hit == null || !sameSurface(hit, LightTracer.trace(level, beam.origin(), direction, beam.range()))) {
+				ray(level, beam, direction, beam.level(), 0, cells);
+			}
 		}
 		return cells;
 	}
 
+	/** Whether the lattice has lit this place already. */
+	private static boolean sameSurface(LightTracer.Hit middle, LightTracer.Hit other) {
+		Direction.Axis normal = middle.side().getAxis();
+		return other != null && other.side() == middle.side() && Math.abs(other.pos().get(normal) - middle.pos().get(normal)) < 4
+				&& other.pos().distManhattan(middle.pos()) < MAX_SPREAD;
+	}
+
+	/**
+	 * Points on the surface in the middle of the cone. They form a lattice in which every block is next to a point (one
+	 * point for 5 blocks) or at most two blocks away (one for 13), so the light is even. It is the same for all lamps,
+	 * so those that stand together share their lights.
+	 */
+	private static List<Vec3> targets(LampBeam beam, LightTracer.Hit hit, int spacing) {
+		List<Vec3> targets = new ArrayList<>();
+		Direction.Axis normal = hit.side().getAxis();
+		Vec3 center = beam.origin().add(beam.axis().scale(hit.distance()));
+		int slope = spacing == 5 ? 2 : 5;
+		int reach = (int) Math.min(beam.range(), MAX_SPREAD);
+		double widest = Math.cos(beam.halfAngle() * 0.9);
+		BlockPos middle = BlockPos.containing(center);
+		for (int i = -reach; i <= reach; i++) {
+			for (int j = -reach; j <= reach; j++) {
+				BlockPos pos = switch (normal) {
+					case X -> middle.offset(0, i, j);
+					case Y -> middle.offset(i, 0, j);
+					case Z -> middle.offset(i, j, 0);
+				};
+				int first = normal == Direction.Axis.X ? pos.getY() : pos.getX();
+				int second = normal == Direction.Axis.Z ? pos.getY() : pos.getZ();
+				if (Math.floorMod(first + slope * second, spacing) == 0) {
+					Vec3 target = Vec3.atCenterOf(pos).with(normal, center.get(normal));
+					Vec3 ray = target.subtract(beam.origin());
+					double distance = ray.length();
+					if (distance < beam.range() && ray.dot(beam.axis()) > distance * widest) {
+						targets.add(target);
+					}
+				}
+			}
+		}
+		return targets;
+	}
+
 	/** @param spacing distance between lights in the air along the ray, 0 for none */
-	private static void ray(ServerLevel level, LampBeam beam, double u, double v, int light, int spacing, Map<BlockPos, Integer> cells) {
-		Vec3 direction = beam.direction(u, v);
+	private static void ray(ServerLevel level, LampBeam beam, Vec3 direction, int light, int spacing, Map<BlockPos, Integer> cells) {
 		LightTracer.Hit hit = LightTracer.trace(level, beam.origin(), direction, beam.range());
 		double end = hit == null ? beam.range() : hit.distance();
 		if (hit != null) {
 			// Dimmer far away. Plants may stand on the surface, then take the free block in front of them.
-			int dimmed = Math.max(1, light - (int) Math.round(4 * end * end / (beam.range() * beam.range())));
+			int dimmed = Math.max(1, light - (int) (4 * Math.pow(end / beam.range(), 3)));
 			for (double back = 0.05; back < 3 && back < end; back += 0.7) {
 				if (add(level, beam.origin().add(direction.scale(end - back)), dimmed, cells)) {
 					break;
