@@ -13,7 +13,6 @@ import java.util.Set;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.BlockQuads.Quad;
-import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Face;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampStyle;
@@ -29,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,6 +44,7 @@ public final class LighthouseEffects {
 	/** Light that meets a surface at a smaller angle than this (as a sine) does not show. */
 	private static final double GRAZING = 0.12;
 	private static final int MAX_FACES = 2500;
+	private static final int RINGS = 20;
 	private static final float[] COLOR = LampStyle.WHITE.haze;
 
 	/** In chunks that this client has. */
@@ -55,8 +56,20 @@ public final class LighthouseEffects {
 	/** Follows the time of the world, but smoothly: the server corrects it every second, which would make the beams jerk. */
 	private double time;
 
+	/** One side of a block. A block that is not a cube is drawn as a whole, that has no side. */
+	private record Face(BlockPos pos, Direction side, AABB box) {
+		private Vec3 center() {
+			Vec3 center = box.getCenter();
+			boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+			return Vec3.atLowerCornerOf(pos).add(center.with(side.getAxis(), positive ? box.max(side.getAxis()) : box.min(side.getAxis())));
+		}
+	}
+
 	private static final class Beams {
 		private BlockState state;
+		/** Where both beams end, along each segment of their sides, at the last and the next tick */
+		private double[][] before;
+		private double[][] after;
 		private Map<Face, Surface> surfaces = Map.of();
 	}
 
@@ -131,6 +144,12 @@ public final class LighthouseEffects {
 				trace(client, origin(pos), yaw, pitch(state), sweep, beams.surfaces, surfaces);
 				trace(client, origin(pos), yaw + Math.PI, pitch(state), sweep, beams.surfaces, surfaces);
 				beams.surfaces = surfaces;
+				double next = yaw - sweep + Math.toRadians(LighthouseBlock.turn(state));
+				beams.before = beams.after;
+				beams.after = new double[][] {lengths(client, pos, next, pitch(state)), lengths(client, pos, next + Math.PI, pitch(state))};
+				if (beams.before == null) {
+					beams.before = beams.after;
+				}
 				current.put(pos, beams);
 			}
 		});
@@ -184,11 +203,11 @@ public final class LighthouseEffects {
 		}
 		if (BlockQuads.needed(client.level, hit)) {
 			// Its quads belong to the whole block, the boxes only lead to its neighbours.
-			found.put(face, new Surface(List.of(), center(face), 0));
+			found.put(face, new Surface(List.of(), face.center(), 0));
 			Face block = new Face(face.pos(), null, LightTracer.CUBE);
 			if (!found.containsKey(block)) {
 				Surface known = old.get(block);
-				found.put(block, known != null ? known : new Surface(BlockQuads.lit(client.level, face.pos(), origin, true), Vec3.atCenterOf(face.pos()),
+				found.put(block, known != null ? known : new Surface(BlockQuads.facing(client.level, face.pos(), origin), Vec3.atCenterOf(face.pos()),
 						client.level.getBrightness(LightLayer.SKY, face.pos().relative(face.side()))));
 			}
 		} else {
@@ -199,14 +218,9 @@ public final class LighthouseEffects {
 	}
 
 	private static Surface surface(ClientLevel level, Face face) {
-		List<Quad> quads = BlockQuads.of(level, face.pos());
+		List<Quad> quads = BlockQuads.of(level, face.pos(), true);
 		quads.removeIf(quad -> quad.side() != face.side());
-		return new Surface(quads, center(face), level.getBrightness(LightLayer.SKY, face.pos().relative(face.side())));
-	}
-
-	private static Vec3 center(Face face) {
-		Vec3[] corners = face.corners();
-		return corners[0].add(corners[2]).scale(0.5);
+		return new Surface(quads, face.center(), level.getBrightness(LightLayer.SKY, face.pos().relative(face.side())));
 	}
 
 	void drawSurfaces(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, Vec3 camera, float daylight) {
@@ -238,12 +252,13 @@ public final class LighthouseEffects {
 		if (lamps.isEmpty()) {
 			return;
 		}
+		double partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		VertexConsumer haze = buffers.getBuffer(LampRenderTypes.BEAM);
 		lamps.forEach((pos, beams) -> {
 			float dark = 1 - daylight * 0.85F * client.level.getBrightness(LightLayer.SKY, pos) / 15;
 			double yaw = Math.toRadians(yaw(beams.state));
-			beam(client, haze, pose, pos, yaw, pitch(beams.state), camera, dark);
-			beam(client, haze, pose, pos, yaw + Math.PI, pitch(beams.state), camera, dark);
+			beam(haze, pose, beams, 0, beam(pos, yaw, pitch(beams.state)), partial, camera, dark);
+			beam(haze, pose, beams, 1, beam(pos, yaw + Math.PI, pitch(beams.state)), partial, camera, dark);
 			lamp(haze, pose, origin(pos).subtract(camera), dark);
 		});
 		buffers.endBatch(LampRenderTypes.BEAM);
@@ -299,11 +314,22 @@ public final class LighthouseEffects {
 		return edge * edge * (3 - 2 * edge) * Math.sqrt((facing - GRAZING) / (1 - GRAZING)) * (1 - 0.7 * far * far);
 	}
 
+	private static LampBeam beam(BlockPos pos, double yaw, double pitch) {
+		Vec3 axis = direction(yaw, pitch);
+		Vec3 right = direction(yaw + Math.PI / 2, 0);
+		return new LampBeam(pos, origin(pos), axis, right, right.cross(axis), SPREAD, LighthouseBlock.RANGE, 0);
+	}
+
 	/** Each segment of the beam ends where it meets something, so light goes past an obstacle that covers a part of it. */
-	private static double length(Minecraft client, LampBeam beam, int segment) {
-		Vec3 direction = LampEffects.around(beam.axis(), beam.right(), beam.up(), segment, Math.tan(SPREAD) * 0.8).normalize();
-		Hit hit = LightTracer.trace(client.level, beam.origin(), direction, LighthouseBlock.RANGE, true);
-		return hit == null ? LighthouseBlock.RANGE : hit.distance();
+	private static double[] lengths(Minecraft client, BlockPos pos, double yaw, double pitch) {
+		LampBeam beam = beam(pos, yaw, pitch);
+		double[] lengths = new double[LampEffects.SEGMENTS];
+		for (int i = 0; i < lengths.length; i++) {
+			Vec3 direction = LampEffects.around(beam.axis(), beam.right(), beam.up(), i, Math.tan(SPREAD) * 0.8).normalize();
+			Hit hit = LightTracer.trace(client.level, beam.origin(), direction, LighthouseBlock.RANGE, true);
+			lengths[i] = hit == null ? LighthouseBlock.RANGE : hit.distance();
+		}
+		return lengths;
 	}
 
 	/** From inside the beam its haze would be a grey veil over everything, with a hole in the middle. */
@@ -316,15 +342,40 @@ public final class LighthouseEffects {
 		return (float) Mth.clamp(0.2 + 0.8 * (off - 0.5), 0.2, 1);
 	}
 
-	private static void beam(Minecraft client, VertexConsumer buffer, PoseStack.Pose pose, BlockPos pos, double yaw, double pitch, Vec3 camera, float strength) {
-		Vec3 origin = origin(pos);
-		Vec3 axis = direction(yaw, pitch);
-		Vec3 right = direction(yaw + Math.PI / 2, 0);
-		LampBeam beam = new LampBeam(pos, origin, axis, right, right.cross(axis), SPREAD, LighthouseBlock.RANGE, 0);
-		Vec3 from = origin.subtract(camera);
+	private static void beam(VertexConsumer buffer, PoseStack.Pose pose, Beams beams, int side, LampBeam beam, double partial, Vec3 camera, float strength) {
+		Vec3 axis = beam.axis();
+		Vec3 from = beam.origin().subtract(camera);
 		// Never thinner than a few pixels, or the beam of a distant lighthouse would start as a broken line.
 		double start = Math.max(0.2, from.length() * 0.002);
-		LampEffects.cone(buffer, pose, beam, from, start, Math.tan(SPREAD), segment -> length(client, beam, segment), LighthouseBlock.RANGE, 20, COLOR, strength * 0.5F * outside(from.scale(-1), axis), 1);
+		double spread = Math.tan(SPREAD);
+		float alpha = strength * 0.5F * outside(from.scale(-1), axis);
+		Vec3[] near = new Vec3[LampEffects.SEGMENTS + 1];
+		Vec3[] far = new Vec3[LampEffects.SEGMENTS + 1];
+		float[] nearLight = new float[LampEffects.SEGMENTS + 1];
+		float[] farLight = new float[LampEffects.SEGMENTS + 1];
+		for (int ring = 0; ring <= RINGS; ring++) {
+			for (int i = 0; i <= LampEffects.SEGMENTS; i++) {
+				int segment = i % LampEffects.SEGMENTS;
+				double along = Mth.lerp(partial, beams.before[side][segment], beams.after[side][segment]) * ring * ring / (RINGS * RINGS);
+				far[i] = LampEffects.around(from.add(axis.scale(along)), beam.right(), beam.up(), segment, start + along * spread);
+				Vec3 normal = LampEffects.around(axis.scale(-spread), beam.right(), beam.up(), segment, 1);
+				// Fades out where it is seen edge-on, so that it has no hard outline
+				double edge = normal.dot(far[i]);
+				farLight[i] = (float) (alpha * (1 - along / beam.range()) * edge * edge / (far[i].lengthSqr() * (1 + spread * spread)));
+			}
+			for (int i = 0; ring > 0 && i < LampEffects.SEGMENTS; i++) {
+				LampEffects.vertex(buffer, pose, near[i], COLOR, nearLight[i]);
+				LampEffects.vertex(buffer, pose, near[i + 1], COLOR, nearLight[i + 1]);
+				LampEffects.vertex(buffer, pose, far[i + 1], COLOR, farLight[i + 1]);
+				LampEffects.vertex(buffer, pose, far[i], COLOR, farLight[i]);
+			}
+			Vec3[] corners = near;
+			near = far;
+			far = corners;
+			float[] light = nearLight;
+			nearLight = farLight;
+			farLight = light;
+		}
 
 		// A flash when the beam passes the camera, as seen from ships
 		Vec3 view = from.scale(-1);

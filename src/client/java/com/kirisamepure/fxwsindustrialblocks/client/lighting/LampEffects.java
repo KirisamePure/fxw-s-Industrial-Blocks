@@ -1,19 +1,25 @@
 package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.IntToDoubleFunction;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Surface;
-import com.kirisamepure.fxwsindustrialblocks.client.lighting.LightPool.Lit;
+import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
+import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampField.Source;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
@@ -24,50 +30,125 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 /**
- * What block light cannot do: colour. Tints the surfaces in the cone of each lamp and draws the haze in the beam.
- * Surfaces lit by several lamps are drawn once, with the light added up, so that rows of lamps do not burn out.
+ * What block light cannot do: colour, and the haze in the beam. Both are worked out in the background when something
+ * near a lamp changes, and stay on the graphics card until then.
  */
 public final class LampEffects {
 	public static final LampEffects INSTANCE = new LampEffects();
 
 	private static final double VIEW_DISTANCE = 256;
-	private static final int RETRACE_INTERVAL = 40;
-	/** Large pools of light take longer to trace, so fewer of them are done at once and less often. */
-	private static final int FACES_PER_TICK = 4000;
+	/** Changes are collected for this many ticks: light arrives bit by bit. */
+	private static final int INTERVAL = 10;
 	/** How far the haze of a strong lamp reaches, if nothing is in the way. */
 	private static final double HAZE_REACH = 56;
 	private static final double HAZE_SPREAD = 0.65;
+	/** Strong lamps no further apart than this shine as one. */
+	private static final double TOGETHER = 1.6;
 	static final int SEGMENTS = 24;
-	private static final float GLOW = 0.2F;
-	private static final float GLOW_SHADERS = 0.08F;
+	private static final double[] COS = new double[SEGMENTS];
+	private static final double[] SIN = new double[SEGMENTS];
+	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+		Thread thread = new Thread(task, "fxwsib lamp light");
+		thread.setDaemon(true);
+		thread.setPriority(Thread.MIN_PRIORITY);
+		return thread;
+	});
 
-	private final Map<LampBlockEntity, Lamp> lamps = new IdentityHashMap<>();
-	private Map<Long, List<Patch>> sections = Map.of();
-	private boolean changed;
-	private long ticks;
-	/** How the world was drawn in this frame. */
-	private final Matrix4f worldView = new Matrix4f();
-
-	private static final class Lamp {
-		private BlockState state;
-		private LampBeam beam;
-		private Map<Surface, Lit> pool = Map.of();
-		private double[] haze = new double[SEGMENTS];
-		private long traced = Long.MIN_VALUE / 2;
+	static {
+		for (int i = 0; i < SEGMENTS; i++) {
+			COS[i] = Math.cos(Math.PI * 2 * i / SEGMENTS);
+			SIN[i] = Math.sin(Math.PI * 2 * i / SEGMENTS);
+		}
 	}
 
-	/** One face, with the light of each style on its four corners. */
-	private record Patch(Vec3[] corners, Map<LampStyle, float[]> light, int sky) {
+	private final Map<LampBlockEntity, BlockState> lamps = new IdentityHashMap<>();
+	private final Map<List<Lamp>, Group> groups = new HashMap<>();
+	private final Set<Long> changedSections = ConcurrentHashMap.newKeySet();
+	private final LampMeshes meshes = new LampMeshes();
+	private boolean lampsChanged;
+	private long ticks;
+	private long started;
+	private ClientLevel level;
+	private boolean shaders;
+	private BlockPos origin = BlockPos.ZERO;
+	private Job job;
+	/** Sections to draw anew because a lamp there went on or off. */
+	private Set<Long> touched = new HashSet<>();
+	/** How the world was drawn in this frame. */
+	private final Matrix4f worldView = new Matrix4f();
+	private long frames;
+	private long nanos;
+
+	private record Lamp(LampBeam beam, LampStyle style, boolean floodlight) {
+	}
+
+	private record Job(CompletableFuture<Map<Long, LampField.Mesh>> result, List<Group> traced, Set<Long> sections) {
+	}
+
+	/** Lamps that stand together and shine the same way. */
+	private static final class Group {
+		private final List<Lamp> lamps;
+		private final Source source;
+		private final SectionBox reach;
+		private final double radius;
+		private float strength;
+		private float drawnStrength;
+		private boolean changed = true;
+		private GpuBuffer haze;
+		private int hazeQuads;
+		private double[] hazeLengths;
+
+		private Group(List<Lamp> lamps) {
+			this.lamps = lamps;
+			Lamp first = lamps.getFirst();
+			Vec3 center = Vec3.ZERO;
+			for (Lamp lamp : lamps) {
+				center = center.add(lamp.beam.origin().scale(1.0 / lamps.size()));
+			}
+			double radius = 0;
+			for (Lamp lamp : lamps) {
+				radius = Math.max(radius, lamp.beam.origin().distanceTo(center));
+			}
+			this.radius = radius;
+			LampBeam beam = first.beam;
+			source = new Source(new LampBeam(beam.lamp(), center, beam.axis(), beam.right(), beam.up(), beam.halfAngle(), beam.range(), beam.level()), first.style);
+			reach = SectionBox.of(source.beam);
+		}
+
+		private void close() {
+			if (haze != null) {
+				haze.close();
+				haze = null;
+			}
+		}
+	}
+
+	private record SectionBox(int x0, int y0, int z0, int x1, int y1, int z1) {
+		private static SectionBox of(LampBeam beam) {
+			Vec3 from = beam.origin();
+			AABB box = new AABB(from, from);
+			for (int i = 0; i < SEGMENTS; i++) {
+				box = box.minmax(new AABB(from, from.add(beam.direction(COS[i], SIN[i]).scale(beam.range()))));
+			}
+			box = box.minmax(new AABB(from, from.add(beam.axis().scale(beam.range())))).inflate(16);
+			return new SectionBox(Mth.floor(box.minX) >> 4, Mth.floor(box.minY) >> 4, Mth.floor(box.minZ) >> 4, Mth.floor(box.maxX) >> 4, Mth.floor(box.maxY) >> 4, Mth.floor(box.maxZ) >> 4);
+		}
+
+		private boolean contains(int x, int y, int z) {
+			return x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
+		}
 	}
 
 	private LampEffects() {
@@ -77,74 +158,207 @@ public final class LampEffects {
 		if (lamp.getBlockState().getBlock() instanceof LighthouseBlock) {
 			LighthouseEffects.INSTANCE.add(lamp);
 		} else {
-			lamps.put(lamp, new Lamp());
+			lamps.put(lamp, null);
 		}
 	}
 
 	public void remove(LampBlockEntity lamp) {
 		LighthouseEffects.INSTANCE.remove(lamp);
-		changed |= lamps.remove(lamp) != null;
+		if (lamps.containsKey(lamp)) {
+			lamps.remove(lamp);
+			lampsChanged = true;
+		}
 	}
 
-	/** Number of lit faces, for tests. */
+	/** Blocks or light in a section are different now. */
+	public void sectionChanged(long section) {
+		if (!lamps.isEmpty()) {
+			changedSections.add(section);
+		}
+	}
+
+	public void chunkLoaded(ChunkPos chunk) {
+		for (Group group : groups.values()) {
+			SectionBox box = group.reach;
+			group.changed |= chunk.x >= box.x0 && chunk.x <= box.x1 && chunk.z >= box.z0 && chunk.z <= box.z1;
+		}
+	}
+
+	/** Number of tinted faces, for tests. */
 	public int litFaces() {
-		return sections.values().stream().mapToInt(List::size).sum();
+		return meshes.quads();
+	}
+
+	/** Mean time in nanoseconds the lamps took from each frame since the last call, for tests. */
+	public long frameTime() {
+		long mean = frames == 0 ? 0 : nanos / frames;
+		frames = 0;
+		nanos = 0;
+		return mean;
 	}
 
 	public void tick(Minecraft client) {
 		ticks++;
+		if (client.level != level || ShaderPackCompat.active() != shaders) {
+			clear();
+			level = client.level;
+			shaders = ShaderPackCompat.active();
+		}
 		if (client.level == null || client.player == null) {
 			return;
 		}
 		LighthouseEffects.INSTANCE.tick(client);
+		finish();
+		for (Map.Entry<LampBlockEntity, BlockState> entry : lamps.entrySet()) {
+			BlockState state = entry.getKey().getBlockState();
+			if (state != entry.getValue() && state.getBlock() instanceof LampBlock) {
+				entry.setValue(state);
+				lampsChanged = true;
+			}
+		}
+		if (lampsChanged) {
+			lampsChanged = false;
+			group();
+		}
+		if (job == null && ticks - started >= INTERVAL || job == null && !touched.isEmpty()) {
+			start(client);
+		}
+	}
+
+	private void clear() {
+		if (job != null) {
+			job.result.cancel(false);
+			job = null;
+		}
+		groups.values().forEach(Group::close);
+		groups.clear();
+		meshes.clear();
+		changedSections.clear();
+		touched.clear();
+		lampsChanged = true;
+	}
+
+	/** Sorts all lamps into groups. Groups that are the same as before keep what is known about them. */
+	private void group() {
+		Map<List<Lamp>, Float> found = new HashMap<>();
+		List<List<Lamp>> strong = new ArrayList<>();
+		lamps.forEach((entity, state) -> {
+			if (state == null || entity.getLevel() != level) {
+				return;
+			}
+			LampBlock block = (LampBlock) state.getBlock();
+			LampBeam beam = block.beam(state, entity.getBlockPos());
+			if (beam == null) {
+				return;
+			}
+			Lamp lamp = new Lamp(beam, block.style(state), block.isFloodlight());
+			if (beam.range() <= 16) {
+				found.put(List.of(lamp), block.strength(state));
+				return;
+			}
+			List<Lamp> joined = new ArrayList<>(List.of(lamp));
+			strong.removeIf(other -> {
+				boolean near = other.getFirst().style == lamp.style && other.getFirst().beam.axis().equals(beam.axis())
+						&& other.stream().anyMatch(one -> one.beam.origin().closerThan(beam.origin(), TOGETHER));
+				if (near) {
+					joined.addAll(other);
+				}
+				return near;
+			});
+			strong.add(joined);
+		});
+		for (List<Lamp> lamps : strong) {
+			lamps.sort(java.util.Comparator.comparing(lamp -> lamp.beam.lamp()));
+			found.put(List.copyOf(lamps), 1.0F);
+		}
+		groups.entrySet().removeIf(entry -> {
+			if (found.containsKey(entry.getKey())) {
+				return false;
+			}
+			touched.addAll(LampField.sections(entry.getValue().source));
+			entry.getValue().close();
+			return true;
+		});
+		found.forEach((lamps, strength) -> {
+			Group group = groups.computeIfAbsent(lamps, Group::new);
+			if (group.strength != strength) {
+				group.strength = strength;
+				touched.addAll(LampField.sections(group.source));
+			}
+		});
+	}
+
+	private void start(Minecraft client) {
+		started = ticks;
+		if (!changedSections.isEmpty()) {
+			List<Long> sections = List.copyOf(changedSections);
+			changedSections.removeAll(sections);
+			for (Group group : groups.values()) {
+				for (int i = 0; i < sections.size() && !group.changed; i++) {
+					long section = sections.get(i);
+					group.changed = group.reach.contains(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
+				}
+			}
+		}
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
-		List<Lamp> due = new ArrayList<>();
-		for (Map.Entry<LampBlockEntity, Lamp> entry : lamps.entrySet()) {
-			LampBlockEntity blockEntity = entry.getKey();
-			Lamp lamp = entry.getValue();
-			BlockState state = blockEntity.getBlockState();
-			if (blockEntity.getLevel() != client.level || !(state.getBlock() instanceof LampBlock block)) {
-				continue;
+		if (!camera.closerThan(Vec3.atLowerCornerOf(origin), 1024)) {
+			origin = BlockPos.containing(camera);
+			groups.values().forEach(group -> group.changed = true);
+		}
+		List<Group> traced = new ArrayList<>();
+		Map<Source, Float> strengths = new HashMap<>();
+		for (Group group : groups.values()) {
+			if (group.changed && group.source.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
+				group.changed = false;
+				group.drawnStrength = group.strength;
+				traced.add(group);
 			}
-			if (state != lamp.state) {
-				LampBeam beam = block.beam(state, blockEntity.getBlockPos());
-				if (beam == null) {
-					continue;
-				}
-				lamp.state = state;
-				if (!beam.equals(lamp.beam)) {
-					lamp.beam = beam;
-					lamp.traced = Long.MIN_VALUE / 2;
-				}
-				changed = true;
-			}
-			if (ticks - lamp.traced >= RETRACE_INTERVAL + lamp.pool.size() / 50 && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
-				due.add(lamp);
+			if (group.strength > 0) {
+				strengths.put(group.source, Math.min(1, group.strength * 2));
 			}
 		}
-		due.sort(Comparator.comparingLong(lamp -> lamp.traced));
-		int faces = 0;
-		for (Lamp lamp : due) {
-			if (faces >= FACES_PER_TICK) {
-				break;
-			}
-			lamp.traced = ticks;
-			lamp.haze = haze(client.level, lamp.beam);
-			Map<Surface, Lit> pool = LightPool.trace(client.level, lamp.beam);
-			faces += 500 + pool.size();
-			if (!pool.equals(lamp.pool)) {
-				lamp.pool = pool;
-				changed = true;
-			}
+		if (traced.isEmpty() && touched.isEmpty()) {
+			return;
 		}
-		if (changed) {
-			changed = false;
-			merge();
+		Set<Long> sections = touched;
+		touched = new HashSet<>();
+		LampField field = new LampField(level, shaders, origin, strengths);
+		List<Source> sources = traced.stream().map(group -> group.source).toList();
+		job = new Job(CompletableFuture.supplyAsync(() -> field.run(sources, sections), WORKER), traced, sections);
+	}
+
+	private void finish() {
+		if (job == null || !job.result.isDone()) {
+			return;
+		}
+		Job done = job;
+		job = null;
+		if (done.result.isCompletedExceptionally()) {
+			// The world changed while it was being read. That is rare, so just look again.
+			IndustrialBlocks.LOGGER.debug("Light of lamps is worked out again", done.result.exceptionNow());
+			done.traced.forEach(group -> group.changed = true);
+			touched.addAll(done.sections);
+			touched.addAll(meshes.sections());
+			return;
+		}
+		meshes.put(done.result.join());
+		for (Group group : done.traced) {
+			if (group.strength != group.drawnStrength) {
+				touched.addAll(LampField.sections(group.source));
+			}
+			if (groups.get(group.lamps) != group) {
+				// Removed while it was being worked out
+				touched.addAll(LampField.sections(group.source));
+			} else if (group.lamps.getFirst().floodlight && !java.util.Arrays.equals(group.hazeLengths, group.source.haze)) {
+				group.close();
+				group.hazeLengths = group.source.haze;
+				buildHaze(group);
+			}
 		}
 	}
 
 	/** Where the haze ends along each segment of its side: at the ground, or where it has faded out. */
-	private static double[] haze(ClientLevel level, LampBeam beam) {
+	static double[] haze(ClientLevel level, LampBeam beam) {
 		double[] lengths = new double[SEGMENTS];
 		double reach = hazeReach(beam);
 		for (int i = 0; i < SEGMENTS; i++) {
@@ -159,41 +373,18 @@ public final class LampEffects {
 		return beam.range() > 16 ? HAZE_REACH : 2.2;
 	}
 
-	private void merge() {
-		Map<Surface, Patch> patches = new HashMap<>();
-		for (Lamp lamp : lamps.values()) {
-			if (lamp.state == null) {
-				continue;
-			}
-			LampBlock block = (LampBlock) lamp.state.getBlock();
-			LampStyle style = block.style(lamp.state);
-			float strength = block.strength(lamp.state);
-			if (strength > 0) {
-				lamp.pool.forEach((surface, lit) -> {
-					float[] light = patches.computeIfAbsent(surface, key -> new Patch(key.corners(), new EnumMap<>(LampStyle.class), lit.sky()))
-							.light.computeIfAbsent(style, key -> new float[4]);
-					light[0] += lit.a() * strength;
-					light[1] += lit.b() * strength;
-					light[2] += lit.c() * strength;
-					light[3] += lit.d() * strength;
-				});
-			}
-		}
-		Map<Long, List<Patch>> result = new HashMap<>();
-		patches.forEach((surface, patch) -> result.computeIfAbsent(SectionPos.asLong(surface.pos()), key -> new ArrayList<>()).add(patch));
-		sections = result;
-	}
-
 	/** Everything solid is drawn now, nothing translucent yet. Without a shader pack this is the time to tint surfaces. */
 	public void render(WorldRenderContext context) {
 		if (isEmpty()) {
 			return;
 		}
+		long start = System.nanoTime();
 		OpaqueDepth.capture();
 		RenderSystem.getModelViewMatrix().mul(context.matrices().last().pose(), worldView);
 		if (!ShaderPackCompat.active() && context.consumers() instanceof MultiBufferSource.BufferSource buffers) {
-			surfaces(context.matrices().last(), buffers, false);
+			surfaces(context.matrices().last(), buffers);
 		}
+		nanos += System.nanoTime() - start;
 	}
 
 	/**
@@ -207,6 +398,7 @@ public final class LampEffects {
 		if (client.level == null || isEmpty() || !OpaqueDepth.isCaptured()) {
 			return;
 		}
+		long start = System.nanoTime();
 		Matrix4fStack modelView = RenderSystem.getModelViewStack();
 		modelView.pushMatrix();
 		// Not just the rotation of the camera: Iris moves the bobbing of the view from the projection to here. Without it
@@ -216,15 +408,17 @@ public final class LampEffects {
 		MultiBufferSource.BufferSource buffers = client.renderBuffers().bufferSource();
 		OpaqueDepth.use(() -> {
 			if (ShaderPackCompat.active()) {
-				surfaces(pose, buffers, true);
+				surfaces(pose, buffers);
 			}
 			beams(client, pose, buffers);
 		});
 		modelView.popMatrix();
+		nanos += System.nanoTime() - start;
+		frames++;
 	}
 
 	private boolean isEmpty() {
-		return lamps.isEmpty() && LighthouseEffects.INSTANCE.isEmpty();
+		return lamps.isEmpty() && meshes.quads() == 0 && LighthouseEffects.INSTANCE.isEmpty();
 	}
 
 	/** 0 at night, 1 at noon */
@@ -232,7 +426,7 @@ public final class LampEffects {
 		return Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
 	}
 
-	private void surfaces(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers, boolean shaders) {
+	private void surfaces(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) {
 			return;
@@ -240,123 +434,85 @@ public final class LampEffects {
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		Vec3 look = new Vec3(client.gameRenderer.getMainCamera().getLookVector());
 		float daylight = daylight(client);
-
 		LighthouseEffects.INSTANCE.drawSurfaces(client, pose, buffers, camera, daylight);
-		if (lamps.isEmpty()) {
-			return;
-		}
-		pools(buffers, LampRenderTypes.POOL, pose, camera, look, daylight, shaders);
-		pools(buffers, LampRenderTypes.GLOW, pose, camera, look, daylight, shaders);
+		double drawn = Math.min(client.options.getEffectiveRenderDistance() * 16 - 8, VIEW_DISTANCE);
+		meshes.drawTints(origin, camera, daylight, drawn, section -> {
+			BlockPos middle = SectionPos.of(section).center();
+			Vec3 center = Vec3.atCenterOf(middle).subtract(camera);
+			// Not behind the camera (14 is the radius of a section), too far away or not drawn yet
+			return center.dot(look) > -14 && center.horizontalDistance() < drawn + 12 && client.levelRenderer.isSectionCompiled(middle);
+		});
 	}
 
 	private void beams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		float daylight = daylight(client);
 		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, camera, daylight);
-		VertexConsumer beams = buffers.getBuffer(LampRenderTypes.BEAM);
-		for (Lamp lamp : lamps.values()) {
-			if (lamp.state != null && ((LampBlock) lamp.state.getBlock()).isFloodlight() && lamp.beam.origin().closerThan(camera, VIEW_DISTANCE)) {
-				float fade = (float) Mth.clamp((VIEW_DISTANCE - lamp.beam.origin().distanceTo(camera)) / 32, 0, 1);
-				beam(beams, pose, lamp, camera, fade * darkness(client.level, lamp.beam, daylight));
+		VertexConsumer glares = buffers.getBuffer(LampRenderTypes.BEAM);
+		List<LampMeshes.Haze> beams = new ArrayList<>();
+		for (Group group : groups.values()) {
+			LampBeam beam = group.source.beam;
+			double distance = beam.origin().distanceTo(camera);
+			if (!group.lamps.getFirst().floodlight || distance > VIEW_DISTANCE) {
+				continue;
+			}
+			float strength = (float) Mth.clamp((VIEW_DISTANCE - distance) / 32, 0, 1) * darkness(client.level, beam, daylight);
+			if (group.haze != null) {
+				beams.add(new LampMeshes.Haze(group.haze, group.hazeQuads, beam.origin(), strength));
+			}
+			for (Lamp lamp : group.lamps) {
+				glare(glares, pose, lamp, camera, strength);
 			}
 		}
 		buffers.endBatch(LampRenderTypes.BEAM);
-	}
-
-	private void pools(MultiBufferSource.BufferSource buffers, RenderType type, PoseStack.Pose pose, Vec3 camera, Vec3 look, float daylight, boolean shaders) {
-		VertexConsumer buffer = buffers.getBuffer(type);
-		// Chunks at the edge and new ones are known but not drawn, there is no surface to tint yet.
-		Minecraft client = Minecraft.getInstance();
-		double drawn = client.options.getEffectiveRenderDistance() * 16 - 8;
-		sections.forEach((key, patches) -> {
-			Vec3 center = Vec3.atCenterOf(SectionPos.of(key).center()).subtract(camera);
-			double distance = center.length();
-			// Behind the camera or too far away. 14 is the radius of a section.
-			if (distance < VIEW_DISTANCE && center.horizontalDistance() < drawn + 12 && center.dot(look) > -14 && client.levelRenderer.isSectionCompiled(SectionPos.of(key).center())) {
-				for (Patch patch : patches) {
-					Vec3 at = patch.corners[0].subtract(camera);
-					float fade = (float) Mth.clamp(Math.min((VIEW_DISTANCE - 14 - at.length()) / 32, (drawn - at.horizontalDistance()) / 16), 0, 1);
-					pool(buffer, pose, patch, camera, fade * (1 - daylight * 0.9F * patch.sky / 15), type == LampRenderTypes.GLOW, shaders);
-				}
-			}
-		});
-		buffers.endBatch(type);
+		LampMeshes.drawHaze(beams, camera);
 	}
 
 	private static float darkness(ClientLevel level, LampBeam beam, float daylight) {
 		return 1 - daylight * 0.9F * level.getBrightness(LightLayer.SKY, beam.lamp()) / 15;
 	}
 
-	private static void pool(VertexConsumer buffer, PoseStack.Pose pose, Patch patch, Vec3 camera, float strength, boolean glow, boolean shaders) {
-		for (int i = 0; i < 4; i++) {
-			// The mixture of all colours that fall on this corner
-			float total = 0;
-			float red = 0;
-			float green = 0;
-			float blue = 0;
-			for (Map.Entry<LampStyle, float[]> entry : patch.light.entrySet()) {
-				float light = entry.getValue()[i];
-				LampStyle style = entry.getKey();
-				float[] color = glow ? style.haze : shaders ? style.shaderTint : style.tint;
-				total += light;
-				red += light * color[0];
-				green += light * color[1];
-				blue += light * color[2];
-			}
-			float amount = (1 - (float) Math.exp(-2.2F * total)) * strength;
-			float share = total == 0 ? 0 : 1 / total;
-			Vec3 at = patch.corners[i].subtract(camera);
-			buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z);
-			if (glow) {
-				buffer.setColor(red * share, green * share, blue * share, amount * (shaders ? GLOW_SHADERS : GLOW));
-			} else {
-				buffer.setColor(Mth.lerp(amount, 1, red * share) / 2, Mth.lerp(amount, 1, green * share) / 2, Mth.lerp(amount, 1, blue * share) / 2, 1.0F);
-			}
-		}
-	}
-
-	private static void beam(VertexConsumer buffer, PoseStack.Pose pose, Lamp lamp, Vec3 camera, float strength) {
-		LampBeam beam = lamp.beam;
-		float[] color = ((LampBlock) lamp.state.getBlock()).style(lamp.state).haze;
-		boolean strong = beam.range() > 16;
-		Vec3 from = beam.origin().subtract(camera);
-		cone(buffer, pose, beam, from, strong ? 0.27 : 0.08, Math.tan(beam.halfAngle()) * HAZE_SPREAD, segment -> lamp.haze[segment], hazeReach(beam),
-				strong ? 14 : 4, color, strength * 0.22F, strong ? 5 : 2);
-
-		// Glare, stronger when looking into the lamp.
+	/** Glare, stronger when looking into the lamp. */
+	private static void glare(VertexConsumer buffer, PoseStack.Pose pose, Lamp lamp, Vec3 camera, float strength) {
+		Vec3 from = lamp.beam.origin().subtract(camera);
+		boolean strong = lamp.beam.range() > 16;
 		Vec3 view = from.scale(-1);
-		double into = view.normalize().dot(beam.axis());
+		double into = view.normalize().dot(lamp.beam.axis());
 		if (into > -0.1 && view.length() > 0.5) {
-			glare(buffer, pose, from.add(view.normalize().scale(0.3)), (strong ? 1.3 : 0.4) * (0.45 + 0.55 * Math.max(0, into)), color,
-					(float) (0.25 + 0.65 * Math.max(0, into)) * (0.35F + 0.65F * strength));
+			glare(buffer, pose, from.add(view.normalize().scale(0.3)), (strong ? 1.3 : 0.4) * (0.45 + 0.55 * Math.max(0, into)), lamp.style.haze,
+					(float) (0.2 + 0.6 * Math.max(0, into)) * (0.35F + 0.65F * strength));
 		}
 	}
 
-	/**
-	 * The side of a cone of light, fading out along the beam and where it is seen edge-on, so that it has no hard outline.
-	 *
-	 * @param length where the beam ends, for each segment of its side
-	 * @param reach where it would have faded out completely
-	 * @param falloff 1 for even fading, more if most of the light is lost early
-	 */
-	static void cone(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, double start, double spread, IntToDoubleFunction length, double reach,
-			int rings, float[] color, float alpha, double falloff) {
-		double[] lengths = new double[SEGMENTS + 1];
-		for (int i = 0; i <= SEGMENTS; i++) {
-			lengths[i] = i == SEGMENTS ? lengths[0] : length.applyAsDouble(i);
-		}
+	/** The side of a cone of light, fading out along the beam. The shader fades it where it is seen edge-on. */
+	private static void buildHaze(Group group) {
+		LampBeam beam = group.source.beam;
+		float[] color = group.source.style.haze;
+		boolean strong = beam.range() > 16;
+		double spread = Math.tan(beam.halfAngle()) * HAZE_SPREAD;
+		double start = group.radius + (strong ? 0.27 : 0.08);
+		double reach = hazeReach(beam);
+		int rings = strong ? 14 : 4;
+		float alpha = strong ? 0.17F * Math.min(2, 0.8F + 0.2F * group.lamps.size()) : 0.2F;
+		group.hazeQuads = SEGMENTS * rings;
+		ByteBuffer data = ByteBuffer.allocateDirect(group.hazeQuads * 4 * LampRenderTypes.HAZE.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());
 		for (int i = 0; i < SEGMENTS; i++) {
 			for (int ring = 0; ring < rings; ring++) {
-				double near = (double) (ring * ring) / (rings * rings);
-				double far = (double) ((ring + 1) * (ring + 1)) / (rings * rings);
-				double left = lengths[i];
-				double right = lengths[i + 1];
-				haze(buffer, pose, beam, from, i, near * left, start + near * left * spread, reach, spread, color, alpha, falloff);
-				haze(buffer, pose, beam, from, i + 1, near * right, start + near * right * spread, reach, spread, color, alpha, falloff);
-				haze(buffer, pose, beam, from, i + 1, far * right, start + far * right * spread, reach, spread, color, alpha, falloff);
-				haze(buffer, pose, beam, from, i, far * left, start + far * left * spread, reach, spread, color, alpha, falloff);
+				for (int corner = 0; corner < 4; corner++) {
+					int segment = (corner == 1 || corner == 2 ? i + 1 : i) % SEGMENTS;
+					double share = corner >= 2 ? ring + 1 : ring;
+					double along = share * share / (rings * rings) * group.hazeLengths[segment];
+					Vec3 at = around(beam.axis().scale(along), beam.right(), beam.up(), segment, start + along * spread);
+					Vec3 normal = around(beam.axis().scale(-spread), beam.right(), beam.up(), segment, 1).normalize();
+					data.putFloat((float) at.x).putFloat((float) at.y).putFloat((float) at.z);
+					data.put(LampMeshes.part(color[0])).put(LampMeshes.part(color[1])).put(LampMeshes.part(color[2]));
+					data.put(LampMeshes.part((float) (alpha * Math.pow(1 - along / reach, strong ? 5 : 2))));
+					data.put((byte) Math.round(normal.x * 127)).put((byte) Math.round(normal.y * 127)).put((byte) Math.round(normal.z * 127));
+					data.position(Mth.roundToward(data.position(), 4));
+				}
 			}
 		}
+		group.haze = LampMeshes.create("lamp haze", data.flip());
 	}
 
 	/** A round glow that always faces the camera, with a soft edge. */
@@ -398,21 +554,13 @@ public final class LampEffects {
 		}
 	}
 
-	private static void haze(VertexConsumer buffer, PoseStack.Pose pose, LampBeam beam, Vec3 from, int segment, double along, double radius,
-			double reach, double spread, float[] color, float alpha, double falloff) {
-		Vec3 point = around(from.add(beam.axis().scale(along)), beam.right(), beam.up(), segment, radius);
-		Vec3 normal = around(beam.axis().scale(-spread), beam.right(), beam.up(), segment, 1).normalize();
-		double edge = Math.abs(normal.dot(point.normalize()));
-		double fade = 1 - along / reach;
-		vertex(buffer, pose, point, color, (float) (alpha * Math.pow(fade, falloff) * edge * edge));
-	}
-
 	static Vec3 around(Vec3 center, Vec3 right, Vec3 up, int segment, double radius) {
-		double angle = Math.PI * 2 * segment / SEGMENTS;
-		return center.add(right.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius));
+		double x = COS[segment % SEGMENTS] * radius;
+		double y = SIN[segment % SEGMENTS] * radius;
+		return new Vec3(center.x + right.x * x + up.x * y, center.y + right.y * x + up.y * y, center.z + right.z * x + up.z * y);
 	}
 
-	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 at, float[] color, float alpha) {
+	static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 at, float[] color, float alpha) {
 		buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(color[0], color[1], color[2], alpha);
 	}
 }

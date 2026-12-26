@@ -16,6 +16,7 @@ import com.kirisamepure.fxwsindustrialblocks.lighting.LampNetworking.OpenLampScr
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightingBlocks;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
@@ -54,6 +55,7 @@ public final class IndustrialBlocksClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(LighthouseList.TYPE, (payload, context) -> LighthouseEffects.INSTANCE.receive(context.client().level, payload.lamps()));
 		ClearBlocks.setDrawnTranslucent(state -> ItemBlockRenderTypes.getChunkRenderType(state) == ChunkSectionLayer.TRANSLUCENT);
 		ClientTickEvents.END_CLIENT_TICK.register(LampEffects.INSTANCE::tick);
+		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> LampEffects.INSTANCE.chunkLoaded(chunk.getPos()));
 		WorldRenderEvents.BEFORE_TRANSLUCENT.register(LampEffects.INSTANCE::render);
 		ClientPlayNetworking.registerGlobalReceiver(OpenLampScreen.TYPE, (payload, context) -> {
 			BlockState state = context.client().level.getBlockState(payload.pos());

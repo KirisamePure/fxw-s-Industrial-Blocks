@@ -13,15 +13,30 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
 final class LampRenderTypes {
-	/** Multiplies what is already drawn by twice the vertex colour: half grey changes nothing, textures stay visible. */
-	static final RenderType POOL = create("lamp_pool", RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+	/** Multiplies what is already drawn by twice the colour: half grey changes nothing, textures stay visible. */
+	static final RenderPipeline TINT = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+			.withLocation(IndustrialBlocks.id("pipeline/lamp_tint"))
+			.withVertexShader(IndustrialBlocks.id("core/lamp_tint"))
+			.withFragmentShader(IndustrialBlocks.id("core/lamp_tint"))
+			.withSampler("DepthSampler")
 			.withBlend(new BlendFunction(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE))
-			.withDepthBias(-1.0F, -10.0F));
-	/** Adds a little light on top, because multiplying leaves dark blocks such as asphalt dark. */
-	static final RenderType GLOW = create("lamp_glow", RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+			.withDepthWrite(false)
+			.withCull(true)
+			.build());
+	/** The beam of a lamp that does not move. */
+	static final RenderPipeline HAZE = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+			.withLocation(IndustrialBlocks.id("pipeline/lamp_haze"))
+			.withVertexShader(IndustrialBlocks.id("core/lamp_haze"))
+			.withFragmentShader(IndustrialBlocks.id("core/lamp_haze"))
 			.withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE))
-			.withDepthBias(-1.0F, -10.0F));
-	/** Adds light: the haze in the beam and the glare of the lamp. */
+			.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.QUADS)
+			.withDepthWrite(false)
+			.withCull(false)
+			.build());
+	/** Adds light: the beams of the lighthouse and the glare of all lamps. */
 	static final RenderType BEAM = create("lamp_beam", RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
 			.withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE)));
 

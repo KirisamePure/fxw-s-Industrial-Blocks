@@ -68,8 +68,36 @@ public final class LightTracer {
 					section = null;
 				}
 			}
-			BlockState state = section == null ? null : section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
-			if (state != null && !state.isAir() && !(state.getBlock() instanceof LampBlock) && !ClearBlocks.isClear(state)) {
+			if (section == null) {
+				// Nothing in here: go straight to where the ray leaves the section.
+				int minX = pos.getX() & ~15;
+				int minY = pos.getY() & ~15;
+				int minZ = pos.getZ() & ~15;
+				double outX = first(from.x, stepX > 0 ? minX + 15 : minX, direction.x, deltaX);
+				double outY = first(from.y, stepY > 0 ? minY + 15 : minY, direction.y, deltaY);
+				double outZ = first(from.z, stepZ > 0 ? minZ + 15 : minZ, direction.z, deltaZ);
+				distance = Math.min(outX, Math.min(outY, outZ));
+				int x = Math.clamp((int) Math.floor(from.x + direction.x * distance), minX, minX + 15);
+				int y = Math.clamp((int) Math.floor(from.y + direction.y * distance), minY, minY + 15);
+				int z = Math.clamp((int) Math.floor(from.z + direction.z * distance), minZ, minZ + 15);
+				if (distance == outX) {
+					x = stepX > 0 ? minX + 16 : minX - 1;
+					side = stepX > 0 ? Direction.WEST : Direction.EAST;
+				} else if (distance == outY) {
+					y = stepY > 0 ? minY + 16 : minY - 1;
+					side = stepY > 0 ? Direction.DOWN : Direction.UP;
+				} else {
+					z = stepZ > 0 ? minZ + 16 : minZ - 1;
+					side = stepZ > 0 ? Direction.NORTH : Direction.SOUTH;
+				}
+				pos.set(x, y, z);
+				nextX = first(from.x, x, direction.x, deltaX);
+				nextY = first(from.y, y, direction.y, deltaY);
+				nextZ = first(from.z, z, direction.z, deltaZ);
+				continue;
+			}
+			BlockState state = section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
+			if (!state.isAir() && !(state.getBlock() instanceof LampBlock) && !ClearBlocks.isClear(state)) {
 				boolean snow = state.getBlock() instanceof SnowLayerBlock;
 				if (state.isCollisionShapeFullBlock(level, pos) && !snow) {
 					// Other blocks that can be seen through, but not tinted glass

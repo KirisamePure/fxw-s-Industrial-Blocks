@@ -30,6 +30,10 @@ final class OpaqueDepth {
 		captured = true;
 	}
 
+	static GpuTextureView view() {
+		return copy.getDepthTextureView();
+	}
+
 	static boolean isCaptured() {
 		return captured;
 	}

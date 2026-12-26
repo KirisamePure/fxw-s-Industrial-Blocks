@@ -43,7 +43,7 @@ public final class ClearBlocks {
 		KNOWN.clear();
 	}
 
-	static boolean isClear(BlockState state) {
+	public static boolean isClear(BlockState state) {
 		return KNOWN.computeIfAbsent(state, ClearBlocks::find);
 	}
 

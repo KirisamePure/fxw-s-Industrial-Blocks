@@ -1,0 +1,138 @@
+package com.kirisamepure.fxwsindustrialblocks.client.lighting;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.LongPredicate;
+
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+/** Keeps the light of the lamps on the graphics card, so that a frame only takes a few calls to draw it. */
+final class LampMeshes {
+	private record Stored(GpuBuffer buffer, int indices, int hash) {
+	}
+
+	/** One beam, with how bright it is now. */
+	record Haze(GpuBuffer buffer, int quads, Vec3 origin, float strength) {
+	}
+
+	private final Map<Long, Stored> tints = new HashMap<>();
+	private int quads;
+
+	int quads() {
+		return quads;
+	}
+
+	Set<Long> sections() {
+		return tints.keySet();
+	}
+
+	void clear() {
+		tints.values().forEach(stored -> stored.buffer.close());
+		tints.clear();
+		quads = 0;
+	}
+
+	void put(Map<Long, LampField.Mesh> meshes) {
+		meshes.forEach((section, mesh) -> {
+			int hash = mesh == null ? 0 : java.util.Arrays.hashCode(mesh.vertices());
+			Stored old = tints.get(section);
+			if (old != null && mesh != null && old.hash == hash && old.indices == mesh.quads() * 6) {
+				return;
+			}
+			if (old != null) {
+				tints.remove(section);
+				old.buffer.close();
+				quads -= old.indices / 6;
+			}
+			if (mesh != null) {
+				tints.put(section, new Stored(upload(mesh), mesh.quads() * 6, hash));
+				quads += mesh.quads();
+			}
+		});
+	}
+
+	private static GpuBuffer upload(LampField.Mesh mesh) {
+		float[] in = mesh.vertices();
+		ByteBuffer data = ByteBuffer.allocateDirect(mesh.quads() * 4 * 16).order(ByteOrder.nativeOrder());
+		for (int i = 0; i < in.length; i += LampField.Mesh.STRIDE) {
+			data.putFloat(in[i]).putFloat(in[i + 1]).putFloat(in[i + 2]);
+			data.put(part(in[i + 3] / 2)).put(part(in[i + 4] / 2)).put(part(in[i + 5] / 2)).put(part(in[i + 6]));
+		}
+		return create("lamp tint", data.flip());
+	}
+
+	static byte part(float value) {
+		return (byte) Math.clamp(Math.round(value * 255), 0, 255);
+	}
+
+	static GpuBuffer create(String name, ByteBuffer data) {
+		return RenderSystem.getDevice().createBuffer(() -> "fxwsib " + name, GpuBuffer.USAGE_VERTEX, data);
+	}
+
+	/** @param drawn how far away the world is drawn */
+	void drawTints(BlockPos origin, Vec3 camera, float daylight, double drawn, LongPredicate visible) {
+		List<Stored> stored = tints.entrySet().stream().filter(entry -> visible.test(entry.getKey())).map(Map.Entry::getValue).toList();
+		if (stored.isEmpty()) {
+			return;
+		}
+		RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+		GpuBufferSlice transform = transform(new Vector4f(daylight, (float) drawn, 0, 1), Vec3.atLowerCornerOf(origin).subtract(camera));
+		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+		GpuBuffer index = indices.getBuffer(stored.stream().mapToInt(Stored::indices).max().getAsInt());
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "fxwsib lamp tint", target.getColorTextureView(), OptionalInt.empty())) {
+			pass.setPipeline(LampRenderTypes.TINT);
+			RenderSystem.bindDefaultUniforms(pass);
+			pass.setUniform("DynamicTransforms", transform);
+			pass.bindSampler("DepthSampler", OpaqueDepth.view());
+			pass.setIndexBuffer(index, indices.type());
+			for (Stored mesh : stored) {
+				pass.setVertexBuffer(0, mesh.buffer);
+				pass.drawIndexed(0, 0, mesh.indices, 1);
+			}
+		}
+	}
+
+	static void drawHaze(List<Haze> beams, Vec3 camera) {
+		if (beams.isEmpty()) {
+			return;
+		}
+		GpuBufferSlice[] transforms = beams.stream()
+				.map(beam -> transform(new Vector4f(1, 1, 1, beam.strength), beam.origin.subtract(camera))).toArray(GpuBufferSlice[]::new);
+		RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+		GpuBuffer index = indices.getBuffer(beams.stream().mapToInt(Haze::quads).max().getAsInt() * 6);
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "fxwsib lamp haze", target.getColorTextureView(), OptionalInt.empty(),
+				OpaqueDepth.view(), OptionalDouble.empty())) {
+			pass.setPipeline(LampRenderTypes.HAZE);
+			RenderSystem.bindDefaultUniforms(pass);
+			pass.setIndexBuffer(index, indices.type());
+			for (int i = 0; i < transforms.length; i++) {
+				pass.setUniform("DynamicTransforms", transforms[i]);
+				pass.setVertexBuffer(0, beams.get(i).buffer);
+				pass.drawIndexed(0, 0, beams.get(i).quads * 6, 1);
+			}
+		}
+	}
+
+	private static GpuBufferSlice transform(Vector4f color, Vec3 offset) {
+		return RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(), color,
+				new Vector3f((float) offset.x, (float) offset.y, (float) offset.z), new Matrix4f(), 1);
+	}
+}
