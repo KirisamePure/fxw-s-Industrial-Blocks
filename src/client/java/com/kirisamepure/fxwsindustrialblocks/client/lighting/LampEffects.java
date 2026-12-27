@@ -57,6 +57,7 @@ public final class LampEffects {
 	/** How strong the white is that white lamps add to a surface. Shader packs make it brighter themselves. */
 	private static final float GLOW = 0.2F;
 	private static final float GLOW_SHADERS = 0.08F;
+	private static final int MAX_HAZE_COPIES = 6;
 	private static final double HAZE_SPREAD = 0.65;
 	/** Strong lamps no further apart than this shine as one. */
 	private static final double TOGETHER = 1.6;
@@ -118,6 +119,11 @@ public final class LampEffects {
 		private GpuBuffer haze;
 		private int hazeQuads;
 		private double[] hazeLengths;
+
+		/** How many times the haze is drawn, each time from another lamp. */
+		private int hazeCopies() {
+			return source.style == LampStyle.WHITE ? Math.min(lamps.size(), MAX_HAZE_COPIES) : 1;
+		}
 
 		private Group(List<Lamp> lamps) {
 			this.lamps = lamps;
@@ -489,8 +495,12 @@ public final class LampEffects {
 			double distance = beam.origin().distanceTo(camera);
 			float strength = (float) Mth.clamp((VIEW_DISTANCE - distance) / 32, 0, 1) * darkness(client.level, beam, daylight);
 			if (group.haze != null) {
-				beams.add(new LampMeshes.Haze(group.haze, group.hazeQuads, beam.origin(), strength,
-						group.source.style == LampStyle.WHITE && group.lamps.size() > 1 ? 4 : 0));
+				// White beams are so bright that a joined one would have a hard edge on walls. One from each lamp blurs it.
+				int copies = group.hazeCopies();
+				for (int i = 0; i < copies; i++) {
+					Vec3 from = copies == 1 ? beam.origin() : group.lamps.get(i * group.lamps.size() / copies).beam.origin();
+					beams.add(new LampMeshes.Haze(group.haze, group.hazeQuads, from, strength));
+				}
 			}
 			for (Lamp lamp : group.lamps) {
 				glare(glares, pose, lamp, camera, strength);
@@ -522,10 +532,10 @@ public final class LampEffects {
 		float[] color = group.source.style.haze;
 		boolean strong = beam.range() > 16;
 		double spread = Math.tan(beam.halfAngle()) * HAZE_SPREAD;
-		double start = group.radius + (strong ? 0.27 : 0.08);
+		double start = (group.hazeCopies() > 1 ? 0 : group.radius) + (strong ? 0.27 : 0.08);
 		double reach = hazeReach(beam);
 		int rings = strong ? 14 : 4;
-		float alpha = group.source.style == LampStyle.WHITE ? Math.min(1, 0.22F * group.lamps.size())
+		float alpha = group.source.style == LampStyle.WHITE ? Math.min(1, 0.22F * group.lamps.size() / group.hazeCopies())
 				: strong ? 0.17F * Math.min(2, 0.8F + 0.2F * group.lamps.size()) : 0.2F;
 		group.hazeQuads = SEGMENTS * rings;
 		ByteBuffer data = ByteBuffer.allocateDirect(group.hazeQuads * 4 * LampRenderTypes.HAZE.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());

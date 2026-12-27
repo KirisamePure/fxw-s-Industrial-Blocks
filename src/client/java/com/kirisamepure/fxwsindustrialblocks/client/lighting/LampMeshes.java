@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -32,13 +33,8 @@ final class LampMeshes {
 	record Stored(GpuBuffer buffer, int indices, int hash, boolean glows, AABB box, BlockPos middle) {
 	}
 
-	/**
-	 * One beam, with how bright it is now.
-	 *
-	 * @param soft how far in front of a surface it starts to fade. The beams of several lamps meet a wall in different
-	 *             places, as one bright beam it would have a hard edge there.
-	 */
-	record Haze(GpuBuffer buffer, int quads, Vec3 origin, float strength, float soft) {
+	/** One beam, with how bright it is now. */
+	record Haze(GpuBuffer buffer, int quads, Vec3 origin, float strength) {
 	}
 
 	private final Map<Long, Stored> tints = new HashMap<>();
@@ -153,14 +149,14 @@ final class LampMeshes {
 			return;
 		}
 		GpuBufferSlice[] transforms = beams.stream()
-				.map(beam -> transform(new Vector4f(beam.soft, 0, 0, beam.strength), beam.origin.subtract(camera))).toArray(GpuBufferSlice[]::new);
+				.map(beam -> transform(new Vector4f(1, 1, 1, beam.strength), beam.origin.subtract(camera))).toArray(GpuBufferSlice[]::new);
 		RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
 		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 		GpuBuffer index = indices.getBuffer(beams.stream().mapToInt(Haze::quads).max().getAsInt() * 6);
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "fxwsib lamp haze", target.getColorTextureView(), OptionalInt.empty())) {
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "fxwsib lamp haze", target.getColorTextureView(), OptionalInt.empty(),
+				OpaqueDepth.view(), OptionalDouble.empty())) {
 			pass.setPipeline(LampRenderTypes.HAZE);
 			RenderSystem.bindDefaultUniforms(pass);
-			pass.bindSampler("DepthSampler", OpaqueDepth.view());
 			pass.setIndexBuffer(index, indices.type());
 			for (int i = 0; i < transforms.length; i++) {
 				pass.setUniform("DynamicTransforms", transforms[i]);
