@@ -5,10 +5,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -28,10 +31,15 @@ public final class LampLights {
 	private static final int MAX_SPREAD = 64;
 	private static final int AROUND_SPACING = 8;
 	private static final int AROUND_DEPTH = 64;
+	private static final int KEEP_CHANGES = 100;
 
 	private final Map<BlockPos, Map<BlockPos, Integer>> cellsByLamp = new HashMap<>();
 	private final Map<BlockPos, Map<BlockPos, Integer>> lampsByCell = new HashMap<>();
 	private final List<BlockPos> removed = new ArrayList<>();
+	/** When blocks in a section changed last, and when a chunk was loaded. Forgotten once every lamp has seen it. */
+	private final Map<Long, Long> changedSections = new ConcurrentHashMap<>();
+	private final Map<Long, Long> loadedChunks = new ConcurrentHashMap<>();
+	private boolean placing;
 
 	private LampLights() {
 	}
@@ -45,8 +53,43 @@ public final class LampLights {
 			LampLights lights = LEVELS.get(level);
 			if (lights != null) {
 				lights.processRemoved(level);
+				long old = level.getGameTime() - KEEP_CHANGES;
+				lights.changedSections.values().removeIf(time -> time < old);
+				lights.loadedChunks.values().removeIf(time -> time < old);
 			}
 		});
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
+			LampLights lights = LEVELS.get(level);
+			if (lights != null) {
+				lights.loadedChunks.put(chunk.getPos().toLong(), level.getGameTime());
+			}
+		});
+	}
+
+	public static void blockChanged(ServerLevel level, BlockPos pos) {
+		LampLights lights = LEVELS.get(level);
+		// Not for the light blocks placed here
+		if (lights != null && !lights.placing) {
+			lights.changedSections.put(SectionPos.asLong(pos), level.getGameTime());
+		}
+	}
+
+	/** Whether anything within the range of the lamp is different since then, at most {@link #KEEP_CHANGES} ticks ago. */
+	static boolean changedSince(ServerLevel level, LampBeam beam, long since) {
+		LampLights lights = of(level);
+		double range = beam.range() + 16;
+		for (Map.Entry<Long, Long> entry : lights.changedSections.entrySet()) {
+			if (entry.getValue() >= since && SectionPos.of(entry.getKey()).center().closerThan(beam.lamp(), range)) {
+				return true;
+			}
+		}
+		for (Map.Entry<Long, Long> entry : lights.loadedChunks.entrySet()) {
+			ChunkPos chunk = new ChunkPos(entry.getKey());
+			if (entry.getValue() >= since && Math.hypot(chunk.getMiddleBlockX() - beam.lamp().getX(), chunk.getMiddleBlockZ() - beam.lamp().getZ()) < range) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Works out again what the lamp lights up. Also repairs light blocks that something else replaced. */
@@ -153,6 +196,15 @@ public final class LampLights {
 	}
 
 	private void update(ServerLevel level, BlockPos cell) {
+		placing = true;
+		try {
+			place(level, cell);
+		} finally {
+			placing = false;
+		}
+	}
+
+	private void place(ServerLevel level, BlockPos cell) {
 		if (!level.isLoaded(cell)) {
 			return;
 		}

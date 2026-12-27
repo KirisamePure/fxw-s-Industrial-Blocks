@@ -2,13 +2,14 @@ package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.function.LongPredicate;
+import java.util.function.BiPredicate;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -18,6 +19,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -25,7 +28,7 @@ import org.joml.Vector4f;
 
 /** Keeps the light of the lamps on the graphics card, so that a frame only takes a few calls to draw it. */
 final class LampMeshes {
-	private record Stored(GpuBuffer buffer, int indices, int hash) {
+	record Stored(GpuBuffer buffer, int indices, int hash, AABB box, BlockPos middle) {
 	}
 
 	/** One beam, with how bright it is now. */
@@ -51,9 +54,8 @@ final class LampMeshes {
 
 	void put(Map<Long, LampField.Mesh> meshes) {
 		meshes.forEach((section, mesh) -> {
-			int hash = mesh == null ? 0 : java.util.Arrays.hashCode(mesh.vertices());
 			Stored old = tints.get(section);
-			if (old != null && mesh != null && old.hash == hash && old.indices == mesh.quads() * 6) {
+			if (old != null && mesh != null && old.hash == mesh.hash() && old.indices == mesh.quads() * 6) {
 				return;
 			}
 			if (old != null) {
@@ -62,7 +64,9 @@ final class LampMeshes {
 				quads -= old.indices / 6;
 			}
 			if (mesh != null) {
-				tints.put(section, new Stored(upload(mesh), mesh.quads() * 6, hash));
+				tints.put(section, new Stored(upload(mesh), mesh.quads() * 6, mesh.hash(),
+						new AABB(Vec3.atLowerCornerOf(SectionPos.of(section).origin()), Vec3.atLowerCornerOf(SectionPos.of(section).origin().offset(16, 16, 16))).inflate(1),
+						SectionPos.of(section).center()));
 				quads += mesh.quads();
 			}
 		});
@@ -86,9 +90,18 @@ final class LampMeshes {
 		return RenderSystem.getDevice().createBuffer(() -> "fxwsib " + name, GpuBuffer.USAGE_VERTEX, data);
 	}
 
+	List<Stored> find(BiPredicate<AABB, BlockPos> visible) {
+		List<Stored> found = new ArrayList<>();
+		for (Stored stored : tints.values()) {
+			if (visible.test(stored.box, stored.middle)) {
+				found.add(stored);
+			}
+		}
+		return found;
+	}
+
 	/** @param drawn how far away the world is drawn */
-	void drawTints(BlockPos origin, Vec3 camera, float daylight, double drawn, LongPredicate visible) {
-		List<Stored> stored = tints.entrySet().stream().filter(entry -> visible.test(entry.getKey())).map(Map.Entry::getValue).toList();
+	void drawTints(List<Stored> stored, BlockPos origin, Vec3 camera, float daylight, double drawn) {
 		if (stored.isEmpty()) {
 			return;
 		}

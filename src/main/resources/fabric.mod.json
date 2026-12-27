@@ -16,6 +16,7 @@
 		"client": ["com.kirisamepure.fxwsindustrialblocks.client.IndustrialBlocksClient"]
 	},
 	"mixins": [
+		"fxw-s-industrial-blocks.mixins.json",
 		{
 			"config": "fxw-s-industrial-blocks.client.mixins.json",
 			"environment": "client"

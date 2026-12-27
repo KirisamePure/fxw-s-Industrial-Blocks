@@ -30,6 +30,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -88,6 +89,10 @@ public final class LampEffects {
 	private Set<Long> touched = new HashSet<>();
 	/** How the world was drawn in this frame. */
 	private final Matrix4f worldView = new Matrix4f();
+	private Frustum frustum;
+	/** What can be seen in this frame */
+	private List<LampMeshes.Stored> visibleTints = List.of();
+	private List<Group> visibleBeams = List.of();
 	private long frames;
 	private long nanos;
 
@@ -106,6 +111,7 @@ public final class LampEffects {
 		private float strength;
 		private float drawnStrength;
 		private boolean changed = true;
+		private final AABB seen;
 		private GpuBuffer haze;
 		private int hazeQuads;
 		private double[] hazeLengths;
@@ -125,6 +131,9 @@ public final class LampEffects {
 			LampBeam beam = first.beam;
 			source = new Source(new LampBeam(beam.lamp(), center, beam.axis(), beam.right(), beam.up(), beam.halfAngle(), beam.range(), beam.level()), first.style);
 			reach = SectionBox.of(source.beam);
+			Vec3 end = center.add(beam.axis().scale(hazeReach(beam)));
+			// The haze with its sides, and the glare in front of the lamps
+			seen = new AABB(center, end).inflate(Math.tan(beam.halfAngle()) * HAZE_SPREAD * hazeReach(beam) + radius + 1.5);
 		}
 
 		private void close() {
@@ -195,6 +204,11 @@ public final class LampEffects {
 		frames = 0;
 		nanos = 0;
 		return mean;
+	}
+
+	/** What the camera sees in this frame. */
+	public void setFrustum(Frustum frustum) {
+		this.frustum = frustum;
 	}
 
 	public void tick(Minecraft client) {
@@ -379,9 +393,16 @@ public final class LampEffects {
 			return;
 		}
 		long start = System.nanoTime();
-		OpaqueDepth.capture();
+		Minecraft client = Minecraft.getInstance();
+		findVisible(client);
+		boolean pack = ShaderPackCompat.active();
+		if (visibleBeams.isEmpty() && LighthouseEffects.INSTANCE.isEmpty() && (visibleTints.isEmpty() || !pack)) {
+			OpaqueDepth.skip();
+		} else {
+			OpaqueDepth.capture();
+		}
 		RenderSystem.getModelViewMatrix().mul(context.matrices().last().pose(), worldView);
-		if (!ShaderPackCompat.active() && context.consumers() instanceof MultiBufferSource.BufferSource buffers) {
+		if (!pack && context.consumers() instanceof MultiBufferSource.BufferSource buffers) {
 			surfaces(context.matrices().last(), buffers);
 		}
 		nanos += System.nanoTime() - start;
@@ -417,6 +438,23 @@ public final class LampEffects {
 		frames++;
 	}
 
+	private void findVisible(Minecraft client) {
+		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+		double drawn = drawnDistance(client);
+		visibleTints = meshes.find((box, middle) -> box.getCenter().subtract(camera).horizontalDistance() < drawn + 12
+				&& (frustum == null || frustum.isVisible(box)) && client.levelRenderer.isSectionCompiled(middle));
+		visibleBeams = new ArrayList<>();
+		for (Group group : groups.values()) {
+			if (group.lamps.getFirst().floodlight && group.source.beam.origin().closerThan(camera, VIEW_DISTANCE) && (frustum == null || frustum.isVisible(group.seen))) {
+				visibleBeams.add(group);
+			}
+		}
+	}
+
+	private static double drawnDistance(Minecraft client) {
+		return Math.min(client.options.getEffectiveRenderDistance() * 16 - 8, VIEW_DISTANCE);
+	}
+
 	private boolean isEmpty() {
 		return lamps.isEmpty() && meshes.quads() == 0 && LighthouseEffects.INSTANCE.isEmpty();
 	}
@@ -432,16 +470,9 @@ public final class LampEffects {
 			return;
 		}
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
-		Vec3 look = new Vec3(client.gameRenderer.getMainCamera().getLookVector());
 		float daylight = daylight(client);
 		LighthouseEffects.INSTANCE.drawSurfaces(client, pose, buffers, camera, daylight);
-		double drawn = Math.min(client.options.getEffectiveRenderDistance() * 16 - 8, VIEW_DISTANCE);
-		meshes.drawTints(origin, camera, daylight, drawn, section -> {
-			BlockPos middle = SectionPos.of(section).center();
-			Vec3 center = Vec3.atCenterOf(middle).subtract(camera);
-			// Not behind the camera (14 is the radius of a section), too far away or not drawn yet
-			return center.dot(look) > -14 && center.horizontalDistance() < drawn + 12 && client.levelRenderer.isSectionCompiled(middle);
-		});
+		meshes.drawTints(visibleTints, origin, camera, daylight, drawnDistance(client));
 	}
 
 	private void beams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
@@ -450,12 +481,9 @@ public final class LampEffects {
 		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, camera, daylight);
 		VertexConsumer glares = buffers.getBuffer(LampRenderTypes.BEAM);
 		List<LampMeshes.Haze> beams = new ArrayList<>();
-		for (Group group : groups.values()) {
+		for (Group group : visibleBeams) {
 			LampBeam beam = group.source.beam;
 			double distance = beam.origin().distanceTo(camera);
-			if (!group.lamps.getFirst().floodlight || distance > VIEW_DISTANCE) {
-				continue;
-			}
 			float strength = (float) Mth.clamp((VIEW_DISTANCE - distance) / 32, 0, 1) * darkness(client.level, beam, daylight);
 			if (group.haze != null) {
 				beams.add(new LampMeshes.Haze(group.haze, group.hazeQuads, beam.origin(), strength));

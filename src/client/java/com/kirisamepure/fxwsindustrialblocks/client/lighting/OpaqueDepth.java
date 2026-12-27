@@ -15,6 +15,7 @@ final class OpaqueDepth {
 	@Nullable
 	private static RenderTarget copy;
 	private static boolean captured;
+	private static boolean inUse;
 
 	private OpaqueDepth() {
 	}
@@ -30,7 +31,16 @@ final class OpaqueDepth {
 		captured = true;
 	}
 
+	/** Nothing needs it in this frame. */
+	static void skip() {
+		captured = false;
+	}
+
+	/** Of the finished opaque part of the picture: before anything translucent is drawn, that is still the original. */
 	static GpuTextureView view() {
+		if (!captured && !inUse) {
+			return Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
+		}
 		return copy.getDepthTextureView();
 	}
 
@@ -41,11 +51,13 @@ final class OpaqueDepth {
 	/** Draws with the depth captured in this frame. */
 	static void use(Runnable drawing) {
 		captured = false;
+		inUse = true;
 		GpuTextureView before = RenderSystem.outputDepthTextureOverride;
 		RenderSystem.outputDepthTextureOverride = copy.getDepthTextureView();
 		try {
 			drawing.run();
 		} finally {
+			inUse = false;
 			RenderSystem.outputDepthTextureOverride = before;
 		}
 	}

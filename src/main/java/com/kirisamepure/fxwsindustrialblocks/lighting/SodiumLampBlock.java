@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Floodlight. The hub in the middle of the block connects to other lamps, poles and the block it hangs on. The
- * cone shaped head in front of it can be tilted and is drawn by the block entity renderer.
+ * cone shaped head in front of it can be tilted and is added to the block model by the client.
  */
 public final class SodiumLampBlock extends LampBlock {
 	public static final MapCodec<SodiumLampBlock> CODEC = simpleCodec(SodiumLampBlock::new);

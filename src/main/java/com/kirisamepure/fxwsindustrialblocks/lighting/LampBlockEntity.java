@@ -9,7 +9,12 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class LampBlockEntity extends BlockEntity {
 	private static final int REFRESH_INTERVAL = 20;
 
+	/** In case a change was missed */
+	private static final int FULL_REFRESH_INTERVAL = 600;
+
 	private LampBeam lit;
+	private long refreshed;
+	private long ticked;
 	private boolean litAround;
 
 	public LampBlockEntity(BlockPos pos, BlockState state) {
@@ -18,8 +23,14 @@ public final class LampBlockEntity extends BlockEntity {
 
 	static void serverTick(Level level, BlockPos pos, BlockState state, LampBlockEntity lamp) {
 		LampBeam beam = ((LampBlock) state.getBlock()).beam(state, pos);
-		if (!beam.equals(lamp.lit) || Math.floorMod(level.getGameTime() + pos.hashCode(), REFRESH_INTERVAL) == 0) {
+		long time = level.getGameTime();
+		// After a pause nobody remembers what changed meanwhile.
+		boolean paused = time - lamp.ticked > REFRESH_INTERVAL;
+		lamp.ticked = time;
+		if (paused || !beam.equals(lamp.lit) || Math.floorMod(time + pos.hashCode(), REFRESH_INTERVAL) == 0
+				&& (time - lamp.refreshed >= FULL_REFRESH_INTERVAL || LampLights.changedSince((ServerLevel) level, beam, lamp.refreshed))) {
 			lamp.lit = beam;
+			lamp.refreshed = time;
 			LampLights.refresh((ServerLevel) level, beam);
 		}
 	}

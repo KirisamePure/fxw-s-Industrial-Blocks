@@ -15,7 +15,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.BlockQuads.Quad;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
-import com.kirisamepure.fxwsindustrialblocks.lighting.LampStyle;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.Lighthouses;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer;
@@ -45,7 +44,7 @@ public final class LighthouseEffects {
 	private static final double GRAZING = 0.12;
 	private static final int MAX_FACES = 2500;
 	private static final int RINGS = 20;
-	private static final float[] COLOR = LampStyle.WHITE.haze;
+	private static final float[] COLOR = {0.86F, 0.93F, 1.0F};
 
 	/** In chunks that this client has. */
 	private final Set<LampBlockEntity> loaded = Collections.newSetFromMap(new IdentityHashMap<>());

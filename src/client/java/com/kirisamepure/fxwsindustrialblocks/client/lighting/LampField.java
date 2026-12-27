@@ -62,7 +62,7 @@ final class LampField {
 	}
 
 	/** Four corners with position, factor for the colour and sky light. */
-	record Mesh(float[] vertices) {
+	record Mesh(float[] vertices, int hash) {
 		static final int STRIDE = 7;
 
 		int quads() {
@@ -264,12 +264,16 @@ final class LampField {
 				}
 			}
 		}
-		return out.isEmpty() ? null : new Mesh(out.toFloatArray());
+		return out.isEmpty() ? null : mesh(out.toFloatArray());
 	}
 
 	/** Whether the block in the cell hides that side. Tinted all the same, it would show as a line along the edge. */
 	private boolean isCovered(BlockPos cell, Direction side) {
 		return kind(cell.getX(), cell.getY(), cell.getZ()) == MODEL && Block.isFaceFull(level.getBlockState(cell).getCollisionShape(level, cell), side);
+	}
+
+	private static Mesh mesh(float[] vertices) {
+		return new Mesh(vertices, Arrays.hashCode(vertices));
 	}
 
 	/** The side of a block that is seen from the cell next to it. */

@@ -115,7 +115,7 @@ def generate(out, data):
     head.paste(metal((32, 16), (196, 198, 200), 6), (32, 0))
     head.paste(lens(24, YELLOW).resize((32, 24)), (32, 16))
     head.paste(lens(24, WHITE).resize((32, 24)), (32, 40))
-    texture("entity/sodium_lamp", head)
+    texture("block/lighting/sodium_lamp", head)
 
     metal_only = {"metal": "lamp_metal", "particle": "lamp_metal"}
     pole_only = {"pole": "lamp_pole", "particle": "lamp_pole"}

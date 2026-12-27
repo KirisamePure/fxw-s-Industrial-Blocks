@@ -102,6 +102,10 @@ public final class LighthouseClientTest implements FabricClientGameTest {
 		check(!state(world, new BlockPos(0, -50, 0)).getValue(LighthouseBlock.ON), "the lighthouse is still on");
 		context.waitTicks(20);
 		for (int x = 0; x <= 32; x += 4) {
+			// Minecraft works light out on another thread, which can take a while on a busy computer.
+			for (int i = 0; i < 180 && (light(world, x, -60, 5) > 0 || light(world, x, -50, 0) > 0); i++) {
+				context.waitTick();
+			}
 			check(light(world, x, -60, 5) == 0 && light(world, x, -50, 0) == 0, "light left behind at " + x);
 		}
 		check(context.computeOnClient(client -> LighthouseEffects.INSTANCE.litFaces()) == 0, "the beams are still there");
