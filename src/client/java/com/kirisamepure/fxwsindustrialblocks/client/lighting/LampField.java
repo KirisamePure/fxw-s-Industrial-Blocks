@@ -364,10 +364,16 @@ final class LampField {
 			float amount = part.cells[index(x, y, z)] * part.strength;
 			total += amount;
 			float[] tint = shaders ? part.style.shaderTint : part.style.tint;
+			float[] factors = new float[3];
+			float most = 2;
 			for (int j = 0; j < 3; j++) {
 				// Dim block light is brown, so white needs more help there.
-				float factor = tint[j] > 1 && !shaders ? (float) Math.pow(tint[j], 2.2 - 1.2 * light / 15) : tint[j];
-				color[j] += amount * (Math.min(factor, 2) - 1);
+				factors[j] = tint[j] > 1 && !shaders ? (float) Math.pow(tint[j], 2.2 - 1.2 * light / 15) : tint[j];
+				most = Math.max(most, factors[j]);
+			}
+			for (int j = 0; j < 3; j++) {
+				// More than twice as bright is not possible. All parts are reduced alike, or white would turn yellow.
+				color[j] += amount * (factors[j] * 2 / most - 1);
 			}
 		}
 		float share = total == 0 ? 0 : (float) (1 - Math.exp(-3 * total)) / total * Math.min(1, light / 8.0F);
