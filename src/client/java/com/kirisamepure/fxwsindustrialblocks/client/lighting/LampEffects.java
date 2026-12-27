@@ -489,7 +489,8 @@ public final class LampEffects {
 			double distance = beam.origin().distanceTo(camera);
 			float strength = (float) Mth.clamp((VIEW_DISTANCE - distance) / 32, 0, 1) * darkness(client.level, beam, daylight);
 			if (group.haze != null) {
-				beams.add(new LampMeshes.Haze(group.haze, group.hazeQuads, beam.origin(), strength));
+				beams.add(new LampMeshes.Haze(group.haze, group.hazeQuads, beam.origin(), strength,
+						group.source.style == LampStyle.WHITE && group.lamps.size() > 1 ? 4 : 0));
 			}
 			for (Lamp lamp : group.lamps) {
 				glare(glares, pose, lamp, camera, strength);
@@ -526,7 +527,6 @@ public final class LampEffects {
 		int rings = strong ? 14 : 4;
 		float alpha = group.source.style == LampStyle.WHITE ? Math.min(1, 0.22F * group.lamps.size())
 				: strong ? 0.17F * Math.min(2, 0.8F + 0.2F * group.lamps.size()) : 0.2F;
-		boolean soft = group.source.style == LampStyle.WHITE && group.lamps.size() > 1;
 		group.hazeQuads = SEGMENTS * rings;
 		ByteBuffer data = ByteBuffer.allocateDirect(group.hazeQuads * 4 * LampRenderTypes.HAZE.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());
 		for (int i = 0; i < SEGMENTS; i++) {
@@ -535,13 +535,11 @@ public final class LampEffects {
 					int segment = (corner == 1 || corner == 2 ? i + 1 : i) % SEGMENTS;
 					double share = corner >= 2 ? ring + 1 : ring;
 					double along = share * share / (rings * rings) * group.hazeLengths[segment];
-					// The beams of several lamps end in different places. As one bright beam it would have a hard edge there.
-					double end = soft ? Math.min(1, 2.5 * (1 - share * share / (rings * rings))) : 1;
 					Vec3 at = around(beam.axis().scale(along), beam.right(), beam.up(), segment, start + along * spread);
 					Vec3 normal = around(beam.axis().scale(-spread), beam.right(), beam.up(), segment, 1).normalize();
 					data.putFloat((float) at.x).putFloat((float) at.y).putFloat((float) at.z);
 					data.put(LampMeshes.part(color[0])).put(LampMeshes.part(color[1])).put(LampMeshes.part(color[2]));
-					data.put(LampMeshes.part((float) (alpha * end * Math.pow(1 - along / reach, strong ? 5 : 2))));
+					data.put(LampMeshes.part((float) (alpha * Math.pow(1 - along / reach, strong ? 5 : 2))));
 					data.put((byte) Math.round(normal.x * 127)).put((byte) Math.round(normal.y * 127)).put((byte) Math.round(normal.z * 127));
 					data.position(Mth.roundToward(data.position(), 4));
 				}
