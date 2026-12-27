@@ -45,32 +45,37 @@ final class LampField {
 	private static final byte CUBE = 3;
 	/** Leaves: shader packs move them. */
 	private static final byte OTHER = 4;
+	/** Before a corner is done: how much light has another colour. After that: how much white is added. */
+	private static final int GLOW = 4;
 	private static final int[][] STEPS = steps();
 
 	/** Lamps that stand together and shine the same way count as one. */
 	static final class Source {
 		final LampBeam beam;
 		final LampStyle style;
+		/** How many lamps it stands for. */
+		final int count;
 		private volatile Map<Long, float[]> cells = Map.of();
 		/** Written before the job is done, read after. */
 		volatile double[] haze;
 
-		Source(LampBeam beam, LampStyle style) {
+		Source(LampBeam beam, LampStyle style, int count) {
+			this.count = count;
 			this.beam = beam;
 			this.style = style;
 		}
 	}
 
-	/** Four corners with position, factor for the colour and sky light. */
+	/** Four corners with position, factor for the colour, sky light and how much white is added. */
 	record Mesh(float[] vertices, int hash) {
-		static final int STRIDE = 7;
+		static final int STRIDE = 8;
 
 		int quads() {
 			return vertices.length / STRIDE / 4;
 		}
 	}
 
-	private record Part(LampStyle style, float strength, float[] cells) {
+	private record Part(Source source, float strength, float[] cells) {
 	}
 
 	private final ClientLevel level;
@@ -80,6 +85,7 @@ final class LampField {
 	private final Map<Long, List<Part>> parts = new HashMap<>();
 	private final Long2ObjectOpenHashMap<byte[]> kinds = new Long2ObjectOpenHashMap<>();
 	private final Long2ObjectOpenHashMap<float[]> colors = new Long2ObjectOpenHashMap<>();
+	private final List<Source> white = new ArrayList<>();
 	private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
 	/**
@@ -113,12 +119,12 @@ final class LampField {
 		Set<Long> sections = new HashSet<>(touched);
 		for (Source source : traced) {
 			sections.addAll(source.cells.keySet());
-			source.cells = spread(source.beam);
+			source.cells = spread(source.beam, source.style == LampStyle.WHITE);
 			source.haze = LampEffects.haze(level, source.beam);
 			sections.addAll(source.cells.keySet());
 		}
 		strengths.forEach((source, strength) -> source.cells.forEach((key, cells) ->
-				parts.computeIfAbsent(key, k -> new ArrayList<>()).add(new Part(source.style, strength, cells))));
+				parts.computeIfAbsent(key, k -> new ArrayList<>()).add(new Part(source, strength, cells))));
 		Map<Long, Mesh> meshes = new HashMap<>();
 		for (long section : sections) {
 			meshes.put(section, mesh(section));
@@ -167,8 +173,12 @@ final class LampField {
 		return (y & 15) << 8 | (z & 15) << 4 | x & 15;
 	}
 
-	/** From the surfaces that rays of the lamp meet along all surfaces nearby. */
-	private Map<Long, float[]> spread(LampBeam beam) {
+	/**
+	 * From the surfaces that rays of the lamp meet along all surfaces nearby.
+	 *
+	 * @param white only tells where the light gets to, how strong it is there depends on the direction
+	 */
+	private Map<Long, float[]> spread(LampBeam beam, boolean white) {
 		Map<Long, float[]> cells = new HashMap<>();
 		ArrayDeque<int[]> open = new ArrayDeque<>();
 		for (int i = 0; i < RAYS; i++) {
@@ -178,7 +188,7 @@ final class LampField {
 			if (hit != null) {
 				BlockPos pos = isOpen(hit.pos().getX(), hit.pos().getY(), hit.pos().getZ()) ? hit.pos() : hit.pos().relative(hit.side());
 				// Dimmer towards the end of the range and the edge of the cone, so between two lamps the nearer one wins
-				float light = (float) (Math.min(1, 1.6 * (1 - hit.distance() / beam.range())) * (1 - 0.85 * out * out));
+				float light = white ? 1 : (float) (Math.min(1, 1.6 * (1 - hit.distance() / beam.range())) * (1 - 0.85 * out * out));
 				add(cells, open, pos.getX(), pos.getY(), pos.getZ(), 0, light);
 			}
 		}
@@ -230,6 +240,7 @@ final class LampField {
 
 	private Mesh mesh(long section) {
 		List<Part> lamps = parts.get(section);
+		findWhite(section);
 		if (lamps == null) {
 			return null;
 		}
@@ -302,6 +313,7 @@ final class LampField {
 		boolean seen = false;
 		for (int i = 0; i < 4; i++) {
 			float[] color = smooth(corners[i].x + normal.x * 0.5 - 0.5, corners[i].y + normal.y * 0.5 - 0.5, corners[i].z + normal.z * 0.5 - 0.5);
+			addWhite(color, corners[i], normal);
 			int at = i * Mesh.STRIDE;
 			quad[at] = (float) (corners[i].x - origin.getX());
 			quad[at + 1] = (float) (corners[i].y - origin.getY());
@@ -311,10 +323,44 @@ final class LampField {
 				quad[at + 3 + j] = 1 + color[j];
 			}
 			quad[at + 6] = color[3];
+			quad[at + 7] = color[GLOW];
 		}
 		if (seen) {
 			out.addElements(out.size(), quad);
 		}
+	}
+
+	/** White lamps with light in this section or next to it. What is known about cells depends on them. */
+	private void findWhite(long section) {
+		colors.clear();
+		white.clear();
+		for (int i = 0; i < 27; i++) {
+			for (Part part : parts.getOrDefault(SectionPos.offset(section, i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1), List.of())) {
+				if (part.source.style == LampStyle.WHITE && !white.contains(part.source)) {
+					white.add(part.source);
+				}
+			}
+		}
+	}
+
+	/** White light is bright: it falls on a surface like that of a real floodlight, and lamps that stand together add up. */
+	private void addWhite(float[] color, Vec3 at, Vec3 normal) {
+		float one = 0;
+		float all = 0;
+		for (int i = 0; i < white.size(); i++) {
+			if (color[5 + i] > 0) {
+				float light = color[5 + i] * (float) white.get(i).beam.brightness(at, normal);
+				one += light;
+				all += light * white.get(i).count;
+			}
+		}
+		float share = one == 0 ? 0 : one / (one + color[GLOW]);
+		float amount = (float) (1 - Math.exp(-2.2 * all)) * share;
+		float[] tint = shaders ? LampStyle.WHITE.shaderTint : LampStyle.WHITE.tint;
+		for (int j = 0; j < 3; j++) {
+			color[j] = color[j] * (1 - share) + amount * (tint[j] - 1);
+		}
+		color[GLOW] = amount;
 	}
 
 	/** The mean of the cells around a point, without those inside blocks: like the smooth lighting of Minecraft. */
@@ -322,7 +368,7 @@ final class LampField {
 		int x0 = Mth.floor(x + 1.0E-3);
 		int y0 = Mth.floor(y + 1.0E-3);
 		int z0 = Mth.floor(z + 1.0E-3);
-		float[] sum = new float[4];
+		float[] sum = new float[5 + white.size()];
 		float weights = 0;
 		for (int i = 0; i < 8; i++) {
 			int dx = i & 1;
@@ -331,26 +377,29 @@ final class LampField {
 			float weight = (float) (Math.abs(1 - dx - (x - x0)) * Math.abs(1 - dy - (y - y0)) * Math.abs(1 - dz - (z - z0)));
 			if (weight > 0.01F && isOpen(x0 + dx, y0 + dy, z0 + dz)) {
 				float[] color = color(x0 + dx, y0 + dy, z0 + dz);
-				for (int j = 0; j < 4; j++) {
+				for (int j = 0; j < sum.length; j++) {
 					sum[j] += weight * color[j];
 				}
 				weights += weight;
 			}
 		}
-		for (int j = 0; j < 4 && weights > 0; j++) {
+		for (int j = 0; j < sum.length && weights > 0; j++) {
 			sum[j] /= weights;
 		}
 		return sum;
 	}
 
-	/** How much the colour in a cell differs from plain block light, and its sky light. */
+	/**
+	 * How much the colour in a cell differs from plain block light, without that of white lamps. Then its sky light, the
+	 * amount of coloured light, and how much of the light of each white lamp gets there.
+	 */
 	private float[] color(int x, int y, int z) {
 		long key = BlockPos.asLong(x, y, z);
 		float[] known = colors.get(key);
 		if (known != null) {
 			return known;
 		}
-		float[] color = new float[4];
+		float[] color = new float[5 + white.size()];
 		colors.put(key, color);
 		cursor.set(x, y, z);
 		color[3] = level.getBrightness(LightLayer.SKY, cursor) / 15.0F;
@@ -362,24 +411,24 @@ final class LampField {
 		float total = 0;
 		for (Part part : lamps) {
 			float amount = part.cells[index(x, y, z)] * part.strength;
-			total += amount;
-			float[] tint = shaders ? part.style.shaderTint : part.style.tint;
-			float[] factors = new float[3];
-			float most = 2;
-			for (int j = 0; j < 3; j++) {
-				// Dim block light is brown, so white needs more help there.
-				factors[j] = tint[j] > 1 && !shaders ? (float) Math.pow(tint[j], 2.2 - 1.2 * light / 15) : tint[j];
-				most = Math.max(most, factors[j]);
+			int number = white.indexOf(part.source);
+			if (number >= 0) {
+				color[5 + number] = amount * Math.min(1, light / 8.0F);
+				continue;
 			}
+			total += amount;
+			float[] tint = shaders ? part.source.style.shaderTint : part.source.style.tint;
 			for (int j = 0; j < 3; j++) {
-				// More than twice as bright is not possible. All parts are reduced alike, or white would turn yellow.
-				color[j] += amount * (factors[j] * 2 / most - 1);
+				// Dim block light is brown, so cold light needs more help there.
+				float factor = tint[j] > 1 && !shaders ? (float) Math.pow(tint[j], 2.2 - 1.2 * light / 15) : tint[j];
+				color[j] += amount * (Math.min(factor, 2) - 1);
 			}
 		}
 		float share = total == 0 ? 0 : (float) (1 - Math.exp(-3 * total)) / total * Math.min(1, light / 8.0F);
 		for (int j = 0; j < 3; j++) {
 			color[j] *= share;
 		}
+		color[GLOW] = total;
 		return color;
 	}
 }

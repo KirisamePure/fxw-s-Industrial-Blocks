@@ -21,7 +21,20 @@ final class LampRenderTypes {
 			.withSampler("DepthSampler")
 			.withBlend(new BlendFunction(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE))
 			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.QUADS)
+			.withDepthWrite(false)
+			.withCull(true)
+			.build());
+	/** Adds white on top, where white lamps shine: they are so bright that textures fade. */
+	static final RenderPipeline GLOW = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+			.withLocation(IndustrialBlocks.id("pipeline/lamp_glow"))
+			.withVertexShader(IndustrialBlocks.id("core/lamp_tint"))
+			.withFragmentShader(IndustrialBlocks.id("core/lamp_tint"))
+			.withShaderDefine("GLOW")
+			.withSampler("DepthSampler")
+			.withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE))
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.QUADS)
 			.withDepthWrite(false)
 			.withCull(true)
 			.build());

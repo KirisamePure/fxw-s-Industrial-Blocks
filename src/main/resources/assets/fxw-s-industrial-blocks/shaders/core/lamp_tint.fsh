@@ -6,6 +6,7 @@ uniform sampler2D DepthSampler;
 
 in vec3 factor;
 in float strength;
+in float glow;
 
 out vec4 fragColor;
 
@@ -17,5 +18,9 @@ void main() {
     if (abs(drawn - at) > 0.004 + at * at * 4.0e-6 + 0.15 * fwidth(at)) {
         discard;
     }
+#ifdef GLOW
+    fragColor = vec4(0.82, 0.92, 1.0, glow * strength);
+#else
     fragColor = vec4(mix(vec3(0.5), factor * 0.5, strength), 1.0);
+#endif
 }

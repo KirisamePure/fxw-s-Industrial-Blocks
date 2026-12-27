@@ -54,6 +54,9 @@ public final class LampEffects {
 	private static final int INTERVAL = 10;
 	/** How far the haze of a strong lamp reaches, if nothing is in the way. */
 	private static final double HAZE_REACH = 56;
+	/** How strong the white is that white lamps add to a surface. Shader packs make it brighter themselves. */
+	private static final float GLOW = 0.2F;
+	private static final float GLOW_SHADERS = 0.08F;
 	private static final double HAZE_SPREAD = 0.65;
 	/** Strong lamps no further apart than this shine as one. */
 	private static final double TOGETHER = 1.6;
@@ -129,7 +132,7 @@ public final class LampEffects {
 			}
 			this.radius = radius;
 			LampBeam beam = first.beam;
-			source = new Source(new LampBeam(beam.lamp(), center, beam.axis(), beam.right(), beam.up(), beam.halfAngle(), beam.range(), beam.level()), first.style);
+			source = new Source(new LampBeam(beam.lamp(), center, beam.axis(), beam.right(), beam.up(), beam.halfAngle(), beam.range(), beam.level()), first.style, lamps.size());
 			reach = SectionBox.of(source.beam);
 			Vec3 end = center.add(beam.axis().scale(hazeReach(beam)));
 			// The haze with its sides, and the glare in front of the lamps
@@ -472,7 +475,7 @@ public final class LampEffects {
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		float daylight = daylight(client);
 		LighthouseEffects.INSTANCE.drawSurfaces(client, pose, buffers, camera, daylight);
-		meshes.drawTints(visibleTints, origin, camera, daylight, drawnDistance(client));
+		meshes.drawTints(visibleTints, origin, camera, daylight, drawnDistance(client), ShaderPackCompat.active() ? GLOW_SHADERS : GLOW);
 	}
 
 	private void beams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
@@ -508,7 +511,7 @@ public final class LampEffects {
 		double into = view.normalize().dot(lamp.beam.axis());
 		if (into > -0.1 && view.length() > 0.5) {
 			glare(buffer, pose, from.add(view.normalize().scale(0.3)), (strong ? 1.3 : 0.4) * (0.45 + 0.55 * Math.max(0, into)), lamp.style.haze,
-					(float) (0.2 + 0.6 * Math.max(0, into)) * (0.35F + 0.65F * strength));
+					(float) (lamp.style == LampStyle.WHITE ? 0.25 + 0.65 * Math.max(0, into) : 0.2 + 0.6 * Math.max(0, into)) * (0.35F + 0.65F * strength));
 		}
 	}
 
@@ -521,7 +524,8 @@ public final class LampEffects {
 		double start = group.radius + (strong ? 0.27 : 0.08);
 		double reach = hazeReach(beam);
 		int rings = strong ? 14 : 4;
-		float alpha = strong ? 0.17F * Math.min(2, 0.8F + 0.2F * group.lamps.size()) : 0.2F;
+		float alpha = group.source.style == LampStyle.WHITE ? Math.min(1, 0.22F * group.lamps.size())
+				: strong ? 0.17F * Math.min(2, 0.8F + 0.2F * group.lamps.size()) : 0.2F;
 		group.hazeQuads = SEGMENTS * rings;
 		ByteBuffer data = ByteBuffer.allocateDirect(group.hazeQuads * 4 * LampRenderTypes.HAZE.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());
 		for (int i = 0; i < SEGMENTS; i++) {
