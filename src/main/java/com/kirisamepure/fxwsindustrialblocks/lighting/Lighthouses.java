@@ -20,8 +20,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
- * Remembers every lighthouse lamp of a dimension and tells players about those around them. The beams reach much
- * further than the chunks a client gets, and the chunk of the lamp need not even be loaded on the server.
+ * Remembers every lighthouse lamp and obstruction light of a dimension and tells players about those around them. They
+ * are seen from much further away than the chunks a client gets, and their chunk need not even be loaded on the server.
  */
 public final class Lighthouses extends SavedData {
 	/** Beams are still seen from the side a little beyond their end. */
@@ -72,9 +72,13 @@ public final class Lighthouses extends SavedData {
 		}
 	}
 
+	private static boolean isKnown(BlockState state) {
+		return state.getBlock() instanceof LighthouseBlock || state.getBlock() instanceof ObstructionLightBlock;
+	}
+
 	private void sync(ServerLevel level) {
 		// However a lamp was removed, its chunk was loaded then, so it is noticed here at the latest when a player comes by.
-		if (lamps.keySet().removeIf(pos -> level.isLoaded(pos) && !(level.getBlockState(pos).getBlock() instanceof LighthouseBlock))) {
+		if (lamps.keySet().removeIf(pos -> level.isLoaded(pos) && !isKnown(level.getBlockState(pos)))) {
 			setDirty();
 		}
 		for (ServerPlayer player : level.players()) {

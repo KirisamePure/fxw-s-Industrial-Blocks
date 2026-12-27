@@ -3,13 +3,15 @@
 On its own (adds to what is already generated): python3 tools/generate_lighting.py
 """
 import json
+import math
 import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 MOD = "fxw-s-industrial-blocks"
-BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light"]
+BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light",
+          "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent"]
 ROTATION = {"north": 0, "east": 90, "south": 180, "west": 270}
 YELLOW, WHITE = ((255, 226, 140), (255, 176, 64)), ((255, 255, 255), (205, 226, 246))
 
@@ -83,6 +85,39 @@ def lighthouse_side(size, glass, frame):
         draw.rectangle((3, 3, size - 4, size - 4), outline=tuple(c - 26 for c in frame) + (255,))
         for y in range(8, size - 7, 4):
             draw.line((7, y, size - 8, y), fill=tuple(c - 34 for c in frame) + (255,))
+    return img
+
+
+def dome(center, edge, seed):
+    """Coloured lens of a signal lamp, with ribs like pressed glass."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            d = min(1, abs((x + .5) / 8 - 1) ** 1.5 * .8 + abs((y + .5) / 8 - 1) ** 2 * .5)
+            rib = (16, 0, -20, 0)[x % 4] + rng.choice((-4, 0, 4))
+            img.putpixel((x, y), tuple(int(max(0, min(255, a + (b - a) * d + rib))) for a, b in zip(center, edge)) + (255,))
+    return img
+
+
+def smoke(size=64):
+    """Four puffs: many soft blobs that thin out towards the edge."""
+    img = Image.new("RGBA", (size * 2, size * 2))
+    for kind in range(4):
+        rng = random.Random(40 + kind)
+        blobs = []
+        for _ in range(26):
+            angle, away = rng.random() * math.tau, rng.random() ** .7 * .55
+            blobs.append((math.cos(angle) * away, math.sin(angle) * away, .16 + rng.random() * .22, rng.uniform(.35, .9)))
+        for y in range(size):
+            for x in range(size):
+                u, v = (x + .5) / size * 2 - 1, (y + .5) / size * 2 - 1
+                thick = sum(a * math.exp(-((u - bx) ** 2 + (v - by) ** 2) / (r * r)) for bx, by, r, a in blobs)
+                edge = max(0, 1 - (u * u + v * v)) ** 1.2
+                # Lit from above
+                above = sum(a * math.exp(-((u - bx) ** 2 + (v - .16 - by) ** 2) / (r * r)) for bx, by, r, a in blobs)
+                shade = int(max(150, min(255, 218 + 26 * (above - thick))))
+                img.putpixel((kind % 2 * size + x, kind // 2 * size + y), (shade, shade, shade, int(255 * edge * (1 - math.exp(-.75 * thick)))))
     return img
 
 
@@ -226,12 +261,94 @@ def generate(out, data):
                         variants[f"brightness={level},color={color},lit=true,{where}"] = variant(f"{color}_{11 if level < 6 else 13 if level < 11 else 15}")
         dump(out / f"blockstates/{block}.json", {"variants": variants})
 
+    # Everything below stands on the floor facing up, and is turned like the tubes.
+    def turned(name, states):
+        """states: what a state is called in the block state file, and its model"""
+        dump(out / f"blockstates/{name}.json", {"variants": {
+            f"{state}{',' if state else ''}facing={facing}": {"model": f"{MOD}:block/{state_model}", "x": x, "y": y}
+            for state, state_model in states.items() for facing, (x, y) in directions.items()}})
+
+    def lit(emission):
+        return {"light_emission": emission, "shade": False} if emission else {}
+
+    texture("block/lighting/signal_base", metal((16, 16), (58, 60, 62), 21, light=8))
+    for color, (center, edge) in {"orange": ((255, 190, 70), (240, 104, 8)), "red": ((255, 96, 70), (206, 18, 12))}.items():
+        texture(f"block/lighting/signal_{color}", dome(center, edge, 22))
+        texture(f"block/lighting/signal_{color}_off", dome(tuple(c * .5 for c in center), tuple(c * .42 for c in edge), 22))
+    signal = {"base": "signal_base", "metal": "lamp_metal", "particle": "signal_base"}
+    small_item = {"gui": {"rotation": [30, 45, 0], "translation": [0, 3, 0], "scale": [0.95, 0.95, 0.95]}}
+
+    # Rotating warning light
+    states = {}
+    for color in ("orange", "red"):
+        for on in (True, False):
+            name = f"rotating_warning_light_{color}" + ("" if on else "_off")
+            model(name, {**signal, "dome": f"signal_{color}" + ("" if on else "_off")}, [
+                box([3.5, 0, 3.5], [12.5, 1.5, 12.5], "#base"), box([4.25, 1.5, 4.25], [11.75, 3, 11.75], "#metal"),
+                box([5, 3, 5], [11, 10, 11], "#dome", "up north south west east", **lit(12 if on else 0)),
+                box([5.75, 10, 5.75], [10.25, 11, 10.25], "#dome", "up north south west east", **lit(12 if on else 0))], display=small_item)
+            states[f"color={color},lit={str(on).lower()}"] = name
+    turned("rotating_warning_light", states)
+
+    # Aviation obstruction light. The flash is drawn by the client, the lens only glows a little.
+    states = {}
+    for on in (True, False):
+        name = "obstruction_light" + ("" if on else "_off")
+        model(name, {**signal, "dome": "signal_red" + ("" if on else "_off")}, [
+            box([5.5, 0, 5.5], [10.5, 1, 10.5], "#base"), box([7, 1, 7], [9, 3, 9], "#metal"), box([5, 3, 5], [11, 4, 11], "#base"),
+            box([5.5, 4, 5.5], [10.5, 9, 10.5], "#dome", "up north south west east", **lit(6 if on else 0)), box([6.5, 9, 6.5], [9.5, 10, 9.5], "#base")], display=small_item)
+        states[f"lit={str(on).lower()}"] = name
+    turned("obstruction_light", states)
+
+    # Explosion-proof light: glass behind a cage
+    cage = [box([4, 0, 4], [12, 2, 12], "#metal"), box([5, 2, 5], [11, 3, 11], "#metal")]
+    cage += [box([4.6, 2, 7.6], [5.1, 10.5, 8.4], "#metal"), box([10.9, 2, 7.6], [11.4, 10.5, 8.4], "#metal"),
+             box([7.6, 2, 4.6], [8.4, 10.5, 5.1], "#metal"), box([7.6, 2, 10.9], [8.4, 10.5, 11.4], "#metal"),
+             box([4.6, 10.5, 7.6], [11.4, 11, 8.4], "#metal"), box([7.6, 10.5, 4.6], [8.4, 11, 11.4], "#metal")]
+    for y in (5, 8):
+        cage += [box([4.8, y, 4.8], [11.2, y + .5, 5.2], "#metal"), box([4.8, y, 10.8], [11.2, y + .5, 11.2], "#metal"),
+                 box([4.8, y, 5.2], [5.2, y + .5, 10.8], "#metal"), box([10.8, y, 5.2], [11.2, y + .5, 10.8], "#metal")]
+    states = {}
+    for color in ("cool", "neutral", "warm"):
+        for emission in (0, 11, 13, 15):
+            name = f"explosion_proof_light_{color}_{emission}"
+            model(name, {**metal_only, "glass": f"led_{color}" if emission else "led_off"}, cage + [
+                box([6, 3, 6], [10, 9, 10], "#glass", "up north south west east", **lit(emission))], display=small_item)
+        for level in range(16):
+            states[f"brightness={level},color={color}"] = f"explosion_proof_light_{color}_{0 if level == 0 else 11 if level < 6 else 13 if level < 11 else 15}"
+    turned("explosion_proof_light", states)
+
+    # Searchlight: only the foot, the head is added by the client
+    foot = [box([3, 0, 3], [13, 1.5, 13], "#metal"), box([5, 1.5, 5], [11, 4, 11], "#metal")]
+    model("searchlight", metal_only, foot)
+    model("searchlight_item", {**metal_only, "lens": "lens_white"}, foot + [
+        box([2.2, 4, 6.8], [13.8, 5, 9.2], "#metal"), box([2.2, 5, 6.8], [3, 12, 9.2], "#metal"), box([13, 5, 6.8], [13.8, 12, 9.2], "#metal"),
+        box([4, 6.5, 4.5], [12, 15.5, 11.5], "#metal"), box([3.5, 7.5, 4.5], [12.5, 14.5, 11.5], "#metal"), box([3.2, 6.2, 4], [12.8, 15.8, 4.5], "#metal"),
+        box([4, 7, 3.9], [12, 15, 4], "#lens", "north", light_emission=15, shade=False)], display={
+        "gui": {"rotation": [20, 145, 0], "scale": [0.75, 0.75, 0.75]}})
+    dump(out / "blockstates/searchlight.json", {"variants": {"": {"model": f"{MOD}:block/searchlight"}}})
+
+    # Vent for steam and smoke
+    texture("block/lighting/vent", metal((16, 16), (118, 120, 120), 23))
+    soot = metal((16, 16), (30, 29, 28), 24, light=0)
+    texture("block/lighting/vent_inside", soot)
+    texture("effect/smoke", smoke())
+    dump(out / "textures/effect/smoke.png.mcmeta", {"texture": {"blur": True}})
+    model("exhaust_vent", {"vent": "vent", "metal": "lamp_metal", "inside": "vent_inside", "particle": "vent"}, [
+        box([2, 0, 2], [14, 1.5, 14], "#metal"), box([3.5, 1.5, 3.5], [12.5, 13, 12.5], "#vent", "north south west east"),
+        box([3.25, 6, 3.25], [12.75, 7, 12.75], "#metal"), box([4, 12, 4], [12, 12.5, 12], "#inside", "up"),
+        box([3, 12, 3], [13, 16, 4.25], "#metal"), box([3, 12, 11.75], [13, 16, 13], "#metal"),
+        box([3, 12, 4.25], [4.25, 16, 11.75], "#metal"), box([11.75, 12, 4.25], [13, 16, 11.75], "#metal"),
+        box([4.25, 14.5, 7.6], [11.75, 15, 8.4], "#metal"), box([7.6, 14.5, 4.25], [8.4, 15, 11.75], "#metal")])
+    turned("exhaust_vent", {"": "exhaust_vent"})
+
     # Invisible, only needs a particle texture
     dump(out / "models/block/lamp_light.json", {"textures": {"particle": f"{MOD}:block/lighting/lens_yellow"}})
     dump(out / "blockstates/lamp_light.json", {"variants": {"": {"model": f"{MOD}:block/lamp_light"}}})
 
     for block, item_model in zip(BLOCKS, ("high_pressure_sodium_lamp_item", "street_light_yellow", "lamp_pole_item",
-                                        "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15")):
+                                        "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15",
+                                        "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent")):
         dump(out / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{item_model}"}})
         dump(data / MOD / f"loot_table/blocks/{block}.json", {
             "type": "minecraft:block",

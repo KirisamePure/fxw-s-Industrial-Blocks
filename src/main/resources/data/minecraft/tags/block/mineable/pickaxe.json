@@ -72,6 +72,11 @@
     "fxw-s-industrial-blocks:lamp_pole",
     "fxw-s-industrial-blocks:lighthouse_lamp",
     "fxw-s-industrial-blocks:led_tube_light",
-    "fxw-s-industrial-blocks:rusted_led_tube_light"
+    "fxw-s-industrial-blocks:rusted_led_tube_light",
+    "fxw-s-industrial-blocks:rotating_warning_light",
+    "fxw-s-industrial-blocks:explosion_proof_light",
+    "fxw-s-industrial-blocks:obstruction_light",
+    "fxw-s-industrial-blocks:searchlight",
+    "fxw-s-industrial-blocks:exhaust_vent"
   ]
 }

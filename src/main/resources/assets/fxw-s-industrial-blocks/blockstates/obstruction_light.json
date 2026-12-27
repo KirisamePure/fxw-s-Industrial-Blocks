@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "lit=true,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light",
+      "x": 0,
+      "y": 0
+    },
+    "lit=true,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light",
+      "x": 180,
+      "y": 0
+    },
+    "lit=true,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light",
+      "x": 90,
+      "y": 0
+    },
+    "lit=true,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light",
+      "x": 90,
+      "y": 180
+    },
+    "lit=true,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light",
+      "x": 90,
+      "y": 270
+    },
+    "lit=true,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light",
+      "x": 90,
+      "y": 90
+    },
+    "lit=false,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light_off",
+      "x": 0,
+      "y": 0
+    },
+    "lit=false,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light_off",
+      "x": 180,
+      "y": 0
+    },
+    "lit=false,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light_off",
+      "x": 90,
+      "y": 0
+    },
+    "lit=false,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light_off",
+      "x": 90,
+      "y": 180
+    },
+    "lit=false,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light_off",
+      "x": 90,
+      "y": 270
+    },
+    "lit=false,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/obstruction_light_off",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

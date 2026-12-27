@@ -38,7 +38,7 @@ public abstract class LampBlock extends BaseEntityBlock {
 	/** What the settings screen offers, in this order. */
 	public abstract List<Property<?>> settings();
 
-	/** The cone that is tinted on the client. Null for the lighthouse, which has its own effects. */
+	/** The cone that is tinted on the client. Null if it has its own effects, like the lighthouse, or is off. */
 	@Nullable
 	public LampBeam beam(BlockState state, BlockPos pos) {
 		return null;
@@ -56,6 +56,16 @@ public abstract class LampBlock extends BaseEntityBlock {
 	/** Whether the cone is lit by {@link LampLights} and visible as a beam. */
 	public boolean isFloodlight() {
 		return true;
+	}
+
+	/** Whether light passes: a lamp must not stand in its own light, nor in that of the next one. */
+	public static boolean isInLight(BlockState state) {
+		return state.getBlock() instanceof LampBlock && !(state.getBlock() instanceof ExhaustVentBlock);
+	}
+
+	/** The state with everything that follows from the settings and the surroundings. */
+	protected BlockState settle(BlockState state, Level level, BlockPos pos) {
+		return state;
 	}
 
 	@Override
@@ -81,7 +91,7 @@ public abstract class LampBlock extends BaseEntityBlock {
 	@Nullable
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return level instanceof ServerLevel && isFloodlight() && beam(state, BlockPos.ZERO) != null ? createTickerHelper(type, LightingBlocks.LAMP_BLOCK_ENTITY, LampBlockEntity::serverTick) : null;
+		return level instanceof ServerLevel && isFloodlight() ? createTickerHelper(type, LightingBlocks.LAMP_BLOCK_ENTITY, LampBlockEntity::serverTick) : null;
 	}
 
 	/** With another lamp or pole in hand the player wants to build on, not to open the screen. */

@@ -1,6 +1,7 @@
 package com.kirisamepure.fxwsindustrialblocks.client.mixin;
 
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampEffects;
+import com.kirisamepure.fxwsindustrialblocks.client.lighting.MovingLights;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -15,5 +16,6 @@ abstract class ClientLevelMixin {
 	@Inject(method = "sendBlockUpdated", at = @At("HEAD"))
 	private void fxwsib$blockChanged(BlockPos pos, BlockState before, BlockState after, int flags, CallbackInfo info) {
 		LampEffects.INSTANCE.sectionChanged(SectionPos.asLong(pos));
+		MovingLights.INSTANCE.blockChanged(pos, before, after);
 	}
 }

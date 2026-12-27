@@ -29,13 +29,20 @@ public final class LightingBlocks {
 	public static final LighthouseBlock LIGHTHOUSE = register("lighthouse_lamp", LighthouseBlock::new, metal().lightLevel(state -> state.getValue(LighthouseBlock.ON) ? 15 : 0));
 	public static final LedTubeBlock LED_TUBE = register("led_tube_light", LedTubeBlock::new, metal().lightLevel(LedTubeBlock::light));
 	public static final LedTubeBlock RUSTED_LED_TUBE = register("rusted_led_tube_light", LedTubeBlock::new, metal().lightLevel(LedTubeBlock::light));
+	public static final WarningLightBlock WARNING_LIGHT = register("rotating_warning_light", WarningLightBlock::new, metal());
+	public static final ExplosionProofLightBlock EXPLOSION_PROOF_LIGHT = register("explosion_proof_light", ExplosionProofLightBlock::new,
+			metal().strength(2.0F, 1200.0F).lightLevel(state -> state.getValue(ExplosionProofLightBlock.BRIGHTNESS)));
+	public static final ObstructionLightBlock OBSTRUCTION_LIGHT = register("obstruction_light", ObstructionLightBlock::new, metal());
+	public static final SearchlightBlock SEARCHLIGHT = register("searchlight", SearchlightBlock::new, metal().lightLevel(state -> state.getValue(SearchlightBlock.ON) ? 7 : 0));
+	public static final ExhaustVentBlock EXHAUST_VENT = register("exhaust_vent", ExhaustVentBlock::new, metal());
 	/** Has no item: only placed by lamps. */
 	public static final LampLightBlock LAMP_LIGHT = registerBlock("lamp_light", LampLightBlock::new, BlockBehaviour.Properties.of()
 			.replaceable().noCollision().noOcclusion().noLootTable().strength(-1.0F, 3600000.8F).randomTicks()
 			.pushReaction(PushReaction.DESTROY).lightLevel(state -> state.getValue(LampLightBlock.LEVEL)));
 
 	public static final BlockEntityType<LampBlockEntity> LAMP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-			IndustrialBlocks.id("lamp"), FabricBlockEntityTypeBuilder.create(LampBlockEntity::new, SODIUM_LAMP, STREET_LIGHT, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE).build());
+			IndustrialBlocks.id("lamp"), FabricBlockEntityTypeBuilder.create(LampBlockEntity::new, SODIUM_LAMP, STREET_LIGHT, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE,
+					WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT).build());
 
 	private LightingBlocks() {
 	}
@@ -44,7 +51,8 @@ public final class LightingBlocks {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, IndustrialBlocks.id("lighting"), FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".lighting"))
 				.icon(() -> new ItemStack(SODIUM_LAMP))
-				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE).forEach(output::accept))
+				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE,
+						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT).forEach(output::accept))
 				.build());
 		LampLights.register();
 		LampNetworking.register();

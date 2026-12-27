@@ -45,7 +45,7 @@ final class BlockQuads {
 	/**
 	 * All quads of a block, in world coordinates. Empty if it is not drawn as a part of the chunk.
 	 *
-	 * @param tinted whether the colour of the biome is wanted, only on the main thread
+	 * @param tinted whether the colour of the biome is wanted
 	 */
 	static List<Quad> of(ClientLevel level, BlockPos pos, boolean tinted) {
 		Minecraft client = Minecraft.getInstance();
@@ -69,7 +69,7 @@ final class BlockQuads {
 				return;
 			}
 			int color = quad.color(0);
-			int tint = !tinted || quad.tintIndex() < 0 ? -1 : client.getBlockColors().getColor(state, level, pos, quad.tintIndex());
+			int tint = !tinted || quad.tintIndex() < 0 ? -1 : client.getBlockColors().getColor(state, new View(level), pos, quad.tintIndex());
 			quads.add(new Quad(corners, u, v, part(color, tint, 16), part(color, tint, 8), part(color, tint, 0), normal.normalize(), quad.lightFace()));
 		});
 		return quads;

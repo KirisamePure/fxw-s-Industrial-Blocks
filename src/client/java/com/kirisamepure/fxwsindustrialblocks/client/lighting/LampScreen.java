@@ -1,10 +1,12 @@
 package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
+import java.text.DecimalFormat;
 import java.util.List;
 
 import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampNetworking.UpdateLamp;
+import com.kirisamepure.fxwsindustrialblocks.lighting.SearchlightBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.SodiumLampBlock;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * One row for each setting of the lamp: a slider for numbers, buttons for anything else. Changes are applied at once,
+ * One row for each setting of the lamp: a slider for numbers and long lists, buttons for anything else. Changes are applied at once,
  * and the world behind stays sharp so that the lamp can be watched.
  */
 public final class LampScreen extends Screen {
@@ -28,6 +30,8 @@ public final class LampScreen extends Screen {
 	private static final int CONTROL = 196;
 	private static final int GAP = 3;
 	private static final int ROW = 23;
+	/** Settings with more values than this get a slider. */
+	private static final int MAX_BUTTONS = 7;
 
 	private final BlockPos pos;
 	private final List<Property<?>> settings;
@@ -58,8 +62,8 @@ public final class LampScreen extends Screen {
 	protected void init() {
 		int y = top() + 17;
 		for (Property<?> setting : settings) {
-			if (setting instanceof IntegerProperty number) {
-				addRenderableWidget(new Slider(left() + LABEL, y, number));
+			if (setting instanceof IntegerProperty || setting.getPossibleValues().size() > MAX_BUTTONS) {
+				addRenderableWidget(new Slider<>(left() + LABEL, y, setting));
 			} else {
 				options(y, setting);
 			}
@@ -88,6 +92,13 @@ public final class LampScreen extends Screen {
 			return on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
 		}
 		String name = setting.getName(value);
+		if (setting == SearchlightBlock.ROTATION) {
+			// As on a compass
+			return text("rotation.value", new DecimalFormat("0.#").format((Integer.parseInt(name) * 22.5 + 180) % 360));
+		}
+		if (value instanceof Integer) {
+			return text(setting.getName() + ".value", value);
+		}
 		return setting == SodiumLampBlock.ANGLE ? Component.literal(name + "°") : text(setting.getName() + "." + name);
 	}
 
@@ -131,32 +142,30 @@ public final class LampScreen extends Screen {
 		return false;
 	}
 
-	private final class Slider extends AbstractSliderButton {
-		private final IntegerProperty number;
-		private final int min;
-		private final int max;
+	private final class Slider<T extends Comparable<T>> extends AbstractSliderButton {
+		private final Property<T> setting;
+		private final List<T> values;
 
-		private Slider(int x, int y, IntegerProperty number) {
+		private Slider(int x, int y, Property<T> setting) {
 			super(x, y, CONTROL, 20, Component.empty(), 0);
-			this.number = number;
-			this.min = number.getPossibleValues().getFirst();
-			this.max = number.getPossibleValues().getLast();
-			this.value = (double) (state.getValue(number) - min) / (max - min);
+			this.setting = setting;
+			this.values = setting.getPossibleValues();
+			this.value = (double) values.indexOf(state.getValue(setting)) / (values.size() - 1);
 			updateMessage();
 		}
 
-		private int current() {
-			return Mth.floor(Mth.lerp(value, min, max) + 0.5);
+		private T current() {
+			return values.get(Mth.floor(value * (values.size() - 1) + 0.5));
 		}
 
 		@Override
 		protected void updateMessage() {
-			setMessage(text(number.getName() + ".value", current()));
+			setMessage(label(setting, current()));
 		}
 
 		@Override
 		protected void applyValue() {
-			state = state.setValue(number, current());
+			state = state.setValue(setting, current());
 		}
 	}
 }

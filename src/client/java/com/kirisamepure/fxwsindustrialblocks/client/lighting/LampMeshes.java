@@ -17,13 +17,16 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -162,6 +165,49 @@ final class LampMeshes {
 				pass.setUniform("DynamicTransforms", transforms[i]);
 				pass.setVertexBuffer(0, beams.get(i).buffer);
 				pass.drawIndexed(0, 0, beams.get(i).quads * 6, 1);
+			}
+		}
+	}
+
+	/**
+	 * One mesh with what its shader needs to move it.
+	 *
+	 * @param turned the axes of the mesh, null if they are those of the world
+	 * @param offset from the camera, along the axes of the mesh
+	 * @param values whatever the shader takes them for
+	 */
+	record Moving(GpuBuffer buffer, int quads, @Nullable Matrix4f turned, Vector4f color, Vec3 offset, Matrix4f values) {
+	}
+
+	static void draw(RenderPipeline pipeline, List<Moving> meshes, @Nullable ResourceLocation texture) {
+		if (meshes.isEmpty()) {
+			return;
+		}
+		GpuBufferSlice[] transforms = new GpuBufferSlice[meshes.size()];
+		int most = 0;
+		for (int i = 0; i < transforms.length; i++) {
+			Moving mesh = meshes.get(i);
+			Matrix4f view = mesh.turned == null ? RenderSystem.getModelViewMatrix() : RenderSystem.getModelViewMatrix().mul(mesh.turned, new Matrix4f());
+			transforms[i] = RenderSystem.getDynamicUniforms().writeTransform(view, mesh.color, mesh.offset.toVector3f(), mesh.values, 1);
+			most = Math.max(most, mesh.quads * 6);
+		}
+		Minecraft client = Minecraft.getInstance();
+		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+		GpuBuffer index = indices.getBuffer(most);
+		// Loads the texture the first time, which is not possible later on.
+		GpuTextureView sampled = texture == null ? null : client.getTextureManager().getTexture(texture).getTextureView();
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "fxwsib " + pipeline.getLocation().getPath(),
+				client.getMainRenderTarget().getColorTextureView(), OptionalInt.empty(), OpaqueDepth.view(), OptionalDouble.empty())) {
+			pass.setPipeline(pipeline);
+			RenderSystem.bindDefaultUniforms(pass);
+			if (sampled != null) {
+				pass.bindSampler("Sampler0", sampled);
+			}
+			pass.setIndexBuffer(index, indices.type());
+			for (int i = 0; i < transforms.length; i++) {
+				pass.setUniform("DynamicTransforms", transforms[i]);
+				pass.setVertexBuffer(0, meshes.get(i).buffer);
+				pass.drawIndexed(0, 0, meshes.get(i).quads * 6, 1);
 			}
 		}
 	}

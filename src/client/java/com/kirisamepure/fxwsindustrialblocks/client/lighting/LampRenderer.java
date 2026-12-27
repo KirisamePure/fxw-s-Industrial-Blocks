@@ -1,11 +1,16 @@
 package com.kirisamepure.fxwsindustrialblocks.client.lighting;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
+import com.kirisamepure.fxwsindustrialblocks.lighting.LampColor;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
+import com.kirisamepure.fxwsindustrialblocks.lighting.SearchlightBlock;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -14,16 +19,26 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
-/** The turning body of the lighthouse lamp. Other lamps do not move, they are drawn as a part of the chunk. */
+/** The heads of the lighthouse lamp and of searchlights while they turn. Other lamps do not move, they are drawn as a part of the chunk. */
 public final class LampRenderer implements BlockEntityRenderer<LampBlockEntity, BlockEntityRenderState> {
 	/** Quarters: metal side, lit lens, dark lens. */
 	private static final RenderType LIGHTHOUSE = RenderType.entityCutoutNoCull(IndustrialBlocks.id("textures/entity/lighthouse_lamp.png"));
 	private static final float PX = 1 / 16.0F;
 
+	private static final List<LampHead.Quad> YOKE = LampHead.yoke();
+	private static final List<LampHead.Quad> YELLOW = LampHead.searchlight(true, true);
+	private static final List<LampHead.Quad> WHITE = LampHead.searchlight(false, true);
+
+	private final MaterialSet materials;
+
 	public LampRenderer(BlockEntityRendererProvider.Context context) {
+		materials = context.materials();
 	}
 
 	@Override
@@ -33,7 +48,8 @@ public final class LampRenderer implements BlockEntityRenderer<LampBlockEntity, 
 
 	@Override
 	public boolean shouldRender(LampBlockEntity lamp, Vec3 camera) {
-		return lamp.getBlockState().getBlock() instanceof LighthouseBlock && BlockEntityRenderer.super.shouldRender(lamp, camera);
+		BlockState state = lamp.getBlockState();
+		return (state.getBlock() instanceof LighthouseBlock || state.getBlock() instanceof SearchlightBlock && SearchlightBlock.isSweeping(state)) && BlockEntityRenderer.super.shouldRender(lamp, camera);
 	}
 
 	@Override
@@ -52,6 +68,30 @@ public final class LampRenderer implements BlockEntityRenderer<LampBlockEntity, 
 			int light = lamp.lightCoords;
 			collector.submitCustomGeometry(poses, LIGHTHOUSE, (pose, buffer) -> new Mesh(pose, buffer, light).frustum(state.getValue(LighthouseBlock.ON)));
 			poses.popPose();
+		} else if (state.getBlock() instanceof SearchlightBlock) {
+			TextureAtlasSprite sprite = materials.get(LampHead.TEXTURE);
+			RenderType type = LampHead.TEXTURE.renderType(RenderType::entityCutout);
+			int light = lamp.lightCoords;
+			poses.pushPose();
+			poses.translate(0.5F, 0.5F + (float) SearchlightBlock.JOINT, 0.5F);
+			poses.mulPose(Axis.YP.rotationDegrees((float) -MovingLights.yaw(state)));
+			poses.scale(PX, PX, PX);
+			collector.submitCustomGeometry(poses, type, (pose, buffer) -> draw(pose, buffer, YOKE, sprite, light));
+			poses.mulPose(Axis.XP.rotationDegrees(state.getValue(SearchlightBlock.ANGLE).down()));
+			List<LampHead.Quad> head = state.getValue(LampBlock.COLOR) == LampColor.YELLOW ? YELLOW : WHITE;
+			collector.submitCustomGeometry(poses, type, (pose, buffer) -> draw(pose, buffer, head, sprite, light));
+			poses.popPose();
+		}
+	}
+
+	private static void draw(PoseStack.Pose pose, VertexConsumer buffer, List<LampHead.Quad> quads, TextureAtlasSprite sprite, int light) {
+		for (LampHead.Quad quad : quads) {
+			for (int i = 0; i < 4; i++) {
+				Vector3f normal = quad.normals()[i];
+				// A lit lens is not shaded by its direction
+				buffer.addVertex(pose, quad.corners()[i]).setColor(-1).setUv(sprite.getU(quad.us()[i]), sprite.getV(quad.vs()[i])).setOverlay(OverlayTexture.NO_OVERLAY)
+						.setLight(quad.glowing() ? LightTexture.FULL_BRIGHT : light).setNormal(pose, quad.glowing() ? 0 : normal.x, quad.glowing() ? 1 : normal.y, quad.glowing() ? 0 : normal.z);
+			}
 		}
 	}
 

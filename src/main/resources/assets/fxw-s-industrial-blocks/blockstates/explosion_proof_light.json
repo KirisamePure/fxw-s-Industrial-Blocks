@@ -1,0 +1,1444 @@
+{
+  "variants": {
+    "brightness=0,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_0",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=0,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_0",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=0,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_0",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=0,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_0",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=0,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_0",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=0,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_0",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=cool,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=cool,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=cool,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=cool,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=cool,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=cool,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=0,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_0",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=0,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_0",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=0,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_0",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=0,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_0",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=0,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_0",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=0,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_0",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=neutral,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=neutral,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=neutral,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=neutral,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=neutral,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=neutral,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=0,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_0",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=0,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_0",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=0,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_0",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=0,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_0",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=0,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_0",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=0,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_0",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=warm,facing=up": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=warm,facing=down": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=warm,facing=north": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=warm,facing=south": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=warm,facing=west": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=warm,facing=east": {
+      "model": "fxw-s-industrial-blocks:block/explosion_proof_light_warm_15",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

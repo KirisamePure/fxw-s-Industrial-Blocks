@@ -18,6 +18,7 @@ import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.Lighthouses;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer;
+import com.kirisamepure.fxwsindustrialblocks.lighting.ObstructionLightBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer.Hit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -103,8 +104,17 @@ public final class LighthouseEffects {
 
 	/** Direction of the first beam in degrees, like the yaw of an entity. */
 	double yaw(BlockState state) {
-		double partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		return state.getValue(LighthouseBlock.FACING).toYRot() + (time + partial) * LighthouseBlock.turn(state) % 360;
+		return state.getValue(LighthouseBlock.FACING).toYRot() + time() * LighthouseBlock.turn(state) % 360;
+	}
+
+	/** Time of the world in ticks, for everything that moves. */
+	double time() {
+		return time + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+	}
+
+	/** Obstruction lights in chunks that this client does not have. */
+	List<Lighthouses.Entry> distantLights(ClientLevel level) {
+		return knownLevel != level ? List.of() : known.stream().filter(entry -> entry.state().getBlock() instanceof ObstructionLightBlock && !level.isLoaded(entry.pos())).toList();
 	}
 
 	private static Vec3 origin(BlockPos pos) {

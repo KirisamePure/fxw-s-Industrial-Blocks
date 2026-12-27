@@ -97,7 +97,7 @@ public final class LightTracer {
 				continue;
 			}
 			BlockState state = section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
-			if (!state.isAir() && !(state.getBlock() instanceof LampBlock) && !ClearBlocks.isClear(state)) {
+			if (!state.isAir() && !LampBlock.isInLight(state) && !ClearBlocks.isClear(state)) {
 				boolean snow = state.getBlock() instanceof SnowLayerBlock;
 				if (state.isCollisionShapeFullBlock(level, pos) && !snow) {
 					// Other blocks that can be seen through, but not tinted glass

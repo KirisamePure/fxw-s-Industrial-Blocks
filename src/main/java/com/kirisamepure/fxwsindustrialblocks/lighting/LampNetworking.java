@@ -79,7 +79,7 @@ public final class LampNetworking {
 			for (Property<?> setting : lamp.settings()) {
 				state = copy(setting, payload.state(), state);
 			}
-			player.level().setBlockAndUpdate(pos, state);
+			player.level().setBlockAndUpdate(pos, lamp.settle(state, player.level(), pos));
 		}
 	}
 

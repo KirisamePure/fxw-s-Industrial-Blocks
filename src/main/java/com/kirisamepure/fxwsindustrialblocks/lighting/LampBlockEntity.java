@@ -13,9 +13,12 @@ public final class LampBlockEntity extends BlockEntity {
 	private static final int FULL_REFRESH_INTERVAL = 600;
 
 	private LampBeam lit;
+	private BlockState told;
 	private long refreshed;
 	private long ticked;
 	private boolean litAround;
+	/** Has no light in the world, and that is known. */
+	private boolean dark;
 
 	public LampBlockEntity(BlockPos pos, BlockState state) {
 		super(LightingBlocks.LAMP_BLOCK_ENTITY, pos, state);
@@ -23,6 +26,15 @@ public final class LampBlockEntity extends BlockEntity {
 
 	static void serverTick(Level level, BlockPos pos, BlockState state, LampBlockEntity lamp) {
 		LampBeam beam = ((LampBlock) state.getBlock()).beam(state, pos);
+		if (beam == null) {
+			if (!lamp.dark) {
+				lamp.dark = true;
+				lamp.lit = null;
+				LampLights.clear((ServerLevel) level, pos);
+			}
+			return;
+		}
+		lamp.dark = false;
 		long time = level.getGameTime();
 		// After a pause nobody remembers what changed meanwhile.
 		boolean paused = time - lamp.ticked > REFRESH_INTERVAL;
@@ -42,6 +54,14 @@ public final class LampBlockEntity extends BlockEntity {
 		if (on != lamp.litAround || on && Math.floorMod(level.getGameTime() + pos.hashCode(), REFRESH_INTERVAL) == 0) {
 			lamp.litAround = on;
 			LampLights.refreshAround(serverLevel, pos, on);
+		}
+	}
+
+	/** A light that is seen from far away. */
+	static void distantTick(Level level, BlockPos pos, BlockState state, LampBlockEntity lamp) {
+		if (state != lamp.told || Math.floorMod(level.getGameTime() + pos.hashCode(), REFRESH_INTERVAL) == 0) {
+			lamp.told = state;
+			Lighthouses.update((ServerLevel) level, pos, state);
 		}
 	}
 

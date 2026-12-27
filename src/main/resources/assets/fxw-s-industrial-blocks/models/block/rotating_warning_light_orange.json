@@ -1,0 +1,157 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    }
+  },
+  "textures": {
+    "base": "fxw-s-industrial-blocks:block/lighting/signal_base",
+    "metal": "fxw-s-industrial-blocks:block/lighting/lamp_metal",
+    "particle": "fxw-s-industrial-blocks:block/lighting/signal_base",
+    "dome": "fxw-s-industrial-blocks:block/lighting/signal_orange"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        0,
+        3.5
+      ],
+      "to": [
+        12.5,
+        1.5,
+        12.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        4.25,
+        1.5,
+        4.25
+      ],
+      "to": [
+        11.75,
+        3,
+        11.75
+      ],
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        10,
+        11
+      ],
+      "light_emission": 12,
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#dome"
+        },
+        "north": {
+          "texture": "#dome"
+        },
+        "south": {
+          "texture": "#dome"
+        },
+        "west": {
+          "texture": "#dome"
+        },
+        "east": {
+          "texture": "#dome"
+        }
+      }
+    },
+    {
+      "from": [
+        5.75,
+        10,
+        5.75
+      ],
+      "to": [
+        10.25,
+        11,
+        10.25
+      ],
+      "light_emission": 12,
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#dome"
+        },
+        "north": {
+          "texture": "#dome"
+        },
+        "south": {
+          "texture": "#dome"
+        },
+        "west": {
+          "texture": "#dome"
+        },
+        "east": {
+          "texture": "#dome"
+        }
+      }
+    }
+  ]
+}

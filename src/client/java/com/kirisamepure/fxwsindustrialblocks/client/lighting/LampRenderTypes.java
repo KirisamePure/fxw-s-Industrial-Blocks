@@ -7,12 +7,15 @@ import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
 final class LampRenderTypes {
+	private static final BlendFunction ADD = new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE);
+
 	/** Multiplies what is already drawn by twice the colour: half grey changes nothing, textures stay visible. */
 	static final RenderPipeline TINT = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
 			.withLocation(IndustrialBlocks.id("pipeline/lamp_tint"))
@@ -49,6 +52,28 @@ final class LampRenderTypes {
 			.withDepthWrite(false)
 			.withCull(false)
 			.build());
+	/** A block with its texture, as light falls on it: position relative to the lamp. */
+	static final VertexFormat SURFACE_FORMAT = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("UV0", VertexFormatElement.UV0)
+			.add("Color", VertexFormatElement.COLOR).add("Normal", VertexFormatElement.NORMAL).padding(1).build();
+	/** Surfaces around a lamp that moves or flashes. The shader works out where its light is now, the mesh stays the same. */
+	static final RenderPipeline SURFACE = RenderPipelines.register(moving("lamp_surface", SURFACE_FORMAT)
+			.withSampler("Sampler0")
+			.withBlend(ADD)
+			.withDepthBias(-1.0F, -10.0F)
+			.build());
+	/** A beam that moves. */
+	static final RenderPipeline MOVING_BEAM = RenderPipelines.register(moving("lamp_beam", DefaultVertexFormat.POSITION_COLOR)
+			.withBlend(ADD)
+			.build());
+	/** A round glow that always faces the camera. */
+	static final RenderPipeline GLARE = RenderPipelines.register(moving("lamp_glare", DefaultVertexFormat.POSITION)
+			.withBlend(ADD)
+			.build());
+	/** All puffs from a vent. The shader moves them. */
+	static final RenderPipeline SMOKE = RenderPipelines.register(moving("smoke", DefaultVertexFormat.POSITION_COLOR_NORMAL)
+			.withSampler("Sampler0")
+			.withBlend(BlendFunction.TRANSLUCENT)
+			.build());
 	/** Adds light: the beams of the lighthouse and the glare of all lamps. */
 	static final RenderType BEAM = create("lamp_beam", RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
 			.withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE)));
@@ -67,6 +92,17 @@ final class LampRenderTypes {
 			RenderType.CompositeState.builder().setTextureState(RenderStateShard.BLOCK_SHEET_MIPPED).createCompositeState(false));
 
 	private LampRenderTypes() {
+	}
+
+	private static RenderPipeline.Builder moving(String name, VertexFormat format) {
+		return RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+				.withLocation(IndustrialBlocks.id("pipeline/" + name))
+				.withVertexShader(IndustrialBlocks.id("core/" + name))
+				.withFragmentShader(IndustrialBlocks.id("core/" + name))
+				.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+				.withVertexFormat(format, VertexFormat.Mode.QUADS)
+				.withDepthWrite(false)
+				.withCull(false);
 	}
 
 	private static RenderType create(String name, RenderPipeline.Builder pipeline) {

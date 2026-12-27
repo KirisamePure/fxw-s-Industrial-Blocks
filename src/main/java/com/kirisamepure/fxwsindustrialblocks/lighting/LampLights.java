@@ -97,6 +97,10 @@ public final class LampLights {
 		of(level).set(level, beam.lamp(), cells(level, beam));
 	}
 
+	static void clear(ServerLevel level, BlockPos lamp) {
+		of(level).set(level, lamp, Map.of());
+	}
+
 	/** Light on the ground and the water all around a lighthouse, however high it stands. */
 	static void refreshAround(ServerLevel level, BlockPos lamp, boolean on) {
 		Map<BlockPos, Integer> cells = new HashMap<>();

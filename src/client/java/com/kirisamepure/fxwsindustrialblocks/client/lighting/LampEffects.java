@@ -20,12 +20,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampField.Source;
+import com.kirisamepure.fxwsindustrialblocks.lighting.ExhaustVentBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBeam;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampStyle;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LighthouseBlock;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LightTracer;
+import com.kirisamepure.fxwsindustrialblocks.lighting.ObstructionLightBlock;
+import com.kirisamepure.fxwsindustrialblocks.lighting.SearchlightBlock;
+import com.kirisamepure.fxwsindustrialblocks.lighting.WarningLightBlock;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -41,6 +45,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.joml.Vector3f;
 
 /**
  * What block light cannot do: colour, and the haze in the beam. Both are worked out in the background when something
@@ -64,7 +69,7 @@ public final class LampEffects {
 	static final int SEGMENTS = 24;
 	private static final double[] COS = new double[SEGMENTS];
 	private static final double[] SIN = new double[SEGMENTS];
-	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+	static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "fxwsib lamp light");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.MIN_PRIORITY);
@@ -173,15 +178,23 @@ public final class LampEffects {
 	}
 
 	public void add(LampBlockEntity lamp) {
-		if (lamp.getBlockState().getBlock() instanceof LighthouseBlock) {
-			LighthouseEffects.INSTANCE.add(lamp);
-		} else {
-			lamps.put(lamp, null);
+		switch (lamp.getBlockState().getBlock()) {
+			case LighthouseBlock lighthouse -> LighthouseEffects.INSTANCE.add(lamp);
+			case ExhaustVentBlock vent -> SmokeEffects.INSTANCE.add(lamp);
+			case WarningLightBlock warning -> MovingLights.INSTANCE.add(lamp);
+			case ObstructionLightBlock obstruction -> MovingLights.INSTANCE.add(lamp);
+			case SearchlightBlock searchlight -> {
+				MovingLights.INSTANCE.add(lamp);
+				lamps.put(lamp, null);
+			}
+			default -> lamps.put(lamp, null);
 		}
 	}
 
 	public void remove(LampBlockEntity lamp) {
 		LighthouseEffects.INSTANCE.remove(lamp);
+		SmokeEffects.INSTANCE.remove(lamp);
+		MovingLights.INSTANCE.remove(lamp);
 		if (lamps.containsKey(lamp)) {
 			lamps.remove(lamp);
 			lampsChanged = true;
@@ -196,6 +209,7 @@ public final class LampEffects {
 	}
 
 	public void chunkLoaded(ChunkPos chunk) {
+		MovingLights.INSTANCE.chunkLoaded(chunk);
 		for (Group group : groups.values()) {
 			SectionBox box = group.reach;
 			group.changed |= chunk.x >= box.x0 && chunk.x <= box.x1 && chunk.z >= box.z0 && chunk.z <= box.z1;
@@ -231,6 +245,8 @@ public final class LampEffects {
 			return;
 		}
 		LighthouseEffects.INSTANCE.tick(client);
+		MovingLights.INSTANCE.tick(client);
+		SmokeEffects.INSTANCE.tick(client);
 		finish();
 		for (Map.Entry<LampBlockEntity, BlockState> entry : lamps.entrySet()) {
 			BlockState state = entry.getKey().getBlockState();
@@ -256,6 +272,8 @@ public final class LampEffects {
 		groups.values().forEach(Group::close);
 		groups.clear();
 		meshes.clear();
+		MovingLights.INSTANCE.clear();
+		SmokeEffects.INSTANCE.clear();
 		changedSections.clear();
 		touched.clear();
 		lampsChanged = true;
@@ -392,8 +410,13 @@ public final class LampEffects {
 		return lengths;
 	}
 
+	/** The beam of a searchlight. */
+	private static boolean isNarrow(LampBeam beam) {
+		return beam.halfAngle() < 0.2;
+	}
+
 	private static double hazeReach(LampBeam beam) {
-		return beam.range() > 16 ? HAZE_REACH : 2.2;
+		return isNarrow(beam) ? beam.range() : beam.range() > 16 ? HAZE_REACH : 2.2;
 	}
 
 	/** Everything solid is drawn now, nothing translucent yet. Without a shader pack this is the time to tint surfaces. */
@@ -404,8 +427,10 @@ public final class LampEffects {
 		long start = System.nanoTime();
 		Minecraft client = Minecraft.getInstance();
 		findVisible(client);
+		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+		boolean moving = MovingLights.INSTANCE.findVisible(client, camera, frustum) | SmokeEffects.INSTANCE.findVisible(camera, frustum);
 		boolean pack = ShaderPackCompat.active();
-		if (visibleBeams.isEmpty() && LighthouseEffects.INSTANCE.isEmpty() && (visibleTints.isEmpty() || !pack)) {
+		if (!moving && visibleBeams.isEmpty() && LighthouseEffects.INSTANCE.isEmpty() && (visibleTints.isEmpty() || !pack)) {
 			OpaqueDepth.skip();
 		} else {
 			OpaqueDepth.capture();
@@ -460,12 +485,29 @@ public final class LampEffects {
 		}
 	}
 
+	/** Adds the light of the lamps on something that floats in the air, in the colour of the lamps. */
+	void addLight(ClientLevel level, Vec3 at, Vector3f light) {
+		for (Group group : groups.values()) {
+			LampBeam beam = group.source.beam;
+			Vec3 ray = at.subtract(beam.origin());
+			double distance = ray.length();
+			if (group.strength <= 0 || distance >= beam.range() || distance < 0.1) {
+				continue;
+			}
+			Vec3 direction = ray.scale(1 / distance);
+			float amount = (float) beam.brightness(at, direction.scale(-1)) * group.strength;
+			if (amount > 0.02F && LightTracer.trace(level, beam.origin(), direction, distance) == null) {
+				light.add(group.source.style.haze[0] * amount, group.source.style.haze[1] * amount, group.source.style.haze[2] * amount);
+			}
+		}
+	}
+
 	private static double drawnDistance(Minecraft client) {
 		return Math.min(client.options.getEffectiveRenderDistance() * 16 - 8, VIEW_DISTANCE);
 	}
 
 	private boolean isEmpty() {
-		return lamps.isEmpty() && meshes.quads() == 0 && LighthouseEffects.INSTANCE.isEmpty();
+		return lamps.isEmpty() && meshes.quads() == 0 && LighthouseEffects.INSTANCE.isEmpty() && MovingLights.INSTANCE.isEmpty() && SmokeEffects.INSTANCE.isEmpty();
 	}
 
 	/** 0 at night, 1 at noon */
@@ -482,11 +524,14 @@ public final class LampEffects {
 		float daylight = daylight(client);
 		LighthouseEffects.INSTANCE.drawSurfaces(client, pose, buffers, camera, daylight);
 		meshes.drawTints(visibleTints, origin, camera, daylight, drawnDistance(client), ShaderPackCompat.active() ? GLOW_SHADERS : GLOW);
+		MovingLights.INSTANCE.drawSurfaces(camera, daylight, drawnDistance(client));
 	}
 
 	private void beams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		float daylight = daylight(client);
+		SmokeEffects.INSTANCE.draw(camera);
+		MovingLights.INSTANCE.drawBeams(client, camera, daylight);
 		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, camera, daylight);
 		VertexConsumer glares = buffers.getBuffer(LampRenderTypes.BEAM);
 		List<LampMeshes.Haze> beams = new ArrayList<>();
@@ -535,7 +580,7 @@ public final class LampEffects {
 		double start = (group.hazeCopies() > 1 ? 0 : group.radius) + (strong ? 0.27 : 0.08);
 		double reach = hazeReach(beam);
 		int rings = strong ? 14 : 4;
-		float alpha = group.source.style == LampStyle.WHITE ? Math.min(1, 0.22F * group.lamps.size() / group.hazeCopies())
+		float alpha = group.source.style == LampStyle.WHITE ? Math.min(1, (isNarrow(beam) ? 0.4F : 0.22F) * group.lamps.size() / group.hazeCopies())
 				: strong ? 0.17F * Math.min(2, 0.8F + 0.2F * group.lamps.size()) : 0.2F;
 		group.hazeQuads = SEGMENTS * rings;
 		ByteBuffer data = ByteBuffer.allocateDirect(group.hazeQuads * 4 * LampRenderTypes.HAZE.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());
@@ -549,7 +594,7 @@ public final class LampEffects {
 					Vec3 normal = around(beam.axis().scale(-spread), beam.right(), beam.up(), segment, 1).normalize();
 					data.putFloat((float) at.x).putFloat((float) at.y).putFloat((float) at.z);
 					data.put(LampMeshes.part(color[0])).put(LampMeshes.part(color[1])).put(LampMeshes.part(color[2]));
-					data.put(LampMeshes.part((float) (alpha * Math.pow(1 - along / reach, strong ? 5 : 2))));
+					data.put(LampMeshes.part((float) (alpha * Math.pow(1 - along / reach, strong && !isNarrow(beam) ? 5 : 2))));
 					data.put((byte) Math.round(normal.x * 127)).put((byte) Math.round(normal.y * 127)).put((byte) Math.round(normal.z * 127));
 					data.position(Mth.roundToward(data.position(), 4));
 				}

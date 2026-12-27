@@ -153,7 +153,7 @@ final class LampField {
 
 	private byte find(BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		if (state.isAir() || state.getBlock() instanceof LampBlock || ClearBlocks.isClear(state)) {
+		if (state.isAir() || LampBlock.isInLight(state) || ClearBlocks.isClear(state)) {
 			return OPEN;
 		}
 		if (state.getBlock() instanceof LeavesBlock) {
