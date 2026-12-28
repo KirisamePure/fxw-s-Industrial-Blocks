@@ -69,6 +69,12 @@ final class LampRenderTypes {
 	static final RenderPipeline GLARE = RenderPipelines.register(moving("lamp_glare", DefaultVertexFormat.POSITION)
 			.withBlend(ADD)
 			.build());
+	static final VertexFormat HALO_FORMAT = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("UV0", VertexFormatElement.UV0)
+			.add("Color", VertexFormatElement.COLOR).add("UV1", VertexFormatElement.UV1).add("Normal", VertexFormatElement.NORMAL).padding(1).build();
+	/** The glow around lamps, all in one mesh. */
+	static final RenderPipeline HALO = RenderPipelines.register(moving("lamp_halo", HALO_FORMAT)
+			.withBlend(ADD)
+			.build());
 	/** All puffs from a vent. The shader moves them. */
 	static final RenderPipeline SMOKE = RenderPipelines.register(moving("smoke", DefaultVertexFormat.POSITION_COLOR_NORMAL)
 			.withSampler("Sampler0")

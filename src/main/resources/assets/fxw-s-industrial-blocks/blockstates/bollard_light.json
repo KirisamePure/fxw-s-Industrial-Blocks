@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "brightness=0,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_0"
+    },
+    "brightness=1,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_11"
+    },
+    "brightness=2,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_11"
+    },
+    "brightness=3,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_11"
+    },
+    "brightness=4,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_11"
+    },
+    "brightness=5,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_11"
+    },
+    "brightness=6,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_13"
+    },
+    "brightness=7,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_13"
+    },
+    "brightness=8,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_13"
+    },
+    "brightness=9,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_13"
+    },
+    "brightness=10,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_13"
+    },
+    "brightness=11,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_15"
+    },
+    "brightness=12,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_15"
+    },
+    "brightness=13,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_15"
+    },
+    "brightness=14,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_15"
+    },
+    "brightness=15,color=cool": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_cool_15"
+    },
+    "brightness=0,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_0"
+    },
+    "brightness=1,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_11"
+    },
+    "brightness=2,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_11"
+    },
+    "brightness=3,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_11"
+    },
+    "brightness=4,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_11"
+    },
+    "brightness=5,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_11"
+    },
+    "brightness=6,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_13"
+    },
+    "brightness=7,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_13"
+    },
+    "brightness=8,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_13"
+    },
+    "brightness=9,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_13"
+    },
+    "brightness=10,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_13"
+    },
+    "brightness=11,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_15"
+    },
+    "brightness=12,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_15"
+    },
+    "brightness=13,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_15"
+    },
+    "brightness=14,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_15"
+    },
+    "brightness=15,color=neutral": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_neutral_15"
+    },
+    "brightness=0,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_0"
+    },
+    "brightness=1,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_11"
+    },
+    "brightness=2,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_11"
+    },
+    "brightness=3,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_11"
+    },
+    "brightness=4,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_11"
+    },
+    "brightness=5,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_11"
+    },
+    "brightness=6,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_13"
+    },
+    "brightness=7,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_13"
+    },
+    "brightness=8,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_13"
+    },
+    "brightness=9,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_13"
+    },
+    "brightness=10,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_13"
+    },
+    "brightness=11,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_15"
+    },
+    "brightness=12,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_15"
+    },
+    "brightness=13,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_15"
+    },
+    "brightness=14,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_15"
+    },
+    "brightness=15,color=warm": {
+      "model": "fxw-s-industrial-blocks:block/bollard_light_warm_15"
+    }
+  }
+}

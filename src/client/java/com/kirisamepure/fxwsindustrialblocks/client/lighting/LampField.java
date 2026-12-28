@@ -188,7 +188,7 @@ final class LampField {
 			if (hit != null) {
 				BlockPos pos = isOpen(hit.pos().getX(), hit.pos().getY(), hit.pos().getZ()) ? hit.pos() : hit.pos().relative(hit.side());
 				// Dimmer towards the end of the range and the edge of the cone, so between two lamps the nearer one wins
-				float light = white ? 1 : (float) (Math.min(1, 1.6 * (1 - hit.distance() / beam.range())) * (1 - 0.85 * out * out));
+				float light = white ? 1 : (float) (Math.min(1, 1.6 * (1 - hit.distance() / beam.range())) * (beam.isAllAround() ? 1 : 1 - 0.85 * out * out));
 				add(cells, open, pos.getX(), pos.getY(), pos.getZ(), 0, light);
 			}
 		}

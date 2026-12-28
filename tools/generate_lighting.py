@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw
 
 MOD = "fxw-s-industrial-blocks"
 BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light",
-          "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent"]
+          "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent",
+          "bollard_light", "column_light", "column_light_base"]
 ROTATION = {"north": 0, "east": 90, "south": 180, "west": 270}
 YELLOW, WHITE = ((255, 226, 140), (255, 176, 64)), ((255, 255, 255), (205, 226, 246))
 
@@ -342,13 +343,84 @@ def generate(out, data):
         box([4.25, 14.5, 7.6], [11.75, 15, 8.4], "#metal"), box([7.6, 14.5, 4.25], [8.4, 15, 11.75], "#metal")])
     turned("exhaust_vent", {"": "exhaust_vent"})
 
+    # Bollard light: round, so it is made of slabs that are turned by 45 degrees
+    def round_part(radius, y0, y1, part_texture, faces="up down north south west east", **extra):
+        half = radius * math.tan(math.pi / 8)
+        turn = {"rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45}}
+        slabs = []
+        for i, (x, z, more) in enumerate(((half, radius, {}), (radius, half, {}), (half, radius, turn), (radius, half, turn))):
+            # Not quite the same height, or their ends would flicker
+            y = y1 - .01 * i
+            slabs.append(box([8 - x, y0 + .01 * i, 8 - z], [8 + x, y, 8 + z], part_texture, faces, **more, **extra))
+        return slabs
+
+    white = metal((16, 16), (206, 210, 212), 31, light=4)
+    for at in [(x, y) for x in range(16) for y in range(16)]:
+        # Paint without rust
+        gray = sum(white.getpixel(at)[:3]) / 3
+        gray = 208 + (gray - 208) * .35
+        white.putpixel(at, (int(gray - 2), int(gray + 1), int(gray + 3), 255))
+    texture("block/lighting/bollard", white)
+    black = metal((16, 16), (24, 25, 27), 32, light=0)
+    for at in [(x, y) for x in range(16) for y in range(16)]:
+        # Powder coating, no rust
+        black.putpixel(at, tuple(int(20 + (sum(black.getpixel(at)[:3]) / 3 - 20) * .4) + c for c in (0, 0, 1)) + (255,))
+    texture("block/lighting/column_base", black)
+    states = {}
+    for color in ("cool", "neutral", "warm"):
+        for emission in (0, 11, 13, 15):
+            name = f"bollard_light_{color}_{emission}"
+            bars = [box([8 - .25, 10, 5.2], [8.25, 14.5, 5.6], "#black"), box([7.75, 10, 10.4], [8.25, 14.5, 10.8], "#black"),
+                    box([5.2, 10, 7.75], [5.6, 14.5, 8.25], "#black"), box([10.4, 10, 7.75], [10.8, 14.5, 8.25], "#black")]
+            bars += [{**bar, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45}} for bar in bars]
+            model(name, {"post": "bollard", "black": "column_base", "glass": f"led_{color}" if emission else "led_off", "particle": "bollard"},
+                  round_part(3.2, 0, .5, "#post") + round_part(2.5, .5, 9.25, "#post", "north south west east") + round_part(2.75, 9.25, 10, "#black")
+                  + round_part(2.3, 10, 14.5, "#glass", "north south west east", **lit(emission)) + bars + round_part(2.9, 14.5, 15.5, "#post"),
+                  display={"gui": {"rotation": [20, 45, 0], "scale": [0.95, 0.95, 0.95]}})
+        for level in range(16):
+            states[f"brightness={level},color={color}"] = {"model": f"{MOD}:block/bollard_light_{color}_{0 if level == 0 else 11 if level < 6 else 13 if level < 11 else 15}"}
+    dump(out / "blockstates/bollard_light.json", {"variants": states})
+
+    # Column light: nothing at the ends of a block, so that a column has no seams. Its texture is the same at any height.
+    column = [[6, 0, 6], [10, 16, 10]]
+    sides = "north south west east"
+    parts = []
+    for color, (center, edge) in {"cool": ((255, 255, 255), (222, 238, 255)), "neutral": ((255, 255, 252), (250, 244, 230)),
+                                  "warm": ((255, 252, 240), (255, 234, 192)), "off": ((186, 190, 190), (160, 164, 164))}.items():
+        img = Image.new("RGBA", (16, 16))
+        for x in range(16):
+            d = abs((x + .5) / 8 - 1) ** 2
+            for y in range(16):
+                img.putpixel((x, y), tuple(int(a + (b - a) * d) for a, b in zip(center, edge)) + (255,))
+        texture(f"block/lighting/column_{color}", img)
+        for emission in (0,) if color == "off" else (11, 13, 15):
+            body = {**box(*column, "#light", sides, **lit(emission))}
+            for face in body["faces"].values():
+                face["uv"] = [0, 0, 16, 16]
+            name = "column_light_off" if color == "off" else f"column_light_{color}_{emission}"
+            model(name, {"light": f"column_{color}", "particle": "column_base"}, [body])
+            when = {"brightness": "0"} if color == "off" else {"color": color, "brightness": {11: "1|2|3|4|5", 13: "6|7|8|9|10", 15: "11|12|13|14|15"}[emission]}
+            parts.append({"when": when, "apply": {"model": f"{MOD}:block/{name}"}})
+            if name == "column_light_warm_15":
+                lamp_body = body
+    only_black = {"black": "column_base", "particle": "column_base"}
+    cap, foot = box([5.98, 15.5, 5.98], [10.02, 16, 10.02], "#black"), box([5.98, 0, 5.98], [10.02, .5, 10.02], "#black")
+    model("column_light_cap", only_black, [cap])
+    model("column_light_foot", only_black, [foot])
+    model("column_light_item", {**only_black, "light": "column_warm"}, [lamp_body, cap, foot])
+    model("column_light_base", only_black, [box(*column, "#black")])
+    parts += [{"when": {"up": "false"}, "apply": {"model": f"{MOD}:block/column_light_cap"}}, {"when": {"down": "false"}, "apply": {"model": f"{MOD}:block/column_light_foot"}}]
+    dump(out / "blockstates/column_light.json", {"multipart": parts})
+    dump(out / "blockstates/column_light_base.json", {"variants": {"": {"model": f"{MOD}:block/column_light_base"}}})
+
     # Invisible, only needs a particle texture
     dump(out / "models/block/lamp_light.json", {"textures": {"particle": f"{MOD}:block/lighting/lens_yellow"}})
     dump(out / "blockstates/lamp_light.json", {"variants": {"": {"model": f"{MOD}:block/lamp_light"}}})
 
     for block, item_model in zip(BLOCKS, ("high_pressure_sodium_lamp_item", "street_light_yellow", "lamp_pole_item",
                                         "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15",
-                                        "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent")):
+                                        "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent",
+                                        "bollard_light_cool_15", "column_light_item", "column_light_base")):
         dump(out / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{item_model}"}})
         dump(data / MOD / f"loot_table/blocks/{block}.json", {
             "type": "minecraft:block",

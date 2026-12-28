@@ -1,0 +1,109 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "color": "cool",
+        "brightness": "1|2|3|4|5"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_cool_11"
+      }
+    },
+    {
+      "when": {
+        "color": "cool",
+        "brightness": "6|7|8|9|10"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_cool_13"
+      }
+    },
+    {
+      "when": {
+        "color": "cool",
+        "brightness": "11|12|13|14|15"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_cool_15"
+      }
+    },
+    {
+      "when": {
+        "color": "neutral",
+        "brightness": "1|2|3|4|5"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_neutral_11"
+      }
+    },
+    {
+      "when": {
+        "color": "neutral",
+        "brightness": "6|7|8|9|10"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_neutral_13"
+      }
+    },
+    {
+      "when": {
+        "color": "neutral",
+        "brightness": "11|12|13|14|15"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_neutral_15"
+      }
+    },
+    {
+      "when": {
+        "color": "warm",
+        "brightness": "1|2|3|4|5"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_warm_11"
+      }
+    },
+    {
+      "when": {
+        "color": "warm",
+        "brightness": "6|7|8|9|10"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_warm_13"
+      }
+    },
+    {
+      "when": {
+        "color": "warm",
+        "brightness": "11|12|13|14|15"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_warm_15"
+      }
+    },
+    {
+      "when": {
+        "brightness": "0"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_off"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_cap"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/column_light_foot"
+      }
+    }
+  ]
+}

@@ -17,8 +17,23 @@ public record LampBeam(BlockPos lamp, Vec3 origin, Vec3 axis, Vec3 right, Vec3 u
 		return new LampBeam(lamp, start, axis, right, up, Math.toRadians(halfAngleDegrees), range, level);
 	}
 
+	/** A lamp that shines to all sides. */
+	public static LampBeam allAround(BlockPos lamp, Vec3 origin, double range) {
+		return new LampBeam(lamp, origin, new Vec3(0, -1, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), Math.PI, range, 0);
+	}
+
+	public boolean isAllAround() {
+		return halfAngle >= Math.PI;
+	}
+
 	/** Direction of the ray through a point of the unit disc across the cone. */
 	public Vec3 direction(double u, double v) {
+		if (isAllAround()) {
+			// Equal parts of the disc become equal parts of the sphere.
+			double square = Math.min(1, u * u + v * v);
+			double side = 2 * Math.sqrt(1 - square);
+			return axis.scale(1 - 2 * square).add(right.scale(u * side)).add(up.scale(v * side)).normalize();
+		}
 		double spread = Math.tan(halfAngle);
 		return axis.add(right.scale(u * spread)).add(up.scale(v * spread)).normalize();
 	}
@@ -32,10 +47,10 @@ public record LampBeam(BlockPos lamp, Vec3 origin, Vec3 axis, Vec3 right, Vec3 u
 		}
 		double angle = Math.acos(Math.clamp(ray.dot(axis) / distance, -1, 1)) / halfAngle;
 		double facing = -ray.dot(normal) / distance;
-		if (angle >= 1 || facing <= 0) {
+		if (angle >= 1 && !isAllAround() || facing <= 0) {
 			return 0;
 		}
-		double edge = 1 - angle * angle;
+		double edge = isAllAround() ? 1 : 1 - angle * angle;
 		double far = distance / range;
 		return edge * edge * (3 - 2 * edge) * Math.sqrt(facing) * (1 - far * far);
 	}

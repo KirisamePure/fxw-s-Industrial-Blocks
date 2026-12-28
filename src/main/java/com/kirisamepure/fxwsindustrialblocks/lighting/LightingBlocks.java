@@ -35,6 +35,9 @@ public final class LightingBlocks {
 	public static final ObstructionLightBlock OBSTRUCTION_LIGHT = register("obstruction_light", ObstructionLightBlock::new, metal());
 	public static final SearchlightBlock SEARCHLIGHT = register("searchlight", SearchlightBlock::new, metal().lightLevel(state -> state.getValue(SearchlightBlock.ON) ? 7 : 0));
 	public static final ExhaustVentBlock EXHAUST_VENT = register("exhaust_vent", ExhaustVentBlock::new, metal());
+	public static final BollardLightBlock BOLLARD_LIGHT = register("bollard_light", BollardLightBlock::new, metal().lightLevel(state -> state.getValue(BollardLightBlock.BRIGHTNESS)));
+	public static final ColumnLightBlock COLUMN_LIGHT = register("column_light", ColumnLightBlock::new, metal().lightLevel(state -> state.getValue(ColumnLightBlock.BRIGHTNESS)));
+	public static final ColumnBaseBlock COLUMN_BASE = register("column_light_base", ColumnBaseBlock::new, metal());
 	/** Has no item: only placed by lamps. */
 	public static final LampLightBlock LAMP_LIGHT = registerBlock("lamp_light", LampLightBlock::new, BlockBehaviour.Properties.of()
 			.replaceable().noCollision().noOcclusion().noLootTable().strength(-1.0F, 3600000.8F).randomTicks()
@@ -42,7 +45,7 @@ public final class LightingBlocks {
 
 	public static final BlockEntityType<LampBlockEntity> LAMP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			IndustrialBlocks.id("lamp"), FabricBlockEntityTypeBuilder.create(LampBlockEntity::new, SODIUM_LAMP, STREET_LIGHT, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE,
-					WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT).build());
+					WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT).build());
 
 	private LightingBlocks() {
 	}
@@ -52,7 +55,7 @@ public final class LightingBlocks {
 				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".lighting"))
 				.icon(() -> new ItemStack(SODIUM_LAMP))
 				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE,
-						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT).forEach(output::accept))
+						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT, COLUMN_BASE).forEach(output::accept))
 				.build());
 		LampLights.register();
 		LampNetworking.register();

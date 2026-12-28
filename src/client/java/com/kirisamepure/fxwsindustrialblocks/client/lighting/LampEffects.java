@@ -87,6 +87,7 @@ public final class LampEffects {
 	private final Map<List<Lamp>, Group> groups = new HashMap<>();
 	private final Set<Long> changedSections = ConcurrentHashMap.newKeySet();
 	private final LampMeshes meshes = new LampMeshes();
+	private final LampHalos halos = new LampHalos();
 	private boolean lampsChanged;
 	private long ticks;
 	private long started;
@@ -162,6 +163,9 @@ public final class LampEffects {
 		private static SectionBox of(LampBeam beam) {
 			Vec3 from = beam.origin();
 			AABB box = new AABB(from, from);
+			if (beam.isAllAround()) {
+				box = box.inflate(beam.range());
+			}
 			for (int i = 0; i < SEGMENTS; i++) {
 				box = box.minmax(new AABB(from, from.add(beam.direction(COS[i], SIN[i]).scale(beam.range()))));
 			}
@@ -221,6 +225,11 @@ public final class LampEffects {
 		return meshes.quads();
 	}
 
+	/** Number of lamps with a glow around them, for tests. */
+	public int halos() {
+		return halos.count();
+	}
+
 	/** Mean time in nanoseconds the lamps took from each frame since the last call, for tests. */
 	public long frameTime() {
 		long mean = frames == 0 ? 0 : nanos / frames;
@@ -255,6 +264,7 @@ public final class LampEffects {
 				lampsChanged = true;
 			}
 		}
+		halos.tick(client.level, lamps, lampsChanged, client.gameRenderer.getMainCamera().getPosition());
 		if (lampsChanged) {
 			lampsChanged = false;
 			group();
@@ -272,6 +282,7 @@ public final class LampEffects {
 		groups.values().forEach(Group::close);
 		groups.clear();
 		meshes.clear();
+		halos.clear();
 		MovingLights.INSTANCE.clear();
 		SmokeEffects.INSTANCE.clear();
 		changedSections.clear();
@@ -428,7 +439,7 @@ public final class LampEffects {
 		Minecraft client = Minecraft.getInstance();
 		findVisible(client);
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
-		boolean moving = MovingLights.INSTANCE.findVisible(client, camera, frustum) | SmokeEffects.INSTANCE.findVisible(camera, frustum);
+		boolean moving = MovingLights.INSTANCE.findVisible(client, camera, frustum) | SmokeEffects.INSTANCE.findVisible(camera, frustum) | halos.findVisible(camera, frustum);
 		boolean pack = ShaderPackCompat.active();
 		if (!moving && visibleBeams.isEmpty() && LighthouseEffects.INSTANCE.isEmpty() && (visibleTints.isEmpty() || !pack)) {
 			OpaqueDepth.skip();
@@ -531,6 +542,7 @@ public final class LampEffects {
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		float daylight = daylight(client);
 		SmokeEffects.INSTANCE.draw(camera);
+		halos.draw(camera, daylight);
 		MovingLights.INSTANCE.drawBeams(client, camera, daylight);
 		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, camera, daylight);
 		VertexConsumer glares = buffers.getBuffer(LampRenderTypes.BEAM);

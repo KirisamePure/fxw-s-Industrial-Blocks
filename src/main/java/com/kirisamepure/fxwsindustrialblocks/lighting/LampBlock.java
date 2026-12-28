@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -58,6 +59,12 @@ public abstract class LampBlock extends BaseEntityBlock {
 		return true;
 	}
 
+	/** The glow in the air around it, if it has one. */
+	@Nullable
+	public LampHalo halo(BlockGetter level, BlockState state, BlockPos pos) {
+		return null;
+	}
+
 	/** Whether light passes: a lamp must not stand in its own light, nor in that of the next one. */
 	public static boolean isInLight(BlockState state) {
 		return state.getBlock() instanceof LampBlock && !(state.getBlock() instanceof ExhaustVentBlock);
@@ -97,7 +104,7 @@ public abstract class LampBlock extends BaseEntityBlock {
 	/** With another lamp or pole in hand the player wants to build on, not to open the screen. */
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (stack.getItem() instanceof BlockItem item && (item.getBlock() instanceof LampBlock || item.getBlock() instanceof LampPoleBlock)) {
+		if (stack.getItem() instanceof BlockItem item && (item.getBlock() instanceof LampBlock || item.getBlock() instanceof LampPoleBlock || item.getBlock() instanceof ColumnBaseBlock)) {
 			return InteractionResult.PASS;
 		}
 		return super.useItemOn(stack, state, level, pos, player, hand, hit);
