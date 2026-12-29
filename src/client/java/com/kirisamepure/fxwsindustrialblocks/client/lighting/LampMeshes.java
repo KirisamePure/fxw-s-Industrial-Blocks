@@ -131,7 +131,7 @@ final class LampMeshes {
 			return;
 		}
 		RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-		GpuBufferSlice transform = transform(new Vector4f(daylight, (float) drawn, glow, 1), Vec3.atLowerCornerOf(origin).subtract(camera));
+		GpuBufferSlice transform = transform(new Vector4f(daylight, (float) drawn, glow, ShaderPackCompat.active() ? 1 : 0), Vec3.atLowerCornerOf(origin).subtract(camera));
 		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 		GpuBuffer index = indices.getBuffer(stored.stream().mapToInt(Stored::indices).max().getAsInt());
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "fxwsib lamp tint", target.getColorTextureView(), OptionalInt.empty())) {

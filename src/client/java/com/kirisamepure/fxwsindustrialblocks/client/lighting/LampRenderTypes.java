@@ -16,6 +16,9 @@ import net.minecraft.client.renderer.RenderType;
 final class LampRenderTypes {
 	private static final BlendFunction ADD = new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE);
 
+	/** In pixels: enough for shader packs that move the picture by up to half a pixel in each frame. */
+	private static final float DEPTH_SLOPE = -1.5F;
+
 	/** Multiplies what is already drawn by twice the colour: half grey changes nothing, textures stay visible. */
 	static final RenderPipeline TINT = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
 			.withLocation(IndustrialBlocks.id("pipeline/lamp_tint"))
@@ -59,7 +62,7 @@ final class LampRenderTypes {
 	static final RenderPipeline SURFACE = RenderPipelines.register(moving("lamp_surface", SURFACE_FORMAT)
 			.withSampler("Sampler0")
 			.withBlend(ADD)
-			.withDepthBias(-1.0F, -10.0F)
+			.withDepthBias(DEPTH_SLOPE, -10.0F)
 			.build());
 	/** A beam that moves. */
 	static final RenderPipeline MOVING_BEAM = RenderPipelines.register(moving("lamp_beam", DefaultVertexFormat.POSITION_COLOR)
@@ -90,7 +93,7 @@ final class LampRenderTypes {
 					.withLocation(IndustrialBlocks.id("pipeline/lit_surface"))
 					.withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE))
 					.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-					.withDepthBias(-1.0F, -10.0F)
+					.withDepthBias(DEPTH_SLOPE, -10.0F)
 					.withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
 					.withDepthWrite(false)
 					.withCull(false)
