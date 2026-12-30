@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fxw-s-industrial-blocks:block/light_switch_item"
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "on": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_floor_on",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "on": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_floor_off",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "first": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_floor_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "second": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_floor_east",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "third": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_floor_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "fourth": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_floor_west",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "on": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_ceiling_on",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "on": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_ceiling_off",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "first": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_ceiling_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "second": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_ceiling_east",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "third": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_ceiling_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "fourth": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_ceiling_west",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "on": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_on",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "on": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_off",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "first": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_up",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "second": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_east",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "third": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_down",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fourth": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_west",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "on": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "on": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "first": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "second": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "third": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fourth": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "on": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "on": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "first": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "second": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "third": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fourth": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "on": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "on": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "first": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "second": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "third": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fourth": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/light_switch_wall_west",
+        "y": 270
+      }
+    }
+  ]
+}

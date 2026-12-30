@@ -6,9 +6,11 @@ import java.util.function.Function;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -23,8 +25,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Thin pipe for the wires of lamps, on a ceiling, wall or floor. It joins other conduits, tubes and panels by itself,
- * also around the corner from a ceiling to a wall.
+ * Thin pipe for the wires of lamps, on a ceiling, wall or floor. It joins other conduits, tubes, panels, hanging rods
+ * and switches by itself, also around the corner from a ceiling to a wall.
  */
 public final class ConduitBlock extends Block {
 	public static final MapCodec<ConduitBlock> CODEC = simpleCodec(ConduitBlock::new);
@@ -83,7 +85,8 @@ public final class ConduitBlock extends Block {
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		Direction side = context.getClickedFace();
 		BlockState clicked = context.getLevel().getBlockState(context.getClickedPos().relative(side.getOpposite()));
-		Direction facing = continued(clicked, side);
+		// Next to the upper end of a rod it is on the ceiling.
+		Direction facing = clicked.getBlock() instanceof HangingRodBlock && side.getAxis().isHorizontal() ? Direction.DOWN : continued(clicked, side);
 		boolean across;
 		if (facing != null) {
 			across = side(facing, 1).getAxis() == side.getAxis();
@@ -98,9 +101,9 @@ public final class ConduitBlock extends Block {
 		return connect(state, context.getLevel(), context.getClickedPos());
 	}
 
-	/** How something is mounted that is put next to the clicked conduit or lamp instead of on top of it, otherwise null. */
+	/** How something is mounted that is put next to the clicked conduit, lamp or switch instead of on top of it, otherwise null. */
 	static Direction continued(BlockState clicked, Direction side) {
-		Direction facing = clicked.getBlock() instanceof ConduitBlock || clicked.getBlock() instanceof LedTubeBlock ? clicked.getValue(FACING) : null;
+		Direction facing = clicked.getBlock() instanceof ConduitBlock || clicked.getBlock() instanceof LedTubeBlock || clicked.getBlock() instanceof SwitchBlock ? clicked.getValue(FACING) : null;
 		return facing == null || facing.getAxis() == side.getAxis() ? null : facing;
 	}
 
@@ -147,16 +150,36 @@ public final class ConduitBlock extends Block {
 
 	private static ConduitArm arm(BlockGetter level, BlockPos pos, Direction facing, Direction side, BlockState front) {
 		BlockState next = level.getBlockState(pos.relative(side));
-		if (next.getBlock() instanceof ConduitBlock && (next.getValue(FACING) == facing || next.getValue(FACING) == side.getOpposite())) {
+		if ((next.getBlock() instanceof ConduitBlock || next.getBlock() instanceof SwitchBlock) && (next.getValue(FACING) == facing || next.getValue(FACING) == side.getOpposite())) {
 			return ConduitArm.PIPE;
 		}
 		if (next.getBlock() instanceof LedTubeBlock && next.getValue(FACING) == facing) {
 			return LedTubeBlock.axis(next) == side.getAxis() ? ConduitArm.PIPE : ConduitArm.LAMP;
 		}
-		if (facing == Direction.DOWN && HangingRodBlock.isMetFrom(next, side.getOpposite())) {
+		if (facing == Direction.DOWN && HangingRodBlock.isMetOnCeiling(next)) {
 			return ConduitArm.PIPE;
 		}
-		return front.getBlock() instanceof ConduitBlock && front.getValue(FACING) == side.getOpposite() ? ConduitArm.BEND : ConduitArm.NONE;
+		return (front.getBlock() instanceof ConduitBlock || front.getBlock() instanceof SwitchBlock) && front.getValue(FACING) == side.getOpposite() ? ConduitArm.BEND : ConduitArm.NONE;
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		Circuits.changed(level, pos);
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		Circuits.changed(level, pos);
+	}
+
+	/** What it does on that side. */
+	static ConduitArm arm(BlockState state, Direction side) {
+		for (int i = 0; i < 4; i++) {
+			if (side(state.getValue(FACING), i) == side) {
+				return state.getValue(ARMS.get(i));
+			}
+		}
+		return ConduitArm.NONE;
 	}
 
 	@Override
@@ -204,7 +227,7 @@ public final class ConduitBlock extends Block {
 	}
 
 	/** A box given by how far it goes from the middle to a side, from the surface, and to both sides of that. */
-	private static VoxelShape part(Direction facing, Direction side, double from, double to, double low, double high, double half) {
+	static VoxelShape part(Direction facing, Direction side, double from, double to, double low, double high, double half) {
 		double[] min = {8 - half, 8 - half, 8 - half};
 		double[] max = {8 + half, 8 + half, 8 + half};
 		int along = side.getAxis().ordinal();

@@ -34,6 +34,7 @@ public class LedTubeBlock extends LampBlock {
 	public static final EnumProperty<LedColor> COLOR = EnumProperty.create("color", LedColor.class);
 	public static final IntegerProperty BRIGHTNESS = IntegerProperty.create("brightness", 0, 15);
 	public static final BooleanProperty FLICKER = BooleanProperty.create("flicker");
+	/** Off by a switch, see {@link Circuits}, or for a moment while it flickers. */
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
 	private final VoxelShape[] shapes = new VoxelShape[12];
@@ -107,9 +108,6 @@ public class LedTubeBlock extends LampBlock {
 		if (clicked.is(this)) {
 			return clicked.setValue(LIT, true);
 		}
-		if (side == Direction.DOWN && clicked.getBlock() instanceof HangingRodBlock) {
-			return defaultBlockState().setValue(FACING, side).setValue(TURNED, clicked.getValue(HangingRodBlock.AXIS) == Direction.Axis.Z);
-		}
 		Direction facing = ConduitBlock.continued(clicked, side);
 		if (facing != null) {
 			BlockState state = defaultBlockState().setValue(FACING, facing);
@@ -120,9 +118,19 @@ public class LedTubeBlock extends LampBlock {
 
 	@Override
 	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-		if (state.getValue(FLICKER) || !state.getValue(LIT)) {
+		if (state.getValue(FLICKER)) {
 			keepFlickering(level, pos);
+		} else if (!state.getValue(LIT) && oldState.is(this) && oldState.getValue(FLICKER)) {
+			level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_CLIENTS);
 		}
+		if (!oldState.is(this) || oldState.setValue(LIT, state.getValue(LIT)) != state) {
+			Circuits.changed(level, pos);
+		}
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		Circuits.changed(level, pos);
 	}
 
 	private void keepFlickering(Level level, BlockPos pos) {
@@ -133,11 +141,9 @@ public class LedTubeBlock extends LampBlock {
 
 	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		boolean lit = !state.getValue(FLICKER) || !state.getValue(LIT);
 		if (state.getValue(FLICKER)) {
+			boolean lit = !state.getValue(LIT);
 			level.scheduleTick(pos, this, nextFlicker(lit, random));
-		}
-		if (lit != state.getValue(LIT)) {
 			level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS);
 		}
 	}
@@ -153,7 +159,7 @@ public class LedTubeBlock extends LampBlock {
 	/** Copied without its scheduled tick, e.g. by /clone: starts again. */
 	@Override
 	protected boolean isRandomlyTicking(BlockState state) {
-		return state.getValue(FLICKER) || !state.getValue(LIT);
+		return state.getValue(FLICKER);
 	}
 
 	@Override

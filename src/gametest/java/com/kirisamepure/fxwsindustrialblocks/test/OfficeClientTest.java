@@ -45,64 +45,66 @@ public final class OfficeClientTest implements FabricClientGameTest {
 	/** Lamps on rods below a higher ceiling. */
 	private static void hanging(ClientGameTestContext context, TestSingleplayerContext world) {
 		run(world, "clear @a", "fill -7 -57 -12 7 -53 8 white_concrete", "fill -6 -60 -11 6 -54 7 air");
-		// By hand: a rod on the ceiling, one more below it, a lamp on that, and a rod above a lamp that is in the air
+		// By hand: a rod on the ceiling, one more below it, a lamp on that, and rods above a lamp that is in the air
 		BlockPos rod = new BlockPos(0, -54, 2);
 		run(world, "setblock 0 -58 5 barrier", "setblock 3 -58 1 barrier", "item replace entity @a weapon.mainhand with " + MOD + "hanging_rod");
 		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53 2.5");
 		context.waitTicks(5);
-		rod(world, rod, Direction.Axis.Z, HangingRodBlock.Ends.BOTH, true, true);
-		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53.5 2.95");
+		rod(world, rod, true, true, false);
+		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53.5 2.5625");
 		context.waitTicks(5);
-		rod(world, rod, Direction.Axis.Z, HangingRodBlock.Ends.BOTH, true, false);
-		rod(world, rod.below(), Direction.Axis.Z, HangingRodBlock.Ends.BOTH, false, true);
+		rod(world, rod, true, false, false);
+		rod(world, rod.below(), false, true, false);
 		run(world, "item replace entity @a weapon.mainhand with " + MOD + "led_tube_light");
-		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53.5 2.95");
+		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53.5 2.5625");
 		context.waitTicks(5);
 		BlockState lamp = state(world, rod.below(2));
 		check(lamp.is(LightingBlocks.LED_TUBE) && lamp.getValue(LedTubeBlock.FACING) == Direction.DOWN && lamp.getValue(LedTubeBlock.TURNED), "lamp below rods: " + lamp);
-		// The next lamp of the row, and its rods up to the ceiling. Those of both are joined.
 		run(world, "setblock 0 -56 1 " + MOD + "led_tube_light[facing=down,turned=true]", "item replace entity @a weapon.mainhand with " + MOD + "hanging_rod");
 		use(context, world, "0.5 -60 1.5 180 0", "0.5 -55.19 1.4");
 		context.waitTicks(5);
-		rod(world, new BlockPos(0, -55, 1), Direction.Axis.Z, HangingRodBlock.Ends.FIRST, true, true);
-		rod(world, rod.below(), Direction.Axis.Z, HangingRodBlock.Ends.SECOND, false, true);
-		rod(world, rod, Direction.Axis.Z, HangingRodBlock.Ends.SECOND, true, false);
-		use(context, world, "3.5 -57 1.5 90 0", "0.5 -54.5 1.12");
+		rod(world, new BlockPos(0, -55, 1), true, true, false);
+		use(context, world, "3.5 -57 1.5 90 0", "0.5625 -54.5 1.5");
 		context.waitTicks(5);
-		rod(world, new BlockPos(0, -54, 1), Direction.Axis.Z, HangingRodBlock.Ends.FIRST, true, false);
-		// Follows a lamp that is turned
-		run(world, "setblock 0 -56 1 " + MOD + "led_tube_light[facing=down,turned=false]");
-		rod(world, new BlockPos(0, -54, 1), Direction.Axis.X, HangingRodBlock.Ends.BOTH, true, false);
-		rod(world, rod, Direction.Axis.Z, HangingRodBlock.Ends.BOTH, true, false);
-		BlockState one = LightingBlocks.HANGING_ROD.defaultBlockState().setValue(HangingRodBlock.ENDS, HangingRodBlock.Ends.FIRST);
-		check(one.rotate(Rotation.CLOCKWISE_90).getValue(HangingRodBlock.ENDS) == HangingRodBlock.Ends.FIRST && one.rotate(Rotation.CLOCKWISE_90).getValue(HangingRodBlock.AXIS) == Direction.Axis.Z
-				&& one.rotate(Rotation.CLOCKWISE_180).getValue(HangingRodBlock.ENDS) == HangingRodBlock.Ends.SECOND, "turned rods");
+		rod(world, new BlockPos(0, -54, 1), true, false, false);
+		// A conduit beside the upper end, and one on the lower end
+		run(world, "setblock 0 -56 2 air", "item replace entity @a weapon.mainhand with " + MOD + "conduit");
+		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53.2 2.5625");
+		context.waitTicks(5);
+		arms(world, rod.south(), Direction.DOWN, ConduitArm.PIPE, ConduitArm.NONE, ConduitArm.PIPE, ConduitArm.NONE);
+		use(context, world, "0.5 -57 5.5 180 0", "0.5 -54.7 2.5625");
+		context.waitTicks(5);
+		check(state(world, rod.below(2)).is(LightingBlocks.CONDUIT) && state(world, rod.below(2)).getValue(ConduitBlock.FACING) == Direction.DOWN, "conduit below a rod: " + state(world, rod.below(2)));
+		// Below a conduit on the ceiling, by hand
+		run(world, "clear @a", "fill -6 -60 -11 6 -54 7 air", "setblock 0 -58 5 barrier", "fill 0 -54 1 0 -54 3 " + MOD + "conduit", "item replace entity @a weapon.mainhand with " + MOD + "hanging_rod");
+		use(context, world, "0.5 -57 4.5 180 0", "0.5 -53.094 2.5");
+		context.waitTicks(5);
+		rod(world, rod.below(), true, true, true);
 		run(world, "clear @a", "fill -6 -60 -11 6 -54 7 air");
 
 		// Single tubes, panels in pairs and a row of three, one of them wired along the ceiling
 		for (int z = -9; z <= 5; z += 4) {
-			run(world, "setblock -4 -54 " + z + " " + MOD + "hanging_rod[axis=z]", "setblock -4 -55 " + z + " " + MOD + "led_tube_light[turned=true]",
-					"fill 4 -54 " + z + " 4 -54 " + (z + 1) + " " + MOD + "hanging_rod[axis=z]", "fill 4 -55 " + z + " 4 -55 " + (z + 1) + " " + MOD + "panel_light[turned=true]");
+			run(world, "setblock -4 -54 " + z + " " + MOD + "hanging_rod", "setblock -4 -55 " + z + " " + MOD + "led_tube_light[turned=true]",
+					"fill 4 -54 " + z + " 4 -54 " + (z + 1) + " " + MOD + "hanging_rod", "fill 4 -55 " + z + " 4 -55 " + (z + 1) + " " + MOD + "panel_light[turned=true]");
 		}
 		run(world, "fill -1 -55 -3 1 -54 -3 " + MOD + "hanging_rod", "fill -1 -56 -3 1 -56 -3 " + MOD + "led_tube_light", "fill -4 -54 -8 -4 -54 -6 " + MOD + "conduit");
-		rod(world, new BlockPos(-1, -54, -3), Direction.Axis.X, HangingRodBlock.Ends.FIRST, true, false);
-		rod(world, new BlockPos(0, -55, -3), Direction.Axis.X, HangingRodBlock.Ends.MIDDLE, false, true);
-		rod(world, new BlockPos(1, -54, -3), Direction.Axis.X, HangingRodBlock.Ends.SECOND, true, false);
+		rod(world, new BlockPos(-1, -54, -3), true, false, false);
+		rod(world, new BlockPos(0, -55, -3), false, true, false);
 		arms(world, new BlockPos(-4, -54, -8), Direction.DOWN, ConduitArm.PIPE, ConduitArm.NONE, ConduitArm.PIPE, ConduitArm.NONE);
 		context.waitTicks(60);
 		shot(context, world, "hanging-room", "0.5 -59.5 7 180 -14");
 		shot(context, world, "hanging-tube", "-1.8 -56.8 -3.2 140 -25");
 		shot(context, world, "hanging-panel", "2 -56.8 3.2 235 -25");
 		shot(context, world, "hanging-row", "0.5 -57.5 0.5 180 -28");
-		run(world, "item replace entity @a hotbar.0 with " + MOD + "hanging_rod", "tp @a 0.5 -60 5 180 0");
+		run(world, "item replace entity @a hotbar.0 with " + MOD + "hanging_rod", "item replace entity @a hotbar.1 with " + MOD + "light_switch", "tp @a 0.5 -60 5 180 0");
 		context.waitTicks(10);
 		context.takeScreenshot("hanging-item");
 	}
 
-	private static void rod(TestSingleplayerContext world, BlockPos pos, Direction.Axis axis, HangingRodBlock.Ends ends, boolean top, boolean bottom) {
+	private static void rod(TestSingleplayerContext world, BlockPos pos, boolean top, boolean bottom, boolean conduit) {
 		BlockState state = state(world, pos);
-		check(state.equals(LightingBlocks.HANGING_ROD.defaultBlockState().setValue(HangingRodBlock.AXIS, axis).setValue(HangingRodBlock.ENDS, ends)
-				.setValue(HangingRodBlock.TOP, top).setValue(HangingRodBlock.BOTTOM, bottom)), "rod at " + at(pos) + ": " + state);
+		check(state.equals(LightingBlocks.HANGING_ROD.defaultBlockState().setValue(HangingRodBlock.TOP, top).setValue(HangingRodBlock.BOTTOM, bottom)
+				.setValue(HangingRodBlock.CONDUIT, conduit)), "rod at " + at(pos) + ": " + state);
 	}
 
 	private static void byHand(ClientGameTestContext context, TestSingleplayerContext world) {

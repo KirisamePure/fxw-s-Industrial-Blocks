@@ -59,7 +59,7 @@ public final class MiscBlocks {
 
 	private static void pipe(String name, PipeSize size, boolean white, PipeBlock.Factory<? extends PipeBlock> factory) {
 		ResourceLocation id = IndustrialBlocks.id(name);
-		BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(white ? MapColor.SNOW : MapColor.COLOR_BLACK).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion();
+		BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(white ? MapColor.SNOW : MapColor.COLOR_GRAY).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion();
 		PipeBlock pipe = Registry.register(BuiltInRegistries.BLOCK, id, factory.create(size, white, properties.setId(ResourceKey.create(Registries.BLOCK, id))));
 		Registry.register(BuiltInRegistries.ITEM, id, new PipeItem(pipe, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
 		PIPES.add(pipe);

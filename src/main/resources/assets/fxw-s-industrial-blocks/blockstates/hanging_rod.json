@@ -1,132 +1,28 @@
 {
   "variants": {
-    "axis=x,bottom=false,ends=both,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both",
-      "y": 0
+    "bottom=false,conduit=true,top=false": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod"
     },
-    "axis=z,bottom=false,ends=both,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both",
-      "y": 90
+    "bottom=false,conduit=false,top=false": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod"
     },
-    "axis=x,bottom=true,ends=both,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both_bottom",
-      "y": 0
+    "bottom=false,conduit=false,top=true": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod_top"
     },
-    "axis=z,bottom=true,ends=both,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both_bottom",
-      "y": 90
+    "bottom=false,conduit=true,top=true": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod_conduit"
     },
-    "axis=x,bottom=false,ends=both,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both_top",
-      "y": 0
+    "bottom=true,conduit=true,top=false": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod_bottom"
     },
-    "axis=z,bottom=false,ends=both,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both_top",
-      "y": 90
+    "bottom=true,conduit=false,top=false": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod_bottom"
     },
-    "axis=x,bottom=true,ends=both,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both_top_bottom",
-      "y": 0
+    "bottom=true,conduit=false,top=true": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod_top_bottom"
     },
-    "axis=z,bottom=true,ends=both,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_both_top_bottom",
-      "y": 90
-    },
-    "axis=x,bottom=false,ends=first,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first",
-      "y": 0
-    },
-    "axis=z,bottom=false,ends=first,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first",
-      "y": 90
-    },
-    "axis=x,bottom=true,ends=first,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first_bottom",
-      "y": 0
-    },
-    "axis=z,bottom=true,ends=first,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first_bottom",
-      "y": 90
-    },
-    "axis=x,bottom=false,ends=first,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first_top",
-      "y": 0
-    },
-    "axis=z,bottom=false,ends=first,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first_top",
-      "y": 90
-    },
-    "axis=x,bottom=true,ends=first,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first_top_bottom",
-      "y": 0
-    },
-    "axis=z,bottom=true,ends=first,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_first_top_bottom",
-      "y": 90
-    },
-    "axis=x,bottom=false,ends=second,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second",
-      "y": 0
-    },
-    "axis=z,bottom=false,ends=second,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second",
-      "y": 90
-    },
-    "axis=x,bottom=true,ends=second,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second_bottom",
-      "y": 0
-    },
-    "axis=z,bottom=true,ends=second,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second_bottom",
-      "y": 90
-    },
-    "axis=x,bottom=false,ends=second,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second_top",
-      "y": 0
-    },
-    "axis=z,bottom=false,ends=second,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second_top",
-      "y": 90
-    },
-    "axis=x,bottom=true,ends=second,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second_top_bottom",
-      "y": 0
-    },
-    "axis=z,bottom=true,ends=second,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_second_top_bottom",
-      "y": 90
-    },
-    "axis=x,bottom=false,ends=middle,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle",
-      "y": 0
-    },
-    "axis=z,bottom=false,ends=middle,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle",
-      "y": 90
-    },
-    "axis=x,bottom=true,ends=middle,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle_bottom",
-      "y": 0
-    },
-    "axis=z,bottom=true,ends=middle,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle_bottom",
-      "y": 90
-    },
-    "axis=x,bottom=false,ends=middle,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle_top",
-      "y": 0
-    },
-    "axis=z,bottom=false,ends=middle,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle_top",
-      "y": 90
-    },
-    "axis=x,bottom=true,ends=middle,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle_top_bottom",
-      "y": 0
-    },
-    "axis=z,bottom=true,ends=middle,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_middle_top_bottom",
-      "y": 90
+    "bottom=true,conduit=true,top=true": {
+      "model": "fxw-s-industrial-blocks:block/hanging_rod_conduit_bottom"
     }
   }
 }

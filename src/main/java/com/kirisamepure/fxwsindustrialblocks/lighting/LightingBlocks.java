@@ -33,6 +33,7 @@ public final class LightingBlocks {
 	public static final PanelLightBlock PANEL_LIGHT = register("panel_light", PanelLightBlock::new, metal().lightLevel(LedTubeBlock::light));
 	public static final ConduitBlock CONDUIT = register("conduit", ConduitBlock::new, metal().strength(1.0F, 6.0F));
 	public static final HangingRodBlock HANGING_ROD = register("hanging_rod", HangingRodBlock::new, metal().strength(1.0F, 6.0F));
+	public static final SwitchBlock LIGHT_SWITCH = register("light_switch", SwitchBlock::new, metal().strength(1.0F, 6.0F));
 	public static final WarningLightBlock WARNING_LIGHT = register("rotating_warning_light", WarningLightBlock::new, metal());
 	public static final ExplosionProofLightBlock EXPLOSION_PROOF_LIGHT = register("explosion_proof_light", ExplosionProofLightBlock::new,
 			metal().strength(2.0F, 1200.0F).lightLevel(state -> state.getValue(ExplosionProofLightBlock.BRIGHTNESS)));
@@ -51,6 +52,9 @@ public final class LightingBlocks {
 			IndustrialBlocks.id("lamp"), FabricBlockEntityTypeBuilder.create(LampBlockEntity::new, SODIUM_LAMP, STREET_LIGHT, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT,
 					WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT).build());
 
+	public static final BlockEntityType<SwitchBlockEntity> SWITCH_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+			IndustrialBlocks.id("light_switch"), FabricBlockEntityTypeBuilder.create(SwitchBlockEntity::new, LIGHT_SWITCH).build());
+
 	private LightingBlocks() {
 	}
 
@@ -59,13 +63,14 @@ public final class LightingBlocks {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, IndustrialBlocks.id("lighting"), FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".lighting"))
 				.icon(() -> new ItemStack(SODIUM_LAMP))
-				.displayItems((parameters, output) -> List.<ItemLike>of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT, CONDUIT, HANGING_ROD,
+				.displayItems((parameters, output) -> List.<ItemLike>of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT, CONDUIT, HANGING_ROD, LIGHT_SWITCH,
 						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT, COLUMN_BASE, LightingItems.FLASHLIGHT, LightingItems.STRONG_FLASHLIGHT).forEach(output::accept))
 				.build());
 		LampLights.register();
 		LampNetworking.register();
 		Lighthouses.register();
 		ClearBlocks.register();
+		Circuits.register();
 	}
 
 	private static BlockBehaviour.Properties metal() {
@@ -76,7 +81,7 @@ public final class LightingBlocks {
 		T block = registerBlock(name, factory, properties);
 		ResourceLocation id = IndustrialBlocks.id(name);
 		Item.Properties item = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix();
-		Registry.register(BuiltInRegistries.ITEM, id, block instanceof LedTubeBlock || block instanceof ConduitBlock || block instanceof HangingRodBlock ? new RowItem(block, item) : new BlockItem(block, item));
+		Registry.register(BuiltInRegistries.ITEM, id, block instanceof LedTubeBlock || block instanceof ConduitBlock || block instanceof HangingRodBlock || block instanceof SwitchBlock ? new RowItem(block, item) : new BlockItem(block, item));
 		return block;
 	}
 

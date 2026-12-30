@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 MOD = "fxw-s-industrial-blocks"
 BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light",
           "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent",
-          "bollard_light", "column_light", "column_light_base", "panel_light", "conduit", "hanging_rod"]
+          "bollard_light", "column_light", "column_light_base", "panel_light", "conduit", "hanging_rod", "light_switch"]
 PIPE_SIZES = {"small": 2, "medium": 3.5, "large": 5.5}
 PIPES = [f"{size}_{color}_{kind}" for color in ("white", "black") for size in PIPE_SIZES for kind in ("pipe", "valve_pipe")]
 BLOCKS += PIPES
@@ -185,8 +185,8 @@ def upright(elements):
 
 def pipes(out, texture):
     """Their shape in the world is built by PipeShape, here are only the textures and what they look like as items."""
-    plastic = {"white": (226, 225, 216), "black": (44, 45, 49)}
-    clamp = {"white": (196, 198, 198), "black": (74, 76, 81)}
+    plastic = {"white": (226, 225, 216), "black": (86, 88, 92)}
+    clamp = {"white": (196, 198, 198), "black": (124, 126, 130)}
     for seed, color in enumerate(plastic):
         texture(f"block/misc/pipe_{color}", metal((16, 16), plastic[color], 300 + seed, 0, 0, 1))
         texture(f"block/misc/pipe_clamp_{color}", metal((16, 16), clamp[color], 310 + seed, 0, .05))
@@ -523,13 +523,13 @@ def generate(out, data):
     texture("block/lighting/conduit", plastic)
     axes = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
 
-    def conduit_part(facing, side, start, end, low, high, half):
+    def conduit_part(facing, side, start, end, low, high, half, texture="#pipe", **extra):
         """from the middle to the side, from the surface, and half of the width"""
         frm, to = [8 - half] * 3, [8 + half] * 3
         (along, ahead), (away, front) = axes[side], axes[facing]
         frm[along], to[along] = (8 + start, 8 + end) if ahead > 0 else (8 - end, 8 - start)
         frm[away], to[away] = (low, high) if front > 0 else (16 - high, 16 - low)
-        part = box(frm, to, "#pipe")
+        part = box(frm, to, texture, **extra)
         for face, value in part["faces"].items():
             # Some reach out of the block, where the texture ends
             width, height = [min(16, to[i] - frm[i]) for i in range(3) if i != axes[face][0]]
@@ -569,27 +569,67 @@ def generate(out, data):
     model("conduit_item", looks, [conduit_part("up", "east", -8, 8, 0, 1.5, .75), conduit_part("up", "east", -.75, .75, 0, 1.75, 1.5)],
           display={"gui": {"rotation": [30, 45, 0], "translation": [0, 3, 0], "scale": [0.95, 0.95, 0.95]}})
 
-    # Hanging rod: pipes above the ends of a lamp, with a cup at the ceiling and a socket on the lamp
-    def rods(middles, top, bottom):
-        parts = []
-        for middle in middles:
-            parts.append(box([middle - .5, 0, 7.5], [middle + .5, 16, 8.5], "#pipe", "north south west east"))
-            if top:
-                parts.append(box([middle - 2, 14.75, 6], [middle + 2, 16, 10], "#pipe"))
-            if bottom:
-                parts.append(box([middle - 1, 0, 7], [middle + 1, 1.5, 9], "#pipe"))
+    # Hanging rod: a pipe with a cup at the ceiling, or up to the conduit in the block above, and a socket on the lamp
+    def rod(top, bottom, conduit):
+        parts = [box([7.5, 0, 7.5], [8.5, 16, 8.5], "#pipe", "north south west east")]
+        if conduit:
+            longer = box([7.5, 16, 7.5], [8.5, 30.6, 8.5], "#pipe", "north south west east")
+            joint = box([6, 29.8, 6], [10, 31.95, 10], "#pipe")
+            for face in longer["faces"].values():
+                face["uv"] = [7.5, 0, 8.5, 14.6]
+            for face, value in joint["faces"].items():
+                value["uv"] = [6, 6, 10, 10 if face in ("up", "down") else 8.15]
+            parts += [longer, joint]
+        elif top:
+            parts.append(box([6, 14.75, 6], [10, 16, 10], "#pipe"))
+        if bottom:
+            parts.append(box([7, 0, 7], [9, 1.5, 9], "#pipe"))
         return parts
 
     variants = {}
-    for ends, middles in {"both": (2, 14), "first": (2,), "second": (14,), "middle": (8,)}.items():
-        for top in (False, True):
-            for bottom in (False, True):
-                name = f"hanging_rod_{ends}" + ("_top" if top else "") + ("_bottom" if bottom else "")
-                model(name, looks, rods(middles, top, bottom), ambientocclusion=True)
-                for axis, y in (("x", 0), ("z", 90)):
-                    variants[f"axis={axis},bottom={str(bottom).lower()},ends={ends},top={str(top).lower()}"] = {"model": f"{MOD}:block/{name}", "y": y}
+    for bottom in (False, True):
+        for name, top, conduit in (("", False, False), ("_top", True, False), ("_conduit", True, True)):
+            name = "hanging_rod" + name + ("_bottom" if bottom else "")
+            model(name, looks, rod(top, bottom, conduit), ambientocclusion=True)
+            for state in ("true", "false") if not top else ("true",):
+                variants[f"bottom={str(bottom).lower()},conduit={str(conduit).lower() if top else state},top={str(top).lower()}"] = {"model": f"{MOD}:block/{name}"}
     dump(out / "blockstates/hanging_rod.json", {"variants": variants})
-    model("hanging_rod_item", looks, rods((2, 14), True, True), display={"gui": {"rotation": [30, 45, 0], "scale": [0.75, 0.75, 0.75]}})
+    model("hanging_rod_item", looks, rod(True, True, False), display={"gui": {"rotation": [30, 45, 0], "scale": [0.95, 0.95, 0.95]}})
+
+    # Light switch: a square plate with a rocker, pressed in on one half, and a small light that shows whether it is on
+    texture("block/lighting/switch_plate", metal((16, 16), (240, 240, 236), 51, 0, 0, 1))
+    texture("block/lighting/switch_gap", Image.new("RGBA", (16, 16), (132, 134, 134, 255)))
+    texture("block/lighting/switch_on", Image.new("RGBA", (16, 16), (96, 232, 120, 255)))
+    texture("block/lighting/switch_off", Image.new("RGBA", (16, 16), (236, 92, 56, 255)))
+    parts = []
+
+    def switch(facing, up, down, on):
+        raised = down if on else up
+        return [conduit_part(facing, up, -4, 4, 0, 1.75, 4), conduit_part(facing, up, -3.25, 3.25, 1.75, 1.8, 3.25, "#gap"), conduit_part(facing, up, -3, 3, 1.75, 1.95, 3, "#plate"),
+                conduit_part(facing, raised, .1, 3, 1.95, 2.5, 3, "#plate"),
+                conduit_part(facing, down, 2, 2.6, 1.9, 2.55 if on else 2, .6, "#light", light_emission=10, shade=False)]
+
+    for facing in ("up", "down", "north"):
+        flat = facing != "north"
+        sides = ("north", "east", "south", "west") if flat else ("up", "east", "down", "west")
+        place = {"up": "floor", "down": "ceiling", "north": "wall"}[facing]
+        for name, y in [(facing, 0)] if flat else ROTATION.items():
+            for on in (True, False):
+                parts.append({"when": {"facing": name, "on": str(on).lower()}, "apply": {"model": f"{MOD}:block/light_switch_{place}_{'on' if on else 'off'}", "y": y}})
+            for i, side in enumerate(sides):
+                parts.append({"when": {"facing": name, arm_names[i]: "true"}, "apply": {"model": f"{MOD}:block/light_switch_{place}_{side}", "y": y}})
+        for on in (True, False):
+            model(f"light_switch_{place}_{'on' if on else 'off'}", {**looks, "plate": "switch_plate", "gap": "switch_gap", "light": "switch_on" if on else "switch_off"}, switch(facing, sides[0], sides[2], on), ambientocclusion=True)
+        for side in sides:
+            model(f"light_switch_{place}_{side}", looks, [conduit_part(facing, side, 3.9, 8, 0, 1.5, .75)], ambientocclusion=True)
+    dump(out / "blockstates/light_switch.json", {"multipart": parts})
+    item = switch("south", "up", "down", True)
+    for part in item:
+        # Into the middle, where items are turned
+        part["from"][2] += 7
+        part["to"][2] += 7
+    model("light_switch_item", {**looks, "plate": "switch_plate", "gap": "switch_gap", "light": "switch_on"}, item, gui_light="front", display={
+        "gui": {"rotation": [10, -20, 0], "scale": [1.7, 1.7, 1.7]}, "fixed": {"rotation": [0, 180, 0], "scale": [1.5, 1.5, 1.5]}, "ground": {"translation": [0, 3, 0], "scale": [.5, .5, .5]}})
 
     # Everything below stands on the floor facing up, and is turned like the tubes.
     def turned(name, states):
@@ -750,7 +790,7 @@ def generate(out, data):
     for block, item_model in zip(BLOCKS, ("high_pressure_sodium_lamp_item", "street_light_yellow", "lamp_pole_item",
                                         "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15",
                                         "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent",
-                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item", "hanging_rod_item", *(f"{pipe}_item" for pipe in PIPES))):
+                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item", "hanging_rod_item", "light_switch_item", *(f"{pipe}_item" for pipe in PIPES))):
         dump(out / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{item_model}"}})
         dump(data / MOD / f"loot_table/blocks/{block}.json", {
             "type": "minecraft:block",
