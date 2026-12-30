@@ -3,10 +3,15 @@
 	"package": "com.kirisamepure.fxwsindustrialblocks.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"AvatarRendererMixin",
+		"BlockEntityRenderStateMixin",
 		"ChannelAccessor",
 		"ClientChunkCacheMixin",
 		"ClientLevelMixin",
+		"EntityRendererMixin",
 		"GameRendererMixin",
+		"HumanoidModelMixin",
+		"ItemInHandRendererMixin",
 		"LevelRendererMixin",
 		"SoundEngineAccessor",
 		"SoundManagerAccessor"

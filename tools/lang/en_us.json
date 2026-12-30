@@ -81,5 +81,7 @@
   "block.fxw-s-industrial-blocks.column_light_base": "Column Light Base",
   "block.fxw-s-industrial-blocks.panel_light": "Panel Light",
   "block.fxw-s-industrial-blocks.conduit": "Conduit",
-  "block.fxw-s-industrial-blocks.hanging_rod": "Hanging Rod"
+  "block.fxw-s-industrial-blocks.hanging_rod": "Hanging Rod",
+  "item.fxw-s-industrial-blocks.flashlight": "Flashlight",
+  "item.fxw-s-industrial-blocks.strong_flashlight": "Super Bright Flashlight"
 }

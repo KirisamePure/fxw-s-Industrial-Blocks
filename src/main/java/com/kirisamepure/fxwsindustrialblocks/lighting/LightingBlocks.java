@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -54,11 +55,12 @@ public final class LightingBlocks {
 	}
 
 	public static void register() {
+		LightingItems.register();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, IndustrialBlocks.id("lighting"), FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".lighting"))
 				.icon(() -> new ItemStack(SODIUM_LAMP))
-				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT, CONDUIT, HANGING_ROD,
-						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT, COLUMN_BASE).forEach(output::accept))
+				.displayItems((parameters, output) -> List.<ItemLike>of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT, CONDUIT, HANGING_ROD,
+						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT, COLUMN_BASE, LightingItems.FLASHLIGHT, LightingItems.STRONG_FLASHLIGHT).forEach(output::accept))
 				.build());
 		LampLights.register();
 		LampNetworking.register();

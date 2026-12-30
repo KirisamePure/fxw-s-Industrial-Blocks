@@ -214,6 +214,7 @@ public final class LampEffects {
 
 	public void chunkLoaded(ChunkPos chunk) {
 		MovingLights.INSTANCE.chunkLoaded(chunk);
+		Flashlights.INSTANCE.chunkLoaded(chunk);
 		for (Group group : groups.values()) {
 			SectionBox box = group.reach;
 			group.changed |= chunk.x >= box.x0 && chunk.x <= box.x1 && chunk.z >= box.z0 && chunk.z <= box.z1;
@@ -241,6 +242,7 @@ public final class LampEffects {
 	/** What the camera sees in this frame. */
 	public void setFrustum(Frustum frustum) {
 		this.frustum = frustum;
+		Flashlights.INSTANCE.prepare(Minecraft.getInstance());
 	}
 
 	public void tick(Minecraft client) {
@@ -256,6 +258,7 @@ public final class LampEffects {
 		LighthouseEffects.INSTANCE.tick(client);
 		MovingLights.INSTANCE.tick(client);
 		SmokeEffects.INSTANCE.tick(client);
+		Flashlights.INSTANCE.tick(client);
 		finish();
 		for (Map.Entry<LampBlockEntity, BlockState> entry : lamps.entrySet()) {
 			BlockState state = entry.getKey().getBlockState();
@@ -285,6 +288,7 @@ public final class LampEffects {
 		halos.clear();
 		MovingLights.INSTANCE.clear();
 		SmokeEffects.INSTANCE.clear();
+		Flashlights.INSTANCE.clear();
 		changedSections.clear();
 		touched.clear();
 		lampsChanged = true;
@@ -436,12 +440,13 @@ public final class LampEffects {
 			return;
 		}
 		long start = System.nanoTime();
+		frames++;
 		Minecraft client = Minecraft.getInstance();
 		findVisible(client);
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		boolean moving = MovingLights.INSTANCE.findVisible(client, camera, frustum) | SmokeEffects.INSTANCE.findVisible(camera, frustum) | halos.findVisible(camera, frustum);
 		boolean pack = ShaderPackCompat.active();
-		if (!moving && visibleBeams.isEmpty() && LighthouseEffects.INSTANCE.isEmpty() && (visibleTints.isEmpty() || !pack)) {
+		if (!moving && visibleBeams.isEmpty() && LighthouseEffects.INSTANCE.isEmpty() && !Flashlights.INSTANCE.hasBeams() && (visibleTints.isEmpty() && Flashlights.INSTANCE.isEmpty() || !pack)) {
 			OpaqueDepth.skip();
 		} else {
 			OpaqueDepth.capture();
@@ -480,7 +485,6 @@ public final class LampEffects {
 		});
 		modelView.popMatrix();
 		nanos += System.nanoTime() - start;
-		frames++;
 	}
 
 	private void findVisible(Minecraft client) {
@@ -518,11 +522,12 @@ public final class LampEffects {
 	}
 
 	private boolean isEmpty() {
-		return lamps.isEmpty() && meshes.quads() == 0 && LighthouseEffects.INSTANCE.isEmpty() && MovingLights.INSTANCE.isEmpty() && SmokeEffects.INSTANCE.isEmpty();
+		return lamps.isEmpty() && meshes.quads() == 0 && LighthouseEffects.INSTANCE.isEmpty() && MovingLights.INSTANCE.isEmpty() && SmokeEffects.INSTANCE.isEmpty()
+				&& Flashlights.INSTANCE.isEmpty();
 	}
 
 	/** 0 at night, 1 at noon */
-	private static float daylight(Minecraft client) {
+	static float daylight(Minecraft client) {
 		return Mth.clamp((client.level.getSkyDarken(1.0F) - 0.2F) / 0.8F, 0, 1);
 	}
 
@@ -536,6 +541,7 @@ public final class LampEffects {
 		LighthouseEffects.INSTANCE.drawSurfaces(client, pose, buffers, camera, daylight);
 		meshes.drawTints(visibleTints, origin, camera, daylight, drawnDistance(client), ShaderPackCompat.active() ? GLOW_SHADERS : GLOW);
 		MovingLights.INSTANCE.drawSurfaces(camera, daylight, drawnDistance(client));
+		Flashlights.INSTANCE.drawSurfaces(client, camera, drawnDistance(client), frustum);
 	}
 
 	private void beams(Minecraft client, PoseStack.Pose pose, MultiBufferSource.BufferSource buffers) {
@@ -544,6 +550,7 @@ public final class LampEffects {
 		SmokeEffects.INSTANCE.draw(camera);
 		halos.draw(camera, daylight);
 		MovingLights.INSTANCE.drawBeams(client, camera, daylight);
+		Flashlights.INSTANCE.drawBeams(client, camera);
 		LighthouseEffects.INSTANCE.drawBeams(client, pose, buffers, camera, daylight);
 		VertexConsumer glares = buffers.getBuffer(LampRenderTypes.BEAM);
 		List<LampMeshes.Haze> beams = new ArrayList<>();

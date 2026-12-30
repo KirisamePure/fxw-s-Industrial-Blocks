@@ -54,6 +54,7 @@ public final class MovingLights {
 	private static final int RINGS = 10;
 	/** Places around a beam where its length is known. The shader takes this many. */
 	private static final int LENGTHS = 12;
+	static final int BEAM_QUADS = SEGMENTS * RINGS;
 	private static final int MAX_QUADS = 12000;
 	/** Ticks until a light is looked at again, if blocks around it keep changing. */
 	private static final int INTERVAL = 40;
@@ -487,7 +488,7 @@ public final class MovingLights {
 			float strength = dark * (search ? 0.42F : 0.4F) * (float) Mth.clamp(0.25 + 0.75 * (off - 0.5), 0.25, 1);
 			Matrix4f axes = new Matrix4f((float) now.right().x, (float) now.right().y, (float) now.right().z, 0, (float) now.up().x, (float) now.up().y, (float) now.up().z, 0,
 					(float) axis.x, (float) axis.y, (float) axis.z, 0, 0, 0, 0, 1);
-			beams.add(new Moving(beamMesh(), SEGMENTS * RINGS, axes, new Vector4f(color[0], color[1], color[2], strength),
+			beams.add(new Moving(beamMesh(), BEAM_QUADS, axes, new Vector4f(color[0], color[1], color[2], strength),
 					new Vec3(from.dot(now.right()), from.dot(now.up()), from.dot(axis)), new Matrix4f().set(values)));
 		}
 		// Brightest when it looks at the camera
@@ -518,7 +519,7 @@ public final class MovingLights {
 		glares.add(new Moving(glareMesh(), 1, null, new Vector4f(color[0], color[1], color[2], strength), at, new Matrix4f().m00((float) size)));
 	}
 
-	private GpuBuffer beamMesh() {
+	GpuBuffer beamMesh() {
 		if (beam == null) {
 			ByteBuffer data = ByteBuffer.allocateDirect(SEGMENTS * RINGS * 4 * LampRenderTypes.MOVING_BEAM.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());
 			for (int i = 0; i < SEGMENTS; i++) {
@@ -537,7 +538,7 @@ public final class MovingLights {
 		return beam;
 	}
 
-	private GpuBuffer glareMesh() {
+	GpuBuffer glareMesh() {
 		if (glare == null) {
 			ByteBuffer data = ByteBuffer.allocateDirect(4 * LampRenderTypes.GLARE.getVertexFormat().getVertexSize()).order(ByteOrder.nativeOrder());
 			for (float[] corner : new float[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) {

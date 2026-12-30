@@ -22,7 +22,7 @@ def dump(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def metal(size, base, seed, light=14):
+def metal(size, base, seed, light=14, rust=.025):
     """Painted metal: vertical shading, a little noise and a few rust specks."""
     rng = random.Random(seed)
     img = Image.new("RGBA", size)
@@ -30,7 +30,7 @@ def metal(size, base, seed, light=14):
         for x in range(size[0]):
             shade = light * (1 - 2 * y / (size[1] - 1)) + rng.choice((-6, -3, 0, 0, 3, 6))
             color = [base[0] + shade, base[1] + shade, base[2] + shade]
-            if rng.random() < 0.025:
+            if rng.random() < rust:
                 color = [color[0] + 18, color[1] - 4, color[2] - 18]
             img.putpixel((x, y), tuple(int(max(0, min(255, c))) for c in color) + (255,))
     return img
@@ -124,6 +124,71 @@ def smoke(size=64):
 
 def box(frm, to, texture, faces="down up north south west east", **extra):
     return {"from": frm, "to": to, **extra, "faces": {f: {"texture": texture} for f in faces.split()}}
+
+
+def flashlight_icon(body, band, wide, on):
+    """Lies across the picture, the light at the top right."""
+    img = Image.new("RGBA", (16, 16))
+    dark = tuple(c // 3 for c in body)
+    lens = (240, 250, 255) if on else (96, 108, 116)
+    for x in range(16):
+        for y in range(16):
+            # Along the light from the bottom left corner, and away from its middle
+            along, off = (x + 16 - y) / math.sqrt(2), abs(x + y - 14) / math.sqrt(2)
+            lit = 1.12 if x + y < 14 else .82 if x + y > 14 else 1
+            head = 9.8 if wide else 10.6
+            half = 1.5 + wide * .6 if along < head else 2.3 + wide * 1.1
+            color = None
+            if 2 < along < 14.6 and off < half:
+                color = lens if along > 13.3 else band if head <= along < head + 1.3 else body
+                color = color if color is lens else tuple(min(255, int(c * lit)) for c in color)
+            elif 1.2 < along < 15.2 and off < half + .75:
+                color = dark
+            elif on and along > 15.8 and off < half + (along - 15) * .5 and (x + 2 * y) % 3:
+                color = (214, 238, 255)
+            if color:
+                img.putpixel((x, y), color + (255,))
+    return img
+
+
+def flashlights(out, texture):
+    """Both flashlights: a flat picture in the inventory, a few boxes in the hand. Their light points north."""
+    texture("item/flashlight_light_on", dome((255, 255, 255), (206, 232, 255), 22))
+    texture("item/flashlight_light_off", dome((132, 146, 154), (84, 94, 102), 22))
+    for name, body, band, wide in (("flashlight", (74, 80, 86), (150, 158, 164), 0), ("strong_flashlight", (52, 54, 58), (240, 176, 28), 1)):
+        texture(f"item/{name}_body", metal((16, 16), body, 51, light=6, rust=0))
+        texture(f"item/{name}_band", metal((16, 16), band, 52, light=6, rust=0))
+        parts = {}
+        for state in ("off", "on"):
+            texture(f"item/{name}_{state}", flashlight_icon(body, band, wide, state == "on"))
+            dump(out / f"models/item/{name}_{state}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{name}_{state}"}})
+            g, h = (1.5, 3) if wide else (1, 1.8)
+            front = 0 if wide else 2
+            head = 5 if wide else 3.5
+            light = box([8 - h + .5, 8 - h + .5, front], [8 + h - .5, 8 + h - .5, front + .5], "#light", "north", **({"light_emission": 15, "shade": False} if state == "on" else {}))
+            light["faces"]["north"]["uv"] = [0, 0, 16, 16]
+            elements = [box([8 - g, 8 - g, front + head], [8 + g, 8 + g, 15], "#body"),
+                        box([8 - h, 8 - h, front + .25], [8 + h, 8 + h, front + head], "#body"),
+                        # A ring around the light
+                        box([8 - h, 8 + h - .5, front], [8 + h, 8 + h, front + .25], "#band"), box([8 - h, 8 - h, front], [8 + h, 8 - h + .5, front + .25], "#band"),
+                        box([8 - h, 8 - h + .5, front], [8 - h + .5, 8 + h - .5, front + .25], "#band"), box([8 + h - .5, 8 - h + .5, front], [8 + h, 8 + h - .5, front + .25], "#band"),
+                        box([8 - h - .1, 8 - h - .1, front + head - 1.2], [8 + h + .1, 8 + h + .1, front + head - .4], "#band"),
+                        box([7.5, 8 + g, front + head + 1.5], [8.5, 8 + g + (.2 if state == "on" else .5), front + head + 3], "#band"), light]
+            light["from"][2] = light["to"][2] = front + .24
+            # Forward from an arm that hangs down, or along the arm that points it
+            third = {"rotation": [0 if state == "on" else 90, 0, 0], "translation": [0, 1.5, -3] if state == "on" else [0, 1, -1], "scale": [.8, .8, .8]}
+            dump(out / f"models/item/{name}_{state}_in_hand.json", {
+                "gui_light": "front",
+                "textures": {"particle": f"{MOD}:item/{name}_body", "body": f"{MOD}:item/{name}_body", "band": f"{MOD}:item/{name}_band", "light": f"{MOD}:item/flashlight_light_{state}"},
+                "elements": elements,
+                "display": {"thirdperson_righthand": third, "thirdperson_lefthand": third,
+                            "firstperson_righthand": {"rotation": [4, 6, 0], "translation": [0, 3.4, -1.5], "scale": [.62, .62, .62]},
+                            "firstperson_lefthand": {"rotation": [4, 6, 0], "translation": [0, 3.4, -1.5], "scale": [.62, .62, .62]}}})
+            parts[state] = {"type": "minecraft:select", "property": "minecraft:display_context",
+                            "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": f"{MOD}:item/{name}_{state}"}}],
+                            "fallback": {"type": "minecraft:model", "model": f"{MOD}:item/{name}_{state}_in_hand"}}
+        dump(out / f"items/{name}.json", {"model": {"type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{MOD}:switched_on",
+                                                    "on_true": parts["on"], "on_false": parts["off"]}})
 
 
 def generate(out, data):
@@ -540,6 +605,7 @@ def generate(out, data):
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{block}"}],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    flashlights(out, texture)
     # Trees may grow through the light of a lamp
     dump(data / "minecraft/tags/block/replaceable_by_trees.json", {"values": [f"{MOD}:lamp_light"]})
 

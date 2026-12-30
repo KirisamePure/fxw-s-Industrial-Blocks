@@ -82,6 +82,8 @@
   "block.fxw-s-industrial-blocks.panel_light": "平面灯",
   "block.fxw-s-industrial-blocks.conduit": "线管",
   "block.fxw-s-industrial-blocks.hanging_rod": "吊杆",
+  "item.fxw-s-industrial-blocks.flashlight": "手电筒",
+  "item.fxw-s-industrial-blocks.strong_flashlight": "超强光手电筒",
   "block.fxw-s-industrial-blocks.assembler_sound_block": "组装机声音方块",
   "subtitles.fxw-s-industrial-blocks.assembler": "组装机：运转",
   "block.fxw-s-industrial-blocks.arc_furnace_sound_block": "电弧炉声音方块",

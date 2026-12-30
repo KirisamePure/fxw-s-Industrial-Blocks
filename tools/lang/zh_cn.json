@@ -81,5 +81,7 @@
   "block.fxw-s-industrial-blocks.column_light_base": "方柱灯座",
   "block.fxw-s-industrial-blocks.panel_light": "平面灯",
   "block.fxw-s-industrial-blocks.conduit": "线管",
-  "block.fxw-s-industrial-blocks.hanging_rod": "吊杆"
+  "block.fxw-s-industrial-blocks.hanging_rod": "吊杆",
+  "item.fxw-s-industrial-blocks.flashlight": "手电筒",
+  "item.fxw-s-industrial-blocks.strong_flashlight": "超强光手电筒"
 }

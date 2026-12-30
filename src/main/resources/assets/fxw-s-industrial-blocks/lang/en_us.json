@@ -82,6 +82,8 @@
   "block.fxw-s-industrial-blocks.panel_light": "Panel Light",
   "block.fxw-s-industrial-blocks.conduit": "Conduit",
   "block.fxw-s-industrial-blocks.hanging_rod": "Hanging Rod",
+  "item.fxw-s-industrial-blocks.flashlight": "Flashlight",
+  "item.fxw-s-industrial-blocks.strong_flashlight": "Super Bright Flashlight",
   "block.fxw-s-industrial-blocks.assembler_sound_block": "Assembler Sound Block",
   "subtitles.fxw-s-industrial-blocks.assembler": "Assembler runs",
   "block.fxw-s-industrial-blocks.arc_furnace_sound_block": "Arc Furnace Sound Block",

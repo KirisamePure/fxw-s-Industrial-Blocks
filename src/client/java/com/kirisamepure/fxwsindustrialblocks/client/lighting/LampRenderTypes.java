@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.SourceFactor;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -64,6 +65,20 @@ final class LampRenderTypes {
 			.withBlend(ADD)
 			.withDepthBias(DEPTH_SLOPE, -10.0F)
 			.build());
+	/** Surfaces near a flashlight, lit by its shader. */
+	static final RenderPipeline FLASHLIGHT = flashlight("flashlight", -0.25F);
+	/** With a shader pack. Without one that much would show parts of hidden surfaces along edges, which strong light makes visible. */
+	static final RenderPipeline FLASHLIGHT_PACK = flashlight("flashlight_pack", DEPTH_SLOPE);
+	/** The rest of the picture, as far as a strong flashlight reaches. */
+	static final RenderPipeline FLASHLIGHT_FAR = RenderPipelines.register(moving("flashlight_far", DefaultVertexFormat.EMPTY)
+			.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+			.withSampler("SceneSampler")
+			.withSampler("DepthSampler")
+			.withSampler("LightSampler")
+			.withUniform("Flashlight", UniformType.UNIFORM_BUFFER)
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.withBlend(ADD)
+			.build());
 	/** A beam that moves. */
 	static final RenderPipeline MOVING_BEAM = RenderPipelines.register(moving("lamp_beam", DefaultVertexFormat.POSITION_COLOR)
 			.withBlend(ADD)
@@ -101,6 +116,16 @@ final class LampRenderTypes {
 			RenderType.CompositeState.builder().setTextureState(RenderStateShard.BLOCK_SHEET_MIPPED).createCompositeState(false));
 
 	private LampRenderTypes() {
+	}
+
+	private static RenderPipeline flashlight(String name, float slope) {
+		return RenderPipelines.register(moving("flashlight", SURFACE_FORMAT)
+				.withLocation(IndustrialBlocks.id("pipeline/" + name))
+				.withSampler("Sampler0")
+				.withUniform("Flashlight", UniformType.UNIFORM_BUFFER)
+				.withBlend(ADD)
+				.withDepthBias(slope, -10.0F)
+				.build());
 	}
 
 	private static RenderPipeline.Builder moving(String name, VertexFormat format) {
