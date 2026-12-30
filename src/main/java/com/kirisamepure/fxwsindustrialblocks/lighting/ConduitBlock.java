@@ -153,6 +153,9 @@ public final class ConduitBlock extends Block {
 		if (next.getBlock() instanceof LedTubeBlock && next.getValue(FACING) == facing) {
 			return LedTubeBlock.axis(next) == side.getAxis() ? ConduitArm.PIPE : ConduitArm.LAMP;
 		}
+		if (facing == Direction.DOWN && HangingRodBlock.isMetFrom(next, side.getOpposite())) {
+			return ConduitArm.PIPE;
+		}
 		return front.getBlock() instanceof ConduitBlock && front.getValue(FACING) == side.getOpposite() ? ConduitArm.BEND : ConduitArm.NONE;
 	}
 

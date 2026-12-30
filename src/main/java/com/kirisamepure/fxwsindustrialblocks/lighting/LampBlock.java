@@ -104,7 +104,7 @@ public abstract class LampBlock extends BaseEntityBlock {
 	/** With another lamp or pole in hand the player wants to build on, not to open the screen. */
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (stack.getItem() instanceof BlockItem item && (item.getBlock() instanceof LampBlock || item.getBlock() instanceof LampPoleBlock || item.getBlock() instanceof ColumnBaseBlock || item.getBlock() instanceof ConduitBlock)) {
+		if (stack.getItem() instanceof BlockItem item && (item.getBlock() instanceof LampBlock || item.getBlock() instanceof LampPoleBlock || item.getBlock() instanceof ColumnBaseBlock || item.getBlock() instanceof ConduitBlock || item.getBlock() instanceof HangingRodBlock)) {
 			return InteractionResult.PASS;
 		}
 		return super.useItemOn(stack, state, level, pos, player, hand, hit);

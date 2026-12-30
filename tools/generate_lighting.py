@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 MOD = "fxw-s-industrial-blocks"
 BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light",
           "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent",
-          "bollard_light", "column_light", "column_light_base", "panel_light", "conduit"]
+          "bollard_light", "column_light", "column_light_base", "panel_light", "conduit", "hanging_rod"]
 ROTATION = {"north": 0, "east": 90, "south": 180, "west": 270}
 YELLOW, WHITE = ((255, 226, 140), (255, 176, 64)), ((255, 255, 255), (205, 226, 246))
 
@@ -354,6 +354,28 @@ def generate(out, data):
     model("conduit_item", looks, [conduit_part("up", "east", -8, 8, 0, 1.5, .75), conduit_part("up", "east", -.75, .75, 0, 1.75, 1.5)],
           display={"gui": {"rotation": [30, 45, 0], "translation": [0, 3, 0], "scale": [0.95, 0.95, 0.95]}})
 
+    # Hanging rod: pipes above the ends of a lamp, with a cup at the ceiling and a socket on the lamp
+    def rods(middles, top, bottom):
+        parts = []
+        for middle in middles:
+            parts.append(box([middle - .5, 0, 7.5], [middle + .5, 16, 8.5], "#pipe", "north south west east"))
+            if top:
+                parts.append(box([middle - 2, 14.75, 6], [middle + 2, 16, 10], "#pipe"))
+            if bottom:
+                parts.append(box([middle - 1, 0, 7], [middle + 1, 1.5, 9], "#pipe"))
+        return parts
+
+    variants = {}
+    for ends, middles in {"both": (2, 14), "first": (2,), "second": (14,), "middle": (8,)}.items():
+        for top in (False, True):
+            for bottom in (False, True):
+                name = f"hanging_rod_{ends}" + ("_top" if top else "") + ("_bottom" if bottom else "")
+                model(name, looks, rods(middles, top, bottom), ambientocclusion=True)
+                for axis, y in (("x", 0), ("z", 90)):
+                    variants[f"axis={axis},bottom={str(bottom).lower()},ends={ends},top={str(top).lower()}"] = {"model": f"{MOD}:block/{name}", "y": y}
+    dump(out / "blockstates/hanging_rod.json", {"variants": variants})
+    model("hanging_rod_item", looks, rods((2, 14), True, True), display={"gui": {"rotation": [30, 45, 0], "scale": [0.75, 0.75, 0.75]}})
+
     # Everything below stands on the floor facing up, and is turned like the tubes.
     def turned(name, states):
         """states: what a state is called in the block state file, and its model"""
@@ -512,7 +534,7 @@ def generate(out, data):
     for block, item_model in zip(BLOCKS, ("high_pressure_sodium_lamp_item", "street_light_yellow", "lamp_pole_item",
                                         "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15",
                                         "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent",
-                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item")):
+                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item", "hanging_rod_item")):
         dump(out / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{item_model}"}})
         dump(data / MOD / f"loot_table/blocks/{block}.json", {
             "type": "minecraft:block",

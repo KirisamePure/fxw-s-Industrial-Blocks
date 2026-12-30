@@ -107,6 +107,9 @@ public class LedTubeBlock extends LampBlock {
 		if (clicked.is(this)) {
 			return clicked.setValue(LIT, true);
 		}
+		if (side == Direction.DOWN && clicked.getBlock() instanceof HangingRodBlock) {
+			return defaultBlockState().setValue(FACING, side).setValue(TURNED, clicked.getValue(HangingRodBlock.AXIS) == Direction.Axis.Z);
+		}
 		Direction facing = ConduitBlock.continued(clicked, side);
 		if (facing != null) {
 			BlockState state = defaultBlockState().setValue(FACING, facing);

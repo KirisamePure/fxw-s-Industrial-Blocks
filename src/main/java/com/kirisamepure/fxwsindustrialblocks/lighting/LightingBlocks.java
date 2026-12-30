@@ -31,6 +31,7 @@ public final class LightingBlocks {
 	public static final LedTubeBlock RUSTED_LED_TUBE = register("rusted_led_tube_light", LedTubeBlock::new, metal().lightLevel(LedTubeBlock::light));
 	public static final PanelLightBlock PANEL_LIGHT = register("panel_light", PanelLightBlock::new, metal().lightLevel(LedTubeBlock::light));
 	public static final ConduitBlock CONDUIT = register("conduit", ConduitBlock::new, metal().strength(1.0F, 6.0F));
+	public static final HangingRodBlock HANGING_ROD = register("hanging_rod", HangingRodBlock::new, metal().strength(1.0F, 6.0F));
 	public static final WarningLightBlock WARNING_LIGHT = register("rotating_warning_light", WarningLightBlock::new, metal());
 	public static final ExplosionProofLightBlock EXPLOSION_PROOF_LIGHT = register("explosion_proof_light", ExplosionProofLightBlock::new,
 			metal().strength(2.0F, 1200.0F).lightLevel(state -> state.getValue(ExplosionProofLightBlock.BRIGHTNESS)));
@@ -56,7 +57,7 @@ public final class LightingBlocks {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, IndustrialBlocks.id("lighting"), FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup." + IndustrialBlocks.MOD_ID + ".lighting"))
 				.icon(() -> new ItemStack(SODIUM_LAMP))
-				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT, CONDUIT,
+				.displayItems((parameters, output) -> List.of(SODIUM_LAMP, STREET_LIGHT, LAMP_POLE, LIGHTHOUSE, LED_TUBE, RUSTED_LED_TUBE, PANEL_LIGHT, CONDUIT, HANGING_ROD,
 						WARNING_LIGHT, EXPLOSION_PROOF_LIGHT, OBSTRUCTION_LIGHT, SEARCHLIGHT, EXHAUST_VENT, BOLLARD_LIGHT, COLUMN_LIGHT, COLUMN_BASE).forEach(output::accept))
 				.build());
 		LampLights.register();
@@ -73,7 +74,7 @@ public final class LightingBlocks {
 		T block = registerBlock(name, factory, properties);
 		ResourceLocation id = IndustrialBlocks.id(name);
 		Item.Properties item = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix();
-		Registry.register(BuiltInRegistries.ITEM, id, block instanceof LedTubeBlock || block instanceof ConduitBlock ? new RowItem(block, item) : new BlockItem(block, item));
+		Registry.register(BuiltInRegistries.ITEM, id, block instanceof LedTubeBlock || block instanceof ConduitBlock || block instanceof HangingRodBlock ? new RowItem(block, item) : new BlockItem(block, item));
 		return block;
 	}
 
