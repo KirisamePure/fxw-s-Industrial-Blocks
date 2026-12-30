@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 MOD = "fxw-s-industrial-blocks"
 BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light",
           "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent",
-          "bollard_light", "column_light", "column_light_base"]
+          "bollard_light", "column_light", "column_light_base", "panel_light", "conduit"]
 ROTATION = {"north": 0, "east": 90, "south": 180, "west": 270}
 YELLOW, WHITE = ((255, 226, 140), (255, 176, 64)), ((255, 255, 255), (205, 226, 246))
 
@@ -262,6 +262,98 @@ def generate(out, data):
                         variants[f"brightness={level},color={color},lit=true,{where}"] = variant(f"{color}_{11 if level < 6 else 13 if level < 11 else 15}")
         dump(out / f"blockstates/{block}.json", {"variants": variants})
 
+    # Panel light: a frame around a diffuser that is set back a little, mounted like the tubes
+    for name, (center, edge) in tubes.items():
+        img = Image.new("RGBA", (16, 16))
+        for x in range(16):
+            for y in range(16):
+                d = max(abs((x + .5) / 8 - 1), abs((y + .5) / 8 - 1)) ** 4
+                img.putpixel((x, y), tuple(int(a + (b - a) * d * .8) for a, b in zip(center, edge)) + (255,))
+        texture(f"block/lighting/panel_{name}", img)
+    variants = {}
+    for along_z in (False, True):
+        axis = "_turned" if along_z else ""
+        for color in ("off", "cool", "neutral", "warm"):
+            for emission in (0,) if color == "off" else (11, 13, 15):
+                elements = [box([0, 0, 4], [16, 2, 4.75], "#metal"), box([0, 0, 11.25], [16, 2, 12], "#metal"),
+                            box([0, 0, 4.75], [.75, 2, 11.25], "#metal", "down up west east"), box([15.25, 0, 4.75], [16, 2, 11.25], "#metal", "down up west east"),
+                            box([.75, 0, 4.75], [15.25, 0, 11.25], "#metal", "down"),
+                            box([.75, 1.6, 4.75], [15.25, 1.6, 11.25], "#light", "up", **({"light_emission": emission, "shade": False} if emission else {}))]
+                elements[-1]["faces"]["up"]["uv"] = [0, 0, 16, 16]
+                if along_z:
+                    swap = {"north": "west", "south": "east", "west": "north", "east": "south", "up": "up", "down": "down"}
+                    for part in elements:
+                        for corner in ("from", "to"):
+                            part[corner] = part[corner][::-1]
+                        part["faces"] = {swap[face]: value for face, value in part["faces"].items()}
+                name = f"panel_light_{color}" + (f"_{emission}" if emission else "") + axis
+                model(name, {"metal": "led_housing", "light": f"panel_{color}", "particle": "led_housing"}, elements,
+                      display={"gui": {"rotation": [30, 45, 0], "translation": [0, 3, 0], "scale": [0.85, 0.85, 0.85]}})
+        for facing, (x, y) in directions.items():
+            where = f"facing={facing},turned={str(along_z).lower()}"
+            for state, name in [("lit=false", "off"), ("brightness=0,lit=true", "off")] + [
+                    (f"brightness={level},color={color},lit=true", f"{color}_{11 if level < 6 else 13 if level < 11 else 15}")
+                    for color in ("cool", "neutral", "warm") for level in range(1, 16)]:
+                variants[f"{state},{where}"] = {"model": f"{MOD}:block/panel_light_{name}{axis}", "x": x, "y": y}
+    dump(out / "blockstates/panel_light.json", {"variants": variants})
+
+    # Conduit: see ConduitBlock for its four arms. Models for floor, ceiling and a wall to the south, turned by y.
+    # With smooth light, or a long run would change its brightness at every block.
+    plastic = Image.new("RGBA", (16, 16))
+    rng = random.Random(41)
+    for x in range(16):
+        for y in range(16):
+            gray = 226 + rng.choice((-3, 0, 0, 0, 3))
+            plastic.putpixel((x, y), (gray, gray + 1, gray, 255))
+    texture("block/lighting/conduit", plastic)
+    axes = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
+
+    def conduit_part(facing, side, start, end, low, high, half):
+        """from the middle to the side, from the surface, and half of the width"""
+        frm, to = [8 - half] * 3, [8 + half] * 3
+        (along, ahead), (away, front) = axes[side], axes[facing]
+        frm[along], to[along] = (8 + start, 8 + end) if ahead > 0 else (8 - end, 8 - start)
+        frm[away], to[away] = (low, high) if front > 0 else (16 - high, 16 - low)
+        part = box(frm, to, "#pipe")
+        for face, value in part["faces"].items():
+            # Some reach out of the block, where the texture ends
+            width, height = [min(16, to[i] - frm[i]) for i in range(3) if i != axes[face][0]]
+            value["uv"] = [0, 0, width, height]
+        return part
+
+    opposite = {"up": "down", "down": "up", "north": "south", "south": "north", "east": "west", "west": "east"}
+    looks = {"pipe": "conduit", "particle": "conduit"}
+    arm_names = ("first", "second", "third", "fourth")
+    parts = []
+    for facing in ("up", "down", "north"):
+        flat = facing != "north"
+        sides = ("north", "east", "south", "west") if flat else ("up", "east", "down", "west")
+        turns = [(facing, 0)] if flat else [(name, y) for name, y in ROTATION.items()]
+        place = {"up": "floor", "down": "ceiling", "north": "wall"}[facing]
+        for i, side in enumerate(sides):
+            for arm in ("pipe", "lamp", "bend"):
+                elements = [conduit_part(facing, side, 0, 14.25 if arm == "lamp" else 8, 0, 1.5, .75)]
+                if arm == "bend":
+                    elements.append(conduit_part(facing, side, 6.5, 8, 1.5, 16, .75))
+                model(f"conduit_{place}_{side}_{arm}", looks, elements, ambientocclusion=True)
+                for name, y in turns:
+                    parts.append({"when": {"facing": name, arm_names[i]: arm}, "apply": {"model": f"{MOD}:block/conduit_{place}_{side}_{arm}", "y": y}})
+        # A clip holds a straight one, a box covers where it turns or branches.
+        model(f"conduit_{place}_clip", looks, [conduit_part(facing, sides[0], -.75, .75, 0, 1.75, 1.5)], ambientocclusion=True)
+        model(f"conduit_{place}_clip_across", looks, [conduit_part(facing, sides[1], -.75, .75, 0, 1.75, 1.5)], ambientocclusion=True)
+        model(f"conduit_{place}_box", looks, [conduit_part(facing, sides[0], -2, 2, 0, 2, 2)], ambientocclusion=True)
+        some = "pipe|lamp|bend"
+        for name, y in turns:
+            def when(*states):
+                return {"facing": name, **{arm_names[i]: state for i, state in enumerate(states)}}
+            parts.append({"when": when(some, "none", some, "none"), "apply": {"model": f"{MOD}:block/conduit_{place}_clip", "y": y}})
+            parts.append({"when": when("none", some, "none", some), "apply": {"model": f"{MOD}:block/conduit_{place}_clip_across", "y": y}})
+            parts.append({"when": {"OR": [{"facing": name, arm_names[a]: some, arm_names[(a + 1) % 4]: some} for a in range(4)]},
+                          "apply": {"model": f"{MOD}:block/conduit_{place}_box", "y": y}})
+    dump(out / "blockstates/conduit.json", {"multipart": parts})
+    model("conduit_item", looks, [conduit_part("up", "east", -8, 8, 0, 1.5, .75), conduit_part("up", "east", -.75, .75, 0, 1.75, 1.5)],
+          display={"gui": {"rotation": [30, 45, 0], "translation": [0, 3, 0], "scale": [0.95, 0.95, 0.95]}})
+
     # Everything below stands on the floor facing up, and is turned like the tubes.
     def turned(name, states):
         """states: what a state is called in the block state file, and its model"""
@@ -420,7 +512,7 @@ def generate(out, data):
     for block, item_model in zip(BLOCKS, ("high_pressure_sodium_lamp_item", "street_light_yellow", "lamp_pole_item",
                                         "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15",
                                         "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent",
-                                        "bollard_light_cool_15", "column_light_item", "column_light_base")):
+                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item")):
         dump(out / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{item_model}"}})
         dump(data / MOD / f"loot_table/blocks/{block}.json", {
             "type": "minecraft:block",

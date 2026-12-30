@@ -80,6 +80,8 @@
     "fxw-s-industrial-blocks:exhaust_vent",
     "fxw-s-industrial-blocks:bollard_light",
     "fxw-s-industrial-blocks:column_light",
-    "fxw-s-industrial-blocks:column_light_base"
+    "fxw-s-industrial-blocks:column_light_base",
+    "fxw-s-industrial-blocks:panel_light",
+    "fxw-s-industrial-blocks:conduit"
   ]
 }

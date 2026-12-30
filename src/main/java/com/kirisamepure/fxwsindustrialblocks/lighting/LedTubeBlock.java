@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Tube light for ceilings and walls. A faulty one goes on and off at random, together with its real light. */
-public final class LedTubeBlock extends LampBlock {
+public class LedTubeBlock extends LampBlock {
 	public static final MapCodec<LedTubeBlock> CODEC = simpleCodec(LedTubeBlock::new);
 	/** Where the light goes, away from the surface it is mounted on. */
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
@@ -36,14 +36,26 @@ public final class LedTubeBlock extends LampBlock {
 	public static final BooleanProperty FLICKER = BooleanProperty.create("flicker");
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
+	private final VoxelShape[] shapes = new VoxelShape[12];
+
 	public LedTubeBlock(Properties properties) {
+		this(properties, 2, 3);
+	}
+
+	/** @param half of the width */
+	protected LedTubeBlock(Properties properties, double half, double height) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(TURNED, false).setValue(COLOR, LedColor.COOL)
 				.setValue(BRIGHTNESS, 15).setValue(FLICKER, false).setValue(LIT, true));
+		for (Direction facing : Direction.values()) {
+			for (int turned = 0; turned < 2; turned++) {
+				shapes[facing.ordinal() * 2 + turned] = shape(defaultBlockState().setValue(FACING, facing).setValue(TURNED, turned == 1), half, height);
+			}
+		}
 	}
 
 	@Override
-	protected MapCodec<LedTubeBlock> codec() {
+	protected MapCodec<? extends LedTubeBlock> codec() {
 		return CODEC;
 	}
 
@@ -59,9 +71,13 @@ public final class LedTubeBlock extends LampBlock {
 
 	@Override
 	public LampBeam beam(BlockState state, BlockPos pos) {
+		return beam(state, pos, 72, 10);
+	}
+
+	static LampBeam beam(BlockState state, BlockPos pos, int spread, int range) {
 		Direction facing = state.getValue(FACING);
 		int down = facing == Direction.DOWN ? 90 : facing == Direction.UP ? -90 : 0;
-		return LampBeam.of(pos, facing.getAxis().isHorizontal() ? facing : Direction.NORTH, new Vec3(0, down == 0 ? 0 : 0.3 * Integer.signum(down), down == 0 ? -0.3 : 0), down, 72, 10, 0);
+		return LampBeam.of(pos, facing.getAxis().isHorizontal() ? facing : Direction.NORTH, new Vec3(0, down == 0 ? 0 : 0.3 * Integer.signum(down), down == 0 ? -0.3 : 0), down, spread, range, 0);
 	}
 
 	@Override
@@ -83,13 +99,18 @@ public final class LedTubeBlock extends LampBlock {
 		return state.getValue(LIT) ? state.getValue(BRIGHTNESS) : 0;
 	}
 
-	/** Next to another tube it continues the row with the same settings, otherwise a tube on a ceiling runs along the view. */
+	/** Next to another one it continues the row with the same settings, at a conduit it goes on from there, otherwise it runs along the view on a ceiling. */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		Direction side = context.getClickedFace();
 		BlockState clicked = context.getLevel().getBlockState(context.getClickedPos().relative(side.getOpposite()));
 		if (clicked.is(this)) {
 			return clicked.setValue(LIT, true);
+		}
+		Direction facing = ConduitBlock.continued(clicked, side);
+		if (facing != null) {
+			BlockState state = defaultBlockState().setValue(FACING, facing);
+			return axis(state) == side.getAxis() ? state : state.setValue(TURNED, true);
 		}
 		return defaultBlockState().setValue(FACING, side).setValue(TURNED, side.getAxis().isVertical() && context.getHorizontalDirection().getAxis() == Direction.Axis.Z);
 	}
@@ -151,15 +172,28 @@ public final class LedTubeBlock extends LampBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		boolean turned = state.getValue(TURNED);
+		return shapes[state.getValue(FACING).ordinal() * 2 + (state.getValue(TURNED) ? 1 : 0)];
+	}
+
+	/** A plate as long as the block that lies on its surface. */
+	private static VoxelShape shape(BlockState state, double half, double height) {
+		double[] min = {8 - half, 8 - half, 8 - half};
+		double[] max = {8 + half, 8 + half, 8 + half};
+		min[axis(state).ordinal()] = 0;
+		max[axis(state).ordinal()] = 16;
 		Direction facing = state.getValue(FACING);
-		return switch (facing) {
-			case UP -> turned ? box(6, 0, 0, 10, 3, 16) : box(0, 0, 6, 16, 3, 10);
-			case DOWN -> turned ? box(6, 13, 0, 10, 16, 16) : box(0, 13, 6, 16, 16, 10);
-			case NORTH -> turned ? box(6, 0, 13, 10, 16, 16) : box(0, 6, 13, 16, 10, 16);
-			case SOUTH -> turned ? box(6, 0, 0, 10, 16, 3) : box(0, 6, 0, 16, 10, 3);
-			case WEST -> turned ? box(13, 0, 6, 16, 16, 10) : box(13, 6, 0, 16, 10, 16);
-			case EAST -> turned ? box(0, 0, 6, 3, 16, 10) : box(0, 6, 0, 3, 10, 16);
-		};
+		boolean up = facing.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+		min[facing.getAxis().ordinal()] = up ? 0 : 16 - height;
+		max[facing.getAxis().ordinal()] = up ? height : 16;
+		return box(min[0], min[1], min[2], max[0], max[1], max[2]);
+	}
+
+	/** The direction the lamp is long in. */
+	static Direction.Axis axis(BlockState state) {
+		Direction facing = state.getValue(FACING);
+		if (state.getValue(TURNED)) {
+			return facing.getAxis().isVertical() ? Direction.Axis.Z : Direction.Axis.Y;
+		}
+		return facing.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
 	}
 }

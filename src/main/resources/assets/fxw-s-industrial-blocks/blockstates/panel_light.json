@@ -1,0 +1,2824 @@
+{
+  "variants": {
+    "lit=false,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=0,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=cool,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=neutral,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=warm,lit=true,facing=up,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 0,
+      "y": 0
+    },
+    "lit=false,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=0,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=cool,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=neutral,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=warm,lit=true,facing=down,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 180,
+      "y": 0
+    },
+    "lit=false,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=0,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=cool,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=neutral,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=warm,lit=true,facing=north,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 0
+    },
+    "lit=false,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=0,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=cool,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=neutral,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=warm,lit=true,facing=south,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 180
+    },
+    "lit=false,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=0,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=cool,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=neutral,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=warm,lit=true,facing=west,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 270
+    },
+    "lit=false,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=0,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=cool,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=neutral,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=warm,lit=true,facing=east,turned=false": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15",
+      "x": 90,
+      "y": 90
+    },
+    "lit=false,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=0,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=cool,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=neutral,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=1,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=2,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=3,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=4,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=5,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=6,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=7,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=8,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=9,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=10,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=11,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=12,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=13,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=14,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "brightness=15,color=warm,lit=true,facing=up,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 0,
+      "y": 0
+    },
+    "lit=false,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=0,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=cool,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=neutral,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=1,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=2,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=3,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=4,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=5,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=6,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=7,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=8,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=9,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=10,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=11,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=12,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=13,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=14,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "brightness=15,color=warm,lit=true,facing=down,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 180,
+      "y": 0
+    },
+    "lit=false,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=0,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=cool,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=neutral,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=1,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=2,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=3,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=4,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=5,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=6,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=7,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=8,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=9,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=10,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=11,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=12,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=13,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=14,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "brightness=15,color=warm,lit=true,facing=north,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 0
+    },
+    "lit=false,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=0,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=cool,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=neutral,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=1,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=2,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=3,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=4,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=5,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=6,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=7,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=8,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=9,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=10,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=11,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=12,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=13,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=14,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "brightness=15,color=warm,lit=true,facing=south,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 180
+    },
+    "lit=false,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=0,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=cool,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=neutral,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=1,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=2,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=3,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=4,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=5,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=6,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=7,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=8,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=9,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=10,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=11,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=12,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=13,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=14,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "brightness=15,color=warm,lit=true,facing=west,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 270
+    },
+    "lit=false,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=0,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_off_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=cool,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_cool_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=neutral,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_neutral_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=1,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=2,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=3,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=4,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=5,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_11_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=6,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=7,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=8,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=9,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=10,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_13_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=11,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=12,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=13,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=14,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 90
+    },
+    "brightness=15,color=warm,lit=true,facing=east,turned=true": {
+      "model": "fxw-s-industrial-blocks:block/panel_light_warm_15_turned",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

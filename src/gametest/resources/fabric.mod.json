@@ -6,7 +6,7 @@
 	"environment": "client",
 	"entrypoints": {
 		"fabric-client-gametest": ["com.kirisamepure.fxwsindustrialblocks.test.SoundBlockClientTest", "com.kirisamepure.fxwsindustrialblocks.test.LightingClientTest",
-				"com.kirisamepure.fxwsindustrialblocks.test.LedTubeClientTest", "com.kirisamepure.fxwsindustrialblocks.test.LighthouseClientTest", "com.kirisamepure.fxwsindustrialblocks.test.SignalLightsClientTest", "com.kirisamepure.fxwsindustrialblocks.test.ChimneyClientTest", "com.kirisamepure.fxwsindustrialblocks.test.PathLightsClientTest"]
+				"com.kirisamepure.fxwsindustrialblocks.test.LedTubeClientTest", "com.kirisamepure.fxwsindustrialblocks.test.LighthouseClientTest", "com.kirisamepure.fxwsindustrialblocks.test.SignalLightsClientTest", "com.kirisamepure.fxwsindustrialblocks.test.ChimneyClientTest", "com.kirisamepure.fxwsindustrialblocks.test.PathLightsClientTest", "com.kirisamepure.fxwsindustrialblocks.test.OfficeClientTest"]
 	},
 	"depends": {
 		"fxw-s-industrial-blocks": "*"

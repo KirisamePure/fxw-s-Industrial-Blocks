@@ -1,0 +1,1060 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "first": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_north_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "first": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_north_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "first": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_north_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "second": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_east_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "second": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_east_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "second": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_east_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "third": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_south_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "third": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_south_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "third": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_south_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "fourth": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_west_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "fourth": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_west_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "fourth": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_west_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "first": "pipe|lamp|bend",
+        "second": "none",
+        "third": "pipe|lamp|bend",
+        "fourth": "none"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_clip",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "first": "none",
+        "second": "pipe|lamp|bend",
+        "third": "none",
+        "fourth": "pipe|lamp|bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_clip_across",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "up",
+            "first": "pipe|lamp|bend",
+            "second": "pipe|lamp|bend"
+          },
+          {
+            "facing": "up",
+            "second": "pipe|lamp|bend",
+            "third": "pipe|lamp|bend"
+          },
+          {
+            "facing": "up",
+            "third": "pipe|lamp|bend",
+            "fourth": "pipe|lamp|bend"
+          },
+          {
+            "facing": "up",
+            "fourth": "pipe|lamp|bend",
+            "first": "pipe|lamp|bend"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_floor_box",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "first": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_north_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "first": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_north_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "first": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_north_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "second": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_east_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "second": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_east_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "second": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_east_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "third": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_south_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "third": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_south_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "third": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_south_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "fourth": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_west_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "fourth": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_west_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "fourth": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_west_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "first": "pipe|lamp|bend",
+        "second": "none",
+        "third": "pipe|lamp|bend",
+        "fourth": "none"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_clip",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "first": "none",
+        "second": "pipe|lamp|bend",
+        "third": "none",
+        "fourth": "pipe|lamp|bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_clip_across",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "down",
+            "first": "pipe|lamp|bend",
+            "second": "pipe|lamp|bend"
+          },
+          {
+            "facing": "down",
+            "second": "pipe|lamp|bend",
+            "third": "pipe|lamp|bend"
+          },
+          {
+            "facing": "down",
+            "third": "pipe|lamp|bend",
+            "fourth": "pipe|lamp|bend"
+          },
+          {
+            "facing": "down",
+            "fourth": "pipe|lamp|bend",
+            "first": "pipe|lamp|bend"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_box",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "first": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "first": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_pipe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "first": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_pipe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "first": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_pipe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "first": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "first": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "first": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "first": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "first": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "first": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_bend",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "first": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_bend",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "first": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_up_bend",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "second": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "second": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_pipe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "second": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_pipe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "second": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_pipe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "second": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "second": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "second": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "second": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "second": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "second": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_bend",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "second": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_bend",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "second": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_east_bend",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "third": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "third": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_pipe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "third": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_pipe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "third": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_pipe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "third": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "third": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "third": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "third": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "third": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "third": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_bend",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "third": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_bend",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "third": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_down_bend",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fourth": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_pipe",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fourth": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_pipe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fourth": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_pipe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fourth": "pipe"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_pipe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fourth": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_lamp",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fourth": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fourth": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fourth": "lamp"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fourth": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fourth": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_bend",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fourth": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_bend",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fourth": "bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_west_bend",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "first": "pipe|lamp|bend",
+        "second": "none",
+        "third": "pipe|lamp|bend",
+        "fourth": "none"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "first": "none",
+        "second": "pipe|lamp|bend",
+        "third": "none",
+        "fourth": "pipe|lamp|bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip_across",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "north",
+            "first": "pipe|lamp|bend",
+            "second": "pipe|lamp|bend"
+          },
+          {
+            "facing": "north",
+            "second": "pipe|lamp|bend",
+            "third": "pipe|lamp|bend"
+          },
+          {
+            "facing": "north",
+            "third": "pipe|lamp|bend",
+            "fourth": "pipe|lamp|bend"
+          },
+          {
+            "facing": "north",
+            "fourth": "pipe|lamp|bend",
+            "first": "pipe|lamp|bend"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_box",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "first": "pipe|lamp|bend",
+        "second": "none",
+        "third": "pipe|lamp|bend",
+        "fourth": "none"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "first": "none",
+        "second": "pipe|lamp|bend",
+        "third": "none",
+        "fourth": "pipe|lamp|bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip_across",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "east",
+            "first": "pipe|lamp|bend",
+            "second": "pipe|lamp|bend"
+          },
+          {
+            "facing": "east",
+            "second": "pipe|lamp|bend",
+            "third": "pipe|lamp|bend"
+          },
+          {
+            "facing": "east",
+            "third": "pipe|lamp|bend",
+            "fourth": "pipe|lamp|bend"
+          },
+          {
+            "facing": "east",
+            "fourth": "pipe|lamp|bend",
+            "first": "pipe|lamp|bend"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_box",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "first": "pipe|lamp|bend",
+        "second": "none",
+        "third": "pipe|lamp|bend",
+        "fourth": "none"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "first": "none",
+        "second": "pipe|lamp|bend",
+        "third": "none",
+        "fourth": "pipe|lamp|bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip_across",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "south",
+            "first": "pipe|lamp|bend",
+            "second": "pipe|lamp|bend"
+          },
+          {
+            "facing": "south",
+            "second": "pipe|lamp|bend",
+            "third": "pipe|lamp|bend"
+          },
+          {
+            "facing": "south",
+            "third": "pipe|lamp|bend",
+            "fourth": "pipe|lamp|bend"
+          },
+          {
+            "facing": "south",
+            "fourth": "pipe|lamp|bend",
+            "first": "pipe|lamp|bend"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_box",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "first": "pipe|lamp|bend",
+        "second": "none",
+        "third": "pipe|lamp|bend",
+        "fourth": "none"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "first": "none",
+        "second": "pipe|lamp|bend",
+        "third": "none",
+        "fourth": "pipe|lamp|bend"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_clip_across",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "facing": "west",
+            "first": "pipe|lamp|bend",
+            "second": "pipe|lamp|bend"
+          },
+          {
+            "facing": "west",
+            "second": "pipe|lamp|bend",
+            "third": "pipe|lamp|bend"
+          },
+          {
+            "facing": "west",
+            "third": "pipe|lamp|bend",
+            "fourth": "pipe|lamp|bend"
+          },
+          {
+            "facing": "west",
+            "fourth": "pipe|lamp|bend",
+            "first": "pipe|lamp|bend"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_wall_box",
+        "y": 270
+      }
+    }
+  ]
+}
