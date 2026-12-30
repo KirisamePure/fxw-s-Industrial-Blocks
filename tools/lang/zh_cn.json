@@ -1,6 +1,7 @@
 {
   "itemGroup.fxw-s-industrial-blocks.sound": "fxw-s-Industrial-Blocks-Sound",
   "itemGroup.fxw-s-industrial-blocks.lighting": "fxw-s-Industrial-Blocks-Lighting",
+  "itemGroup.fxw-s-industrial-blocks.misc": "fxw-s-Industrial-Blocks-Misc",
   "screen.fxw-s-industrial-blocks.power": "开关",
   "screen.fxw-s-industrial-blocks.range": "传播距离：%s 格",
   "screen.fxw-s-industrial-blocks.volume": "音量：%s%%",
@@ -83,5 +84,17 @@
   "block.fxw-s-industrial-blocks.conduit": "线管",
   "block.fxw-s-industrial-blocks.hanging_rod": "吊杆",
   "item.fxw-s-industrial-blocks.flashlight": "手电筒",
-  "item.fxw-s-industrial-blocks.strong_flashlight": "超强光手电筒"
+  "item.fxw-s-industrial-blocks.strong_flashlight": "超强光手电筒",
+  "block.fxw-s-industrial-blocks.small_white_pipe": "白色小管道",
+  "block.fxw-s-industrial-blocks.small_white_valve_pipe": "带阀门的白色小管道",
+  "block.fxw-s-industrial-blocks.medium_white_pipe": "白色中管道",
+  "block.fxw-s-industrial-blocks.medium_white_valve_pipe": "带阀门的白色中管道",
+  "block.fxw-s-industrial-blocks.large_white_pipe": "白色大管道",
+  "block.fxw-s-industrial-blocks.large_white_valve_pipe": "带阀门的白色大管道",
+  "block.fxw-s-industrial-blocks.small_black_pipe": "黑色小管道",
+  "block.fxw-s-industrial-blocks.small_black_valve_pipe": "带阀门的黑色小管道",
+  "block.fxw-s-industrial-blocks.medium_black_pipe": "黑色中管道",
+  "block.fxw-s-industrial-blocks.medium_black_valve_pipe": "带阀门的黑色中管道",
+  "block.fxw-s-industrial-blocks.large_black_pipe": "黑色大管道",
+  "block.fxw-s-industrial-blocks.large_black_valve_pipe": "带阀门的黑色大管道"
 }

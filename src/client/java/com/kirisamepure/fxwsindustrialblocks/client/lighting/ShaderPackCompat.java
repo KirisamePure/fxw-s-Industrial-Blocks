@@ -6,7 +6,7 @@ import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import net.fabricmc.loader.api.FabricLoader;
 
 /** Asks Iris whether a shader pack is on. Reflection, so that Iris is not needed to build or run the mod. */
-final class ShaderPackCompat {
+public final class ShaderPackCompat {
 	private static Object api;
 	private static Method inUse;
 
@@ -25,7 +25,7 @@ final class ShaderPackCompat {
 	private ShaderPackCompat() {
 	}
 
-	static boolean active() {
+	public static boolean active() {
 		if (inUse == null) {
 			return false;
 		}

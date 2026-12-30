@@ -1,6 +1,7 @@
 {
   "itemGroup.fxw-s-industrial-blocks.sound": "fxw-s-Industrial-Blocks-Sound",
   "itemGroup.fxw-s-industrial-blocks.lighting": "fxw-s-Industrial-Blocks-Lighting",
+  "itemGroup.fxw-s-industrial-blocks.misc": "fxw-s-Industrial-Blocks-Misc",
   "screen.fxw-s-industrial-blocks.power": "Power",
   "screen.fxw-s-industrial-blocks.range": "Range: %s blocks",
   "screen.fxw-s-industrial-blocks.volume": "Volume: %s%%",
@@ -83,5 +84,17 @@
   "block.fxw-s-industrial-blocks.conduit": "Conduit",
   "block.fxw-s-industrial-blocks.hanging_rod": "Hanging Rod",
   "item.fxw-s-industrial-blocks.flashlight": "Flashlight",
-  "item.fxw-s-industrial-blocks.strong_flashlight": "Super Bright Flashlight"
+  "item.fxw-s-industrial-blocks.strong_flashlight": "Super Bright Flashlight",
+  "block.fxw-s-industrial-blocks.small_white_pipe": "Small White Pipe",
+  "block.fxw-s-industrial-blocks.small_white_valve_pipe": "Small White Valve Pipe",
+  "block.fxw-s-industrial-blocks.medium_white_pipe": "Medium White Pipe",
+  "block.fxw-s-industrial-blocks.medium_white_valve_pipe": "Medium White Valve Pipe",
+  "block.fxw-s-industrial-blocks.large_white_pipe": "Large White Pipe",
+  "block.fxw-s-industrial-blocks.large_white_valve_pipe": "Large White Valve Pipe",
+  "block.fxw-s-industrial-blocks.small_black_pipe": "Small Black Pipe",
+  "block.fxw-s-industrial-blocks.small_black_valve_pipe": "Small Black Valve Pipe",
+  "block.fxw-s-industrial-blocks.medium_black_pipe": "Medium Black Pipe",
+  "block.fxw-s-industrial-blocks.medium_black_valve_pipe": "Medium Black Valve Pipe",
+  "block.fxw-s-industrial-blocks.large_black_pipe": "Large Black Pipe",
+  "block.fxw-s-industrial-blocks.large_black_valve_pipe": "Large Black Valve Pipe"
 }

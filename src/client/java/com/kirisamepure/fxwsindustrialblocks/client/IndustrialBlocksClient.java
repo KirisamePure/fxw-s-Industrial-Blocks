@@ -12,6 +12,7 @@ import com.kirisamepure.fxwsindustrialblocks.client.lighting.LighthouseEffects;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampHeadModel;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampRenderer;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampScreen;
+import com.kirisamepure.fxwsindustrialblocks.client.misc.PipeModel;
 import com.kirisamepure.fxwsindustrialblocks.client.sound.SoundBlockSounds;
 import com.kirisamepure.fxwsindustrialblocks.lighting.FlashlightItem;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampBlock;
@@ -63,6 +64,7 @@ public final class IndustrialBlocksClient implements ClientModInitializer {
 				context.client().setScreen(new SoundBlockScreen(payload.pos(), payload.settings(), context.client().level)));
 
 		LampHeadModel.register();
+		PipeModel.register();
 		BlockEntityRenderers.register(LightingBlocks.LAMP_BLOCK_ENTITY, LampRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(LighthouseList.TYPE, (payload, context) -> LighthouseEffects.INSTANCE.receive(context.client().level, payload.lamps()));
 		ClearBlocks.setDrawnTranslucent(state -> ItemBlockRenderTypes.getChunkRenderType(state) == ChunkSectionLayer.TRANSLUCENT);

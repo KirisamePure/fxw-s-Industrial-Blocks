@@ -13,6 +13,9 @@ MOD = "fxw-s-industrial-blocks"
 BLOCKS = ["high_pressure_sodium_lamp", "street_light", "lamp_pole", "lighthouse_lamp", "led_tube_light", "rusted_led_tube_light",
           "rotating_warning_light", "explosion_proof_light", "obstruction_light", "searchlight", "exhaust_vent",
           "bollard_light", "column_light", "column_light_base", "panel_light", "conduit", "hanging_rod"]
+PIPE_SIZES = {"small": 2, "medium": 3.5, "large": 5.5}
+PIPES = [f"{size}_{color}_{kind}" for color in ("white", "black") for size in PIPE_SIZES for kind in ("pipe", "valve_pipe")]
+BLOCKS += PIPES
 ROTATION = {"north": 0, "east": 90, "south": 180, "west": 270}
 YELLOW, WHITE = ((255, 226, 140), (255, 176, 64)), ((255, 255, 255), (205, 226, 246))
 
@@ -22,13 +25,13 @@ def dump(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def metal(size, base, seed, light=14, rust=.025):
+def metal(size, base, seed, light=14, rust=.025, grain=3):
     """Painted metal: vertical shading, a little noise and a few rust specks."""
     rng = random.Random(seed)
     img = Image.new("RGBA", size)
     for y in range(size[1]):
         for x in range(size[0]):
-            shade = light * (1 - 2 * y / (size[1] - 1)) + rng.choice((-6, -3, 0, 0, 3, 6))
+            shade = light * (1 - 2 * y / (size[1] - 1)) + rng.choice((-2, -1, 0, 0, 1, 2)) * grain
             color = [base[0] + shade, base[1] + shade, base[2] + shade]
             if rng.random() < rust:
                 color = [color[0] + 18, color[1] - 4, color[2] - 18]
@@ -165,6 +168,51 @@ def round_tube(radius, front, back, texture, ends="north south"):
                     data["uv"] = [1, 13, 2, 15]
             elements.append(element)
     return elements
+
+
+def upright(elements):
+    """The same parts with what was north now below."""
+    faces = {"north": "down", "south": "up", "up": "south", "down": "north", "east": "east", "west": "west"}
+    turned = []
+    for element in elements:
+        element = {**element, "from": [element["from"][i] for i in (0, 2, 1)], "to": [element["to"][i] for i in (0, 2, 1)],
+                   "faces": {faces[side]: {key: value for key, value in face.items() if key != "rotation"} for side, face in element["faces"].items()}}
+        if "rotation" in element:
+            element["rotation"] = {"origin": [8, 8, 8], "axis": "y", "angle": 45}
+        turned.append(element)
+    return turned
+
+
+def pipes(out, texture):
+    """Their shape in the world is built by PipeShape, here are only the textures and what they look like as items."""
+    plastic = {"white": (226, 225, 216), "black": (44, 45, 49)}
+    clamp = {"white": (196, 198, 198), "black": (74, 76, 81)}
+    for seed, color in enumerate(plastic):
+        texture(f"block/misc/pipe_{color}", metal((16, 16), plastic[color], 300 + seed, 0, 0, 1))
+        texture(f"block/misc/pipe_clamp_{color}", metal((16, 16), clamp[color], 310 + seed, 0, .05))
+    display = {"gui": {"rotation": [30, 225, 0], "scale": [.75] * 3}, "ground": {"translation": [0, 3, 0], "scale": [.35] * 3}, "fixed": {"rotation": [0, 90, 0], "scale": [.7] * 3},
+               "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [.375] * 3},
+               "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [.4] * 3}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [.4] * 3}}
+    for color in plastic:
+        for size, radius in PIPE_SIZES.items():
+            name = f"{size}_{color}"
+            textures = {"particle": f"pipe_{color}", "pipe": f"pipe_{color}", "clamp": f"pipe_clamp_{color}", "hole": "pipe_hole"}
+            open_end = []
+            for end, face in ((-.02, "north"), (16.02, "south")):
+                inside = round(radius * .6, 2)
+                open_end.append(box([8 - inside, 8 - inside, end], [8 + inside, 8 + inside, end], "#hole", face))
+            tube = round_tube(radius, 0, 16, "#pipe")
+            plain = [*tube, *open_end, *round_tube(radius + .6, 7, 9, "#clamp")]
+            cap = radius * .85 + .6
+            below = 8 - min(radius + 2.6, 7.9)
+            valve = upright([*round_tube(cap, below, 8 - radius - .8, "#pipe"), *round_tube(cap - .5, 8 - radius - .8, 8, "#pipe", "")])
+            with_valve = [*tube, *open_end, *round_tube(radius + .6, 0, 2, "#pipe", "south"), *round_tube(radius + .6, 14, 16, "#pipe", "north"), *valve]
+            for kind, elements in (("pipe", plain), ("valve_pipe", with_valve)):
+                dump(out / f"models/block/{name}_{kind}_item.json", {"parent": "minecraft:block/block", "textures": {key: f"{MOD}:block/misc/{value}" for key, value in textures.items()},
+                                                                       "elements": elements, "display": display})
+                dump(out / f"models/block/{name}_{kind}.json", {"textures": {"particle": f"{MOD}:block/misc/pipe_{color}"}})
+                dump(out / f"blockstates/{name}_{kind}.json", {"variants": {"": {"model": f"{MOD}:block/{name}_{kind}"}}})
+    texture("block/misc/pipe_hole", Image.new("RGBA", (16, 16), (26, 26, 28, 255)))
 
 
 def zoom_lens(on):
@@ -698,10 +746,11 @@ def generate(out, data):
     dump(out / "models/block/lamp_light.json", {"textures": {"particle": f"{MOD}:block/lighting/lens_yellow"}})
     dump(out / "blockstates/lamp_light.json", {"variants": {"": {"model": f"{MOD}:block/lamp_light"}}})
 
+    pipes(out, texture)
     for block, item_model in zip(BLOCKS, ("high_pressure_sodium_lamp_item", "street_light_yellow", "lamp_pole_item",
                                         "lighthouse_lamp_item", "led_tube_light_cool_15", "rusted_led_tube_light_cool_15",
                                         "rotating_warning_light_orange", "explosion_proof_light_warm_13", "obstruction_light", "searchlight_item", "exhaust_vent",
-                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item", "hanging_rod_item")):
+                                        "bollard_light_cool_15", "column_light_item", "column_light_base", "panel_light_cool_15", "conduit_item", "hanging_rod_item", *(f"{pipe}_item" for pipe in PIPES))):
         dump(out / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{item_model}"}})
         dump(data / MOD / f"loot_table/blocks/{block}.json", {
             "type": "minecraft:block",

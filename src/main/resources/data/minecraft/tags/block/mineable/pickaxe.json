@@ -83,6 +83,18 @@
     "fxw-s-industrial-blocks:column_light_base",
     "fxw-s-industrial-blocks:panel_light",
     "fxw-s-industrial-blocks:conduit",
-    "fxw-s-industrial-blocks:hanging_rod"
+    "fxw-s-industrial-blocks:hanging_rod",
+    "fxw-s-industrial-blocks:small_white_pipe",
+    "fxw-s-industrial-blocks:small_white_valve_pipe",
+    "fxw-s-industrial-blocks:medium_white_pipe",
+    "fxw-s-industrial-blocks:medium_white_valve_pipe",
+    "fxw-s-industrial-blocks:large_white_pipe",
+    "fxw-s-industrial-blocks:large_white_valve_pipe",
+    "fxw-s-industrial-blocks:small_black_pipe",
+    "fxw-s-industrial-blocks:small_black_valve_pipe",
+    "fxw-s-industrial-blocks:medium_black_pipe",
+    "fxw-s-industrial-blocks:medium_black_valve_pipe",
+    "fxw-s-industrial-blocks:large_black_pipe",
+    "fxw-s-industrial-blocks:large_black_valve_pipe"
   ]
 }
