@@ -22,7 +22,12 @@
       ],
       "fallback": {
         "type": "minecraft:model",
-        "model": "fxw-s-industrial-blocks:item/strong_flashlight_on_in_hand"
+        "model": "fxw-s-industrial-blocks:item/strong_flashlight_on_in_hand",
+        "tints": [
+          {
+            "type": "fxw-s-industrial-blocks:flashlight"
+          }
+        ]
       }
     },
     "on_false": {

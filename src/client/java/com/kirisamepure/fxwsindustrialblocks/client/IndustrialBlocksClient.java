@@ -1,8 +1,10 @@
 package com.kirisamepure.fxwsindustrialblocks.client;
 
+import com.kirisamepure.fxwsindustrialblocks.IndustrialBlocks;
 import com.kirisamepure.fxwsindustrialblocks.SoundBlockEntity;
 import com.kirisamepure.fxwsindustrialblocks.SoundBlockNetworking.OpenScreen;
 import com.kirisamepure.fxwsindustrialblocks.SoundBlocks;
+import com.kirisamepure.fxwsindustrialblocks.client.lighting.FlashlightTint;
 import com.kirisamepure.fxwsindustrialblocks.client.lighting.LampEffects;
 import com.kirisamepure.fxwsindustrialblocks.lighting.ClearBlocks;
 import com.kirisamepure.fxwsindustrialblocks.lighting.LampNetworking.LighthouseList;
@@ -24,6 +26,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -37,6 +40,7 @@ public final class IndustrialBlocksClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ItemTintSources.ID_MAPPER.put(IndustrialBlocks.id("flashlight"), FlashlightTint.CODEC);
 		SoundBlocks.blocks().forEach(block -> BlockRenderLayerMap.putBlock(block, ChunkSectionLayer.CUTOUT));
 
 		ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {

@@ -126,67 +126,169 @@ def box(frm, to, texture, faces="down up north south west east", **extra):
     return {"from": frm, "to": to, **extra, "faces": {f: {"texture": texture} for f in faces.split()}}
 
 
-def flashlight_icon(body, band, wide, on):
-    """Lies across the picture, the light at the top right."""
+# How bright polished metal is around a tube, in degrees from the right, counterclockwise
+SHINE = ((0, .62), (45, .86), (100, 1), (150, .8), (195, .52), (240, .74), (290, .56), (330, .46), (360, .62))
+
+
+def shine(angle):
+    for (a, x), (b, y) in zip(SHINE, SHINE[1:]):
+        if a <= angle <= b:
+            return x + (y - x) * (1 - math.cos(math.pi * (angle - a) / (b - a))) / 2
+
+
+def tube_metal(dark, bright):
+    """Once around a tube from left to right, its ends below."""
+    img = Image.new("RGBA", (32, 16))
+    for x in range(32):
+        for y in range(16):
+            part = (shine(((x + .5) * 11.25 - 22.5) % 360) - .46) / .54 if y < 12 else .45
+            img.putpixel((x, y), tuple(round(a + (b - a) * part) for a, b in zip(dark, bright)) + (255,))
+    return img
+
+
+def round_tube(radius, front, back, texture, ends="north south"):
+    """Eight sides: two crossed boxes, and the same turned by 45 degrees."""
+    half = radius * math.tan(math.pi / 8)
+    elements = []
+    for turn in (0, 45):
+        for x, y, sides in ((radius, half, ("east", "west")), (half, radius, ("up", "down"))):
+            element = box([round(8 - x, 4), round(8 - y, 4), front], [round(8 + x, 4), round(8 + y, 4), back], texture, " ".join(sides) + " " + ends)
+            if turn:
+                element["rotation"] = {"origin": [8, 8, 8], "axis": "z", "angle": turn}
+            for face, data in element["faces"].items():
+                if face in sides:
+                    u = 2 * ({"east": 0, "up": 2, "west": 4, "down": 6}[face] + turn // 45)
+                    data["uv"] = [u + 2, 0, u, 11] if face in ("east", "up") else [u, 0, u + 2, 11]
+                    if face in ("east", "west"):
+                        data["rotation"] = 90
+                else:
+                    data["uv"] = [1, 13, 2, 15]
+            elements.append(element)
+    return elements
+
+
+def zoom_lens(on):
+    """One thick lens, behind it a square LED that looks larger than it is."""
+    img = Image.new("RGBA", (32, 32))
+    for x in range(32):
+        for y in range(32):
+            a, b = x - 15.5, y - 15.5
+            d = math.hypot(a, b) / 16
+            if d > 1:
+                continue
+            if on:
+                color = [int(255 - 70 * d ** 3), int(255 - 34 * d ** 3), 255]
+            elif max(abs(a), abs(b)) < 5:
+                color = [226, 200, 104]
+            else:
+                color = [int(c * (1.05 - .4 * d)) for c in (150, 170, 184)]
+            if not on and 9 < math.hypot(a, b) < 12 and a < -2 and b < -2:
+                color = [226, 236, 242]
+            img.putpixel((x, y), tuple(color) + (255,))
+    return img
+
+
+def led_array(on):
+    """Many LEDs, each in its own small mirror."""
+    spots = [(15.5, 15.5)] + [(15.5 + round(r * math.cos(2 * math.pi * i / n)), 15.5 + round(r * math.sin(2 * math.pi * i / n))) for r, n in ((6.2, 6), (12.3, 12)) for i in range(n)]
+    img = Image.new("RGBA", (32, 32))
+    for x in range(32):
+        for y in range(32):
+            if math.hypot(x - 15.5, y - 15.5) > 16:
+                continue
+            d = min(math.hypot(x - a, y - b) for a, b in spots)
+            if on:
+                color = (255, 255, 255) if d < 1.9 else (226, 241, 255) if d < 2.8 else (164, 192, 220)
+            else:
+                color = (236, 204, 92) if d < 1.2 else (176, 182, 188) if d < 2.8 else (40, 42, 46)
+            img.putpixel((x, y), color + (255,))
+    return img
+
+
+def flashlight_icon(parts, on):
+    """Lies across the picture, the light at the top right. Parts: from, to, half as wide, darkest and brightest colour"""
     img = Image.new("RGBA", (16, 16))
-    dark = tuple(c // 3 for c in body)
-    lens = (240, 250, 255) if on else (96, 108, 116)
+    body = {}
     for x in range(16):
         for y in range(16):
             # Along the light from the bottom left corner, and away from its middle
+            along, off = (x + 16 - y) / math.sqrt(2), (x + y - 14) / math.sqrt(2)
+            for start, end, half, dark, bright in parts:
+                if start <= along < end and abs(off) <= half:
+                    part = max(0, 1 - abs(off / half + .35) / 1.35)
+                    body[x, y] = tuple(round(a + (b - a) * part) for a, b in zip(dark, bright))
+    end, half = parts[-1][1:3]
+    for x in range(16):
+        for y in range(16):
             along, off = (x + 16 - y) / math.sqrt(2), abs(x + y - 14) / math.sqrt(2)
-            lit = 1.12 if x + y < 14 else .82 if x + y > 14 else 1
-            head = 9.8 if wide else 10.6
-            half = 1.5 + wide * .6 if along < head else 2.3 + wide * 1.1
-            color = None
-            if 2 < along < 14.6 and off < half:
-                color = lens if along > 13.3 else band if head <= along < head + 1.3 else body
-                color = color if color is lens else tuple(min(255, int(c * lit)) for c in color)
-            elif 1.2 < along < 15.2 and off < half + .75:
-                color = dark
-            elif on and along > 15.8 and off < half + (along - 15) * .5 and (x + 2 * y) % 3:
-                color = (214, 238, 255)
-            if color:
-                img.putpixel((x, y), color + (255,))
+            if (x, y) in body:
+                img.putpixel((x, y), body[x, y] + (255,))
+            elif any(near in body for near in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+                img.putpixel((x, y), (22, 24, 28, 255) if not on or along < end else (170, 206, 236, 255))
+            elif on and along > end + 1 and off < half + (along - end) * .5 and (x + 2 * y) % 3:
+                img.putpixel((x, y), (214, 238, 255, 255))
     return img
 
 
 def flashlights(out, texture):
-    """Both flashlights: a flat picture in the inventory, a few boxes in the hand. Their light points north."""
-    texture("item/flashlight_light_on", dome((255, 255, 255), (206, 232, 255), 22))
-    texture("item/flashlight_light_off", dome((132, 146, 154), (84, 94, 102), 22))
-    for name, body, band, wide in (("flashlight", (74, 80, 86), (150, 158, 164), 0), ("strong_flashlight", (52, 54, 58), (240, 176, 28), 1)):
-        texture(f"item/{name}_body", metal((16, 16), body, 51, light=6, rust=0))
-        texture(f"item/{name}_band", metal((16, 16), band, 52, light=6, rust=0))
+    """Both flashlights: a flat picture in the inventory, a few tubes in the hand. Their light points north."""
+    silver, black, steel = ((120, 126, 134), (250, 252, 255)), ((20, 21, 24), (84, 88, 94)), ((84, 88, 94), (206, 211, 218))
+    for name, colors in (("silver", silver), ("black", black), ("steel", steel)):
+        texture(f"item/flashlight_{name}", tube_metal(*colors))
+    for state in ("off", "on"):
+        texture(f"item/flashlight_lens_{state}", zoom_lens(state == "on"))
+        texture(f"item/strong_flashlight_lens_{state}", led_array(state == "on"))
+        screen = Image.new("RGBA", (16, 16), (12, 16, 20, 255))
+        if state == "on":
+            # A charge of four bars
+            for x in range(16):
+                for y in range(4, 12):
+                    if x % 4 in (1, 2):
+                        screen.putpixel((x, y), (96, 220, 255, 255))
+        texture(f"item/strong_flashlight_screen_{state}", screen)
+
+    slim = [*round_tube(1.5, 1, 4.8, "#silver"), *round_tube(1.15, 4.8, 5.4, "#steel", "south"), *round_tube(1, 5.4, 14, "#silver", ""), *round_tube(1.15, 14, 15.2, "#silver"), *round_tube(.6, 15.2, 15.6, "#black", "south")]
+    thick = [*round_tube(5.3, 0, .9, "#steel"), *round_tube(5, .9, 4.6, "#black", "south"), *round_tube(3.8, 4.6, 8, "#black", "")]
+    for front in (5.1, 6.1, 7.1):
+        thick += round_tube(4.8, front, front + .5, "#black")
+    thick += [*round_tube(3.4, 8, 9.4, "#steel"), *round_tube(2.7, 9.4, 15.4, "#black", ""), *round_tube(3, 15.4, 16.4, "#steel")]
+    lens = lambda state: (240, 250, 255) if state == "on" else (150, 160, 168)
+    for name, shape, radius, front, grip in (("flashlight", slim, 1.3, 1, 11), ("strong_flashlight", thick, 4.8, 0, 12.4)):
+        strong = name == "strong_flashlight"
         parts = {}
         for state in ("off", "on"):
-            texture(f"item/{name}_{state}", flashlight_icon(body, band, wide, state == "on"))
+            glow = {"light_emission": 15, "shade": False} if state == "on" else {}
+            glass = (lens(state),) * 2
+            texture(f"item/{name}_{state}", flashlight_icon(
+                [(1.9, 2.9, 2.2, *steel), (2.9, 7.7, 1.5, *black), (7.7, 8.4, 2.2, *steel), (8.4, 9.1, 4.3, *black), (9.1, 9.8, 3, *black), (9.8, 12.6, 4.3, *black), (12.6, 13.3, 4.3, *steel), (13.3, 14.4, 3.6, *glass)] if strong
+                else [(2.2, 10.4, .8, *silver), (10.4, 13.7, 1.5, *silver), (13.7, 14.6, 1.5, *glass)], state == "on"))
             dump(out / f"models/item/{name}_{state}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{name}_{state}"}})
-            g, h = (1.5, 3) if wide else (1, 1.8)
-            front = 0 if wide else 2
-            head = 5 if wide else 3.5
-            light = box([8 - h + .5, 8 - h + .5, front], [8 + h - .5, 8 + h - .5, front + .5], "#light", "north", **({"light_emission": 15, "shade": False} if state == "on" else {}))
+            light = box([8 - radius, 8 - radius, front - .03], [8 + radius, 8 + radius, front - .03], "#lens", "north", **glow)
             light["faces"]["north"]["uv"] = [0, 0, 16, 16]
-            elements = [box([8 - g, 8 - g, front + head], [8 + g, 8 + g, 15], "#body"),
-                        box([8 - h, 8 - h, front + .25], [8 + h, 8 + h, front + head], "#body"),
-                        # A ring around the light
-                        box([8 - h, 8 + h - .5, front], [8 + h, 8 + h, front + .25], "#band"), box([8 - h, 8 - h, front], [8 + h, 8 - h + .5, front + .25], "#band"),
-                        box([8 - h, 8 - h + .5, front], [8 - h + .5, 8 + h - .5, front + .25], "#band"), box([8 + h - .5, 8 - h + .5, front], [8 + h, 8 + h - .5, front + .25], "#band"),
-                        box([8 - h - .1, 8 - h - .1, front + head - 1.2], [8 + h + .1, 8 + h + .1, front + head - .4], "#band"),
-                        box([7.5, 8 + g, front + head + 1.5], [8.5, 8 + g + (.2 if state == "on" else .5), front + head + 3], "#band"), light]
-            light["from"][2] = light["to"][2] = front + .24
+            textures = {"particle": "flashlight_silver", "silver": "flashlight_silver", "steel": "flashlight_steel", "black": "flashlight_black", "lens": f"{name}_lens_{state}"}
+            elements = shape + [light]
+            if state == "on":
+                # In full light, FlashlightTint makes it as dark as its surroundings.
+                elements = [{**element, "light_emission": 15, "faces": {side: {**face, "tintindex": 0} for side, face in element["faces"].items()}} for element in shape] + [light]
+            if strong:
+                textures.update(particle="flashlight_black", screen=f"{name}_screen_{state}")
+                elements.append(box([6.9, 11.3, 8.2], [9.1, 11.5, 9.2], "#black"))
+                screen = box([7.1, 11.52, 8.35], [8.9, 11.52, 9.05], "#screen", "up", **glow)
+                screen["faces"]["up"]["uv"] = [0, 0, 16, 16]
+                elements.append(screen)
             # Forward from an arm that hangs down, or along the arm that points it
-            third = {"rotation": [0 if state == "on" else 90, 0, 0], "translation": [0, 1.5, -3] if state == "on" else [0, 1, -1], "scale": [.8, .8, .8]}
+            size = .72 if strong else .85
+            reach = round((8 - grip) * size, 2)
+            third = {"rotation": [0 if state == "on" else 90, 0, 0], "translation": [0, 1.5, reach] if state == "on" else [0, 1, -1], "scale": [size] * 3}
+            first = {"rotation": [4, 6, 0], "translation": [0, 2.8, -1.5] if strong else [0, 3.4, -1.5], "scale": [.5 if strong else .7] * 3}
             dump(out / f"models/item/{name}_{state}_in_hand.json", {
                 "gui_light": "front",
-                "textures": {"particle": f"{MOD}:item/{name}_body", "body": f"{MOD}:item/{name}_body", "band": f"{MOD}:item/{name}_band", "light": f"{MOD}:item/flashlight_light_{state}"},
+                "textures": {key: f"{MOD}:item/{value}" for key, value in textures.items()},
                 "elements": elements,
-                "display": {"thirdperson_righthand": third, "thirdperson_lefthand": third,
-                            "firstperson_righthand": {"rotation": [4, 6, 0], "translation": [0, 3.4, -1.5], "scale": [.62, .62, .62]},
-                            "firstperson_lefthand": {"rotation": [4, 6, 0], "translation": [0, 3.4, -1.5], "scale": [.62, .62, .62]}}})
+                "display": {"thirdperson_righthand": third, "thirdperson_lefthand": third, "firstperson_righthand": first, "firstperson_lefthand": first}})
             parts[state] = {"type": "minecraft:select", "property": "minecraft:display_context",
                             "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": f"{MOD}:item/{name}_{state}"}}],
-                            "fallback": {"type": "minecraft:model", "model": f"{MOD}:item/{name}_{state}_in_hand"}}
+                            "fallback": {"type": "minecraft:model", "model": f"{MOD}:item/{name}_{state}_in_hand", **({"tints": [{"type": f"{MOD}:flashlight"}]} if state == "on" else {})}}
         dump(out / f"items/{name}.json", {"model": {"type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{MOD}:switched_on",
                                                     "on_true": parts["on"], "on_false": parts["off"]}})
 
