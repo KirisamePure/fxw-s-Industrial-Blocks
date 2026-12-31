@@ -569,32 +569,28 @@ def generate(out, data):
     model("conduit_item", looks, [conduit_part("up", "east", -8, 8, 0, 1.5, .75), conduit_part("up", "east", -.75, .75, 0, 1.75, 1.5)],
           display={"gui": {"rotation": [30, 45, 0], "translation": [0, 3, 0], "scale": [0.95, 0.95, 0.95]}})
 
-    # Hanging rod: a pipe with a cup at the ceiling, or up to the conduit in the block above, and a socket on the lamp
-    def rod(top, bottom, conduit):
-        parts = [box([7.5, 0, 7.5], [8.5, 16, 8.5], "#pipe", "north south west east")]
-        if conduit:
-            longer = box([7.5, 16, 7.5], [8.5, 30.6, 8.5], "#pipe", "north south west east")
-            joint = box([6, 29.8, 6], [10, 31.95, 10], "#pipe")
-            for face in longer["faces"].values():
-                face["uv"] = [7.5, 0, 8.5, 14.6]
-            for face, value in joint["faces"].items():
-                value["uv"] = [6, 6, 10, 10 if face in ("up", "down") else 8.15]
-            parts += [longer, joint]
-        elif top:
-            parts.append(box([6, 14.75, 6], [10, 16, 10], "#pipe"))
-        if bottom:
-            parts.append(box([7, 0, 7], [9, 1.5, 9], "#pipe"))
-        return parts
-
-    variants = {}
-    for bottom in (False, True):
-        for name, top, conduit in (("", False, False), ("_top", True, False), ("_conduit", True, True)):
-            name = "hanging_rod" + name + ("_bottom" if bottom else "")
-            model(name, looks, rod(top, bottom, conduit), ambientocclusion=True)
-            for state in ("true", "false") if not top else ("true",):
-                variants[f"bottom={str(bottom).lower()},conduit={str(conduit).lower() if top else state},top={str(top).lower()}"] = {"model": f"{MOD}:block/{name}"}
-    dump(out / "blockstates/hanging_rod.json", {"variants": variants})
-    model("hanging_rod_item", looks, rod(True, True, False), display={"gui": {"rotation": [30, 45, 0], "scale": [0.95, 0.95, 0.95]}})
+    # Hanging rod: a pipe with a cup at the ceiling, or up to the conduit in the block above, and a socket on the lamp.
+    # Conduits beside its upper end come to a box in place of the cup.
+    pipe = box([7.5, 0, 7.5], [8.5, 16, 8.5], "#pipe", "north south west east")
+    cup = box([6, 14.75, 6], [10, 16, 10], "#pipe")
+    socket = box([7, 0, 7], [9, 1.5, 9], "#pipe")
+    longer = box([7.5, 16, 7.5], [8.5, 30.6, 8.5], "#pipe", "north south west east")
+    joint = box([6, 29.8, 6], [10, 31.95, 10], "#pipe")
+    for face in longer["faces"].values():
+        face["uv"] = [7.5, 0, 8.5, 14.6]
+    for face, value in joint["faces"].items():
+        value["uv"] = [6, 6, 10, 10 if face in ("up", "down") else 8.15]
+    for name, elements in (("", [pipe]), ("_top", [cup]), ("_conduit", [longer, joint]), ("_bottom", [socket])):
+        model("hanging_rod" + name, looks, elements, ambientocclusion=True)
+    sides = ("north", "east", "south", "west")
+    dump(out / "blockstates/hanging_rod.json", {"multipart": [
+        {"apply": {"model": f"{MOD}:block/hanging_rod"}},
+        {"when": {"bottom": "true"}, "apply": {"model": f"{MOD}:block/hanging_rod_bottom"}},
+        {"when": {"top": "true", "conduit": "true"}, "apply": {"model": f"{MOD}:block/hanging_rod_conduit"}},
+        {"when": {"top": "true", "conduit": "false", **{side: "false" for side in sides}}, "apply": {"model": f"{MOD}:block/hanging_rod_top"}},
+        {"when": {"OR": [{side: "true"} for side in sides]}, "apply": {"model": f"{MOD}:block/conduit_ceiling_box"}},
+        *({"when": {side: "true"}, "apply": {"model": f"{MOD}:block/conduit_ceiling_{side}_pipe"}} for side in sides)]})
+    model("hanging_rod_item", looks, [pipe, cup, socket], display={"gui": {"rotation": [30, 45, 0], "scale": [0.95, 0.95, 0.95]}})
 
     # Light switch: a square plate with a rocker, pressed in on one half, and a small light that shows whether it is on
     texture("block/lighting/switch_plate", metal((16, 16), (240, 240, 236), 51, 0, 0, 1))

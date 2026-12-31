@@ -1,5 +1,10 @@
 package com.kirisamepure.fxwsindustrialblocks.lighting;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+
+import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,11 +16,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -30,11 +39,19 @@ public final class HangingRodBlock extends Block {
 	public static final BooleanProperty BOTTOM = BlockStateProperties.BOTTOM;
 	/** Whether it hangs on a conduit on the ceiling, one block higher. It reaches up to that. */
 	public static final BooleanProperty CONDUIT = BooleanProperty.create("conduit");
-	private static final VoxelShape SHAPE = box(7, 0, 7, 9, 16, 9);
+	/** The sides on which a conduit on the ceiling comes to its upper end. */
+	public static final Map<Direction, BooleanProperty> ARMS = Maps.filterKeys(PipeBlock.PROPERTY_BY_DIRECTION, Direction.Plane.HORIZONTAL::test);
+
+	private final Function<BlockState, VoxelShape> shapes;
 
 	public HangingRodBlock(Properties properties) {
 		super(properties);
-		registerDefaultState(stateDefinition.any().setValue(TOP, true).setValue(BOTTOM, true).setValue(CONDUIT, false));
+		BlockState state = stateDefinition.any().setValue(TOP, true).setValue(BOTTOM, true).setValue(CONDUIT, false);
+		for (BooleanProperty arm : ARMS.values()) {
+			state = state.setValue(arm, false);
+		}
+		registerDefaultState(state);
+		shapes = getShapeForEachState(HangingRodBlock::shape);
 	}
 
 	@Override
@@ -45,6 +62,7 @@ public final class HangingRodBlock extends Block {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(TOP, BOTTOM, CONDUIT);
+		ARMS.values().forEach(builder::add);
 	}
 
 	@Override
@@ -57,10 +75,26 @@ public final class HangingRodBlock extends Block {
 		return connect(state, level, pos);
 	}
 
-	private BlockState connect(BlockState state, BlockGetter level, BlockPos pos) {
-		BlockState above = level.getBlockState(pos.above());
-		return state.setValue(TOP, !above.is(this)).setValue(BOTTOM, !level.getBlockState(pos.below()).is(this))
-				.setValue(CONDUIT, above.getBlock() instanceof ConduitBlock && above.getValue(ConduitBlock.FACING) == Direction.DOWN);
+	private BlockState connect(BlockState state, LevelReader level, BlockPos pos) {
+		state = state.setValue(TOP, !level.getBlockState(pos.above()).is(this)).setValue(BOTTOM, !level.getBlockState(pos.below()).is(this))
+				.setValue(CONDUIT, isOnCeiling(level.getBlockState(pos.above())));
+		return meet(state, level, pos);
+	}
+
+	/** With arms to all conduits beside its upper end. */
+	static BlockState meet(BlockState state, LevelReader level, BlockPos pos) {
+		boolean met = isMetOnCeiling(state);
+		for (Map.Entry<Direction, BooleanProperty> arm : ARMS.entrySet()) {
+			BlockPos next = pos.relative(arm.getKey());
+			if (level.hasChunkAt(next)) {
+				state = state.setValue(arm.getValue(), met && isOnCeiling(level.getBlockState(next)));
+			}
+		}
+		return state;
+	}
+
+	private static boolean isOnCeiling(BlockState state) {
+		return state.getBlock() instanceof ConduitBlock && state.getValue(ConduitBlock.FACING) == Direction.DOWN;
 	}
 
 	/** Whether a conduit beside it on the ceiling meets its upper end. */
@@ -80,6 +114,34 @@ public final class HangingRodBlock extends Block {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPE;
+		return shapes.apply(state);
+	}
+
+	private static VoxelShape shape(BlockState state) {
+		VoxelShape shape = box(7, 0, 7, 9, 16, 9);
+		for (Map.Entry<Direction, BooleanProperty> arm : ARMS.entrySet()) {
+			if (state.getValue(arm.getValue())) {
+				shape = Shapes.or(shape, ConduitBlock.part(Direction.DOWN, arm.getKey(), 0, 8, 0, 1.5, 0.75));
+			}
+		}
+		return shape;
+	}
+
+	@Override
+	protected BlockState rotate(BlockState state, Rotation rotation) {
+		return turn(state, rotation::rotate);
+	}
+
+	@Override
+	protected BlockState mirror(BlockState state, Mirror mirror) {
+		return turn(state, mirror::mirror);
+	}
+
+	private static BlockState turn(BlockState state, UnaryOperator<Direction> turn) {
+		BlockState turned = state;
+		for (Map.Entry<Direction, BooleanProperty> arm : ARMS.entrySet()) {
+			turned = turned.setValue(ARMS.get(turn.apply(arm.getKey())), state.getValue(arm.getValue()));
+		}
+		return turned;
 	}
 }

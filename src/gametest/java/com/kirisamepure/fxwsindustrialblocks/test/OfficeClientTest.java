@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Panel lights and the conduits between lamps, in an office at night. */
@@ -72,6 +73,8 @@ public final class OfficeClientTest implements FabricClientGameTest {
 		use(context, world, "0.5 -57 5.5 180 0", "0.5 -53.2 2.5625");
 		context.waitTicks(5);
 		arms(world, rod.south(), Direction.DOWN, ConduitArm.PIPE, ConduitArm.NONE, ConduitArm.PIPE, ConduitArm.NONE);
+		rod(world, rod, true, false, false, Direction.SOUTH);
+		check(state(world, rod).rotate(Rotation.CLOCKWISE_90).getValue(HangingRodBlock.ARMS.get(Direction.WEST)), "turned rod");
 		use(context, world, "0.5 -57 5.5 180 0", "0.5 -54.7 2.5625");
 		context.waitTicks(5);
 		check(state(world, rod.below(2)).is(LightingBlocks.CONDUIT) && state(world, rod.below(2)).getValue(ConduitBlock.FACING) == Direction.DOWN, "conduit below a rod: " + state(world, rod.below(2)));
@@ -91,7 +94,19 @@ public final class OfficeClientTest implements FabricClientGameTest {
 		rod(world, new BlockPos(-1, -54, -3), true, false, false);
 		rod(world, new BlockPos(0, -55, -3), false, true, false);
 		arms(world, new BlockPos(-4, -54, -8), Direction.DOWN, ConduitArm.PIPE, ConduitArm.NONE, ConduitArm.PIPE, ConduitArm.NONE);
+		rod(world, new BlockPos(-4, -54, -9), true, true, false, Direction.SOUTH);
+		rod(world, new BlockPos(-4, -54, -5), true, true, false, Direction.NORTH);
+		// Like one from an older version: it does not know the conduit beside it until its lamp is looked at again.
+		BlockPos old = new BlockPos(-4, -54, -5);
+		world.getServer().runOnServer(server -> server.overworld().setBlock(old, LightingBlocks.HANGING_ROD.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+		context.waitTicks(3);
+		rod(world, old, true, true, false, Direction.NORTH);
+		// A row on two rods, wired from the side and between them
+		run(world, "fill -1 -54 4 1 -54 4 " + MOD + "hanging_rod", "fill -1 -55 4 1 -55 4 " + MOD + "led_tube_light", "fill -3 -54 4 -2 -54 4 " + MOD + "conduit", "setblock 0 -54 4 " + MOD + "conduit");
+		rod(world, new BlockPos(-1, -54, 4), true, true, false, Direction.WEST, Direction.EAST);
+		rod(world, new BlockPos(1, -54, 4), true, true, false, Direction.WEST);
 		context.waitTicks(60);
+		shot(context, world, "hanging-wired", "0.2 -57.2 1.6 10 -35");
 		shot(context, world, "hanging-room", "0.5 -59.5 7 180 -14");
 		shot(context, world, "hanging-tube", "-1.8 -56.8 -3.2 140 -25");
 		shot(context, world, "hanging-panel", "2 -56.8 3.2 235 -25");
@@ -101,10 +116,13 @@ public final class OfficeClientTest implements FabricClientGameTest {
 		context.takeScreenshot("hanging-item");
 	}
 
-	private static void rod(TestSingleplayerContext world, BlockPos pos, boolean top, boolean bottom, boolean conduit) {
+	private static void rod(TestSingleplayerContext world, BlockPos pos, boolean top, boolean bottom, boolean conduit, Direction... arms) {
 		BlockState state = state(world, pos);
-		check(state.equals(LightingBlocks.HANGING_ROD.defaultBlockState().setValue(HangingRodBlock.TOP, top).setValue(HangingRodBlock.BOTTOM, bottom)
-				.setValue(HangingRodBlock.CONDUIT, conduit)), "rod at " + at(pos) + ": " + state);
+		BlockState wanted = LightingBlocks.HANGING_ROD.defaultBlockState().setValue(HangingRodBlock.TOP, top).setValue(HangingRodBlock.BOTTOM, bottom).setValue(HangingRodBlock.CONDUIT, conduit);
+		for (Direction arm : arms) {
+			wanted = wanted.setValue(HangingRodBlock.ARMS.get(arm), true);
+		}
+		check(state.equals(wanted), "rod at " + at(pos) + ": " + state);
 	}
 
 	private static void byHand(ClientGameTestContext context, TestSingleplayerContext world) {

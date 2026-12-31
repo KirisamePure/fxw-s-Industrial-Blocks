@@ -1,28 +1,92 @@
 {
-  "variants": {
-    "bottom=false,conduit=true,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod"
+  "multipart": [
+    {
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/hanging_rod"
+      }
     },
-    "bottom=false,conduit=false,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod"
+    {
+      "when": {
+        "bottom": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/hanging_rod_bottom"
+      }
     },
-    "bottom=false,conduit=false,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_top"
+    {
+      "when": {
+        "top": "true",
+        "conduit": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/hanging_rod_conduit"
+      }
     },
-    "bottom=false,conduit=true,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_conduit"
+    {
+      "when": {
+        "top": "true",
+        "conduit": "false",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/hanging_rod_top"
+      }
     },
-    "bottom=true,conduit=true,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_bottom"
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true"
+          },
+          {
+            "east": "true"
+          },
+          {
+            "south": "true"
+          },
+          {
+            "west": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_box"
+      }
     },
-    "bottom=true,conduit=false,top=false": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_bottom"
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_north_pipe"
+      }
     },
-    "bottom=true,conduit=false,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_top_bottom"
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_east_pipe"
+      }
     },
-    "bottom=true,conduit=true,top=true": {
-      "model": "fxw-s-industrial-blocks:block/hanging_rod_conduit_bottom"
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_south_pipe"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "fxw-s-industrial-blocks:block/conduit_ceiling_west_pipe"
+      }
     }
-  }
+  ]
 }

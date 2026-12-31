@@ -29,7 +29,7 @@ final class Circuits {
 	private static final Map<ServerLevel, LongOpenHashSet> CHANGED = new HashMap<>();
 
 	/** @param whole whether all of it is loaded */
-	private record Circuit(List<BlockPos> lamps, List<BlockPos> switches, boolean whole) {
+	private record Circuit(List<BlockPos> lamps, List<BlockPos> switches, List<BlockPos> rods, boolean whole) {
 	}
 
 	private Circuits() {
@@ -74,6 +74,14 @@ final class Circuits {
 			return;
 		}
 		Circuit circuit = find(level, start, seen);
+		// Those from before version 1.0.20 do not know the conduits beside them.
+		for (BlockPos pos : circuit.rods) {
+			BlockState state = level.getBlockState(pos);
+			BlockState met = HangingRodBlock.meet(state, level, pos);
+			if (met != state) {
+				level.setBlock(pos, met, Block.UPDATE_CLIENTS);
+			}
+		}
 		boolean on = true;
 		long last = -1;
 		for (BlockPos pos : circuit.switches) {
@@ -110,6 +118,7 @@ final class Circuits {
 	private static Circuit find(ServerLevel level, BlockPos start, LongOpenHashSet seen) {
 		List<BlockPos> lamps = new ArrayList<>();
 		List<BlockPos> switches = new ArrayList<>();
+		List<BlockPos> rods = new ArrayList<>();
 		boolean whole = true;
 		int count = 1;
 		LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
@@ -122,6 +131,8 @@ final class Circuits {
 				lamps.add(pos);
 			} else if (state.getBlock() instanceof SwitchBlock) {
 				switches.add(pos);
+			} else if (state.getBlock() instanceof HangingRodBlock) {
+				rods.add(pos);
 			}
 			for (Direction side : SIDES) {
 				BlockPos next = pos.relative(side);
@@ -145,7 +156,7 @@ final class Circuits {
 				queue.enqueue(next.asLong());
 			}
 		}
-		return new Circuit(lamps, switches, whole);
+		return new Circuit(lamps, switches, rods, whole);
 	}
 
 	private static boolean isPart(BlockState state) {
