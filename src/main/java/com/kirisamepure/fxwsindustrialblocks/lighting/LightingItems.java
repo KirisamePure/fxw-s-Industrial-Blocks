@@ -15,7 +15,7 @@ public final class LightingItems {
 	public static final DataComponentType<Unit> SWITCHED_ON = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, IndustrialBlocks.id("switched_on"),
 			DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC).build());
 	public static final FlashlightItem FLASHLIGHT = register("flashlight", 40, 25);
-	public static final FlashlightItem STRONG_FLASHLIGHT = register("strong_flashlight", 192, 42);
+	public static final FlashlightItem STRONG_FLASHLIGHT = register("strong_flashlight", 192, 50);
 
 	private LightingItems() {
 	}

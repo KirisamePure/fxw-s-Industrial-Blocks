@@ -328,7 +328,7 @@ def flashlights(out, texture):
             size = .72 if strong else .85
             reach = round((8 - grip) * size, 2)
             third = {"rotation": [0 if state == "on" else 90, 0, 0], "translation": [0, 1.5, reach] if state == "on" else [0, 1, -1], "scale": [size] * 3}
-            first = {"rotation": [4, 6, 0], "translation": [0, 2.8, -1.5] if strong else [0, 3.4, -1.5], "scale": [.5 if strong else .7] * 3}
+            first = {"rotation": [4, 6, 0], "translation": [0, 2.2, 3] if strong else [0, 3.4, 4], "scale": [.45 if strong else .7] * 3}
             dump(out / f"models/item/{name}_{state}_in_hand.json", {
                 "gui_light": "front",
                 "textures": {key: f"{MOD}:item/{value}" for key, value in textures.items()},

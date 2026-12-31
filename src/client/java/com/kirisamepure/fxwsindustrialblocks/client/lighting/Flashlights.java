@@ -32,6 +32,7 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -218,6 +219,12 @@ public final class Flashlights {
 	/** Number of surfaces that are ready to be lit, for tests. */
 	public int surfaces() {
 		return meshes.quads();
+	}
+
+	/** How much of one side of a block is lit, for tests. */
+	public static double litArea(ClientLevel level, BlockPos pos, Direction side) {
+		return BlockQuads.uncovered(level, pos, new HashMap<>()).stream().filter(quad -> quad.side() == side)
+				.mapToDouble(quad -> quad.corners()[2].subtract(quad.corners()[0]).cross(quad.corners()[3].subtract(quad.corners()[1])).length() / 2).sum();
 	}
 
 	/** Whether surfaces are still being made, for tests. */

@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -317,13 +318,14 @@ public final class MovingLights {
 		List<Quad> quads = new ArrayList<>();
 		List<Integer> sky = new ArrayList<>();
 		Set<BlockPos> whole = new HashSet<>();
+		Map<BlockPos, List<Quad>> known = new HashMap<>();
 		for (Face face : faces) {
 			boolean cube = face.box == LightTracer.CUBE && level.getBlockState(face.pos).canOcclude();
 			if (!cube && !whole.add(face.pos)) {
 				continue;
 			}
 			int light = level.getBrightness(LightLayer.SKY, face.pos.relative(face.side));
-			for (Quad quad : BlockQuads.of(level, face.pos, true)) {
+			for (Quad quad : BlockQuads.uncovered(level, face.pos, known)) {
 				if (cube ? quad.side() == face.side : quad.corners()[0].subtract(shape.origin).dot(quad.normal()) < 0) {
 					quads.add(quad);
 					sky.add(light);

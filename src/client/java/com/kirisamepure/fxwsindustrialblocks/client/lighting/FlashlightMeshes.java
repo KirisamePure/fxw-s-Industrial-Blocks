@@ -233,6 +233,7 @@ final class FlashlightMeshes {
 	private static ByteBuffer make(ClientLevel level, SectionPos at, BlockPos origin) {
 		List<Quad> quads = new ArrayList<>();
 		List<Integer> sky = new ArrayList<>();
+		Map<BlockPos, List<Quad>> known = new HashMap<>();
 		if (level.hasChunk(at.x(), at.z())) {
 			LevelChunk chunk = level.getChunk(at.x(), at.z());
 			LevelChunkSection section = chunk.getSection(level.getSectionIndexFromSectionY(at.y()));
@@ -241,7 +242,7 @@ final class FlashlightMeshes {
 					BlockState state = section.getBlockState(i & 15, i >> 8, i >> 4 & 15);
 					if (state.getRenderShape() == RenderShape.MODEL && !ClearBlocks.isClear(state)) {
 						BlockPos pos = new BlockPos(at.minBlockX() + (i & 15), at.minBlockY() + (i >> 8), at.minBlockZ() + (i >> 4 & 15));
-						add(level, pos, state, quads, sky);
+						add(level, pos, state, quads, sky, known);
 					}
 				}
 			}
@@ -261,7 +262,7 @@ final class FlashlightMeshes {
 		return data.flip();
 	}
 
-	private static void add(ClientLevel level, BlockPos pos, BlockState state, List<Quad> quads, List<Integer> sky) {
+	private static void add(ClientLevel level, BlockPos pos, BlockState state, List<Quad> quads, List<Integer> sky, Map<BlockPos, List<Quad>> known) {
 		if (state.isSolidRender()) {
 			boolean buried = true;
 			for (Direction side : Direction.values()) {
@@ -272,7 +273,7 @@ final class FlashlightMeshes {
 			}
 		}
 		boolean leaves = state.getBlock() instanceof LeavesBlock;
-		for (Quad quad : BlockQuads.of(level, pos, true)) {
+		for (Quad quad : BlockQuads.uncovered(level, pos, known)) {
 			// The inside of a tree is hardly seen, but has most of its faces.
 			if (!leaves || !(level.getBlockState(pos.relative(quad.side())).getBlock() instanceof LeavesBlock)) {
 				quads.add(quad);

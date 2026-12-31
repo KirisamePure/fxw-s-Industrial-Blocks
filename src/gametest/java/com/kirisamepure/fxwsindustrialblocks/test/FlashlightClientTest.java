@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.CameraType;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +34,7 @@ public final class FlashlightClientTest implements FabricClientGameTest {
 			run(world, "tp @a 0.5 -60 1.5 180 6");
 			toggling(context, world);
 			tunnel(context, world);
+			covered(context, world);
 			held(context, world);
 			outside(context, world);
 		}
@@ -106,6 +109,20 @@ public final class FlashlightClientTest implements FabricClientGameTest {
 		run(world, "tp @a 0.5 -60 1.5 180 6", "item replace entity @a weapon.mainhand with " + MOD + "strong_flashlight[" + MOD + "switched_on={}]");
 		ready(context);
 		context.takeScreenshot("flashlight-strong-tunnel");
+	}
+
+	/** Parts of a block that another one hides are not lit: they would show as bright lines along its edges. */
+	private static void covered(ClientGameTestContext context, TestSingleplayerContext world) {
+		String[] blocks = {"air", "glass", "oak_fence", "stone_slab", "stone_slab[type=double]", "stone_stairs[facing=east]", "stone_stairs[facing=west]", "stone_stairs[facing=north]"};
+		// The fence reaches the block with two thin rails.
+		double[] lit = {1, 1, 1 - 12 / 256.0, 0.5, 0, 0, 0.5, 0.25};
+		for (int i = 0; i < blocks.length; i++) {
+			run(world, "setblock -1 -57 -4 stone", "setblock -2 -57 -4 " + blocks[i]);
+			context.waitTicks(3);
+			double area = context.computeOnClient(client -> Flashlights.litArea(client.level, new BlockPos(-1, -57, -4), Direction.WEST));
+			check(Math.abs(area - lit[i]) < 0.001, area + " of a side is lit next to " + blocks[i]);
+		}
+		run(world, "setblock -1 -57 -4 air", "setblock -2 -57 -4 air");
 	}
 
 	/** Seen from outside: the arm points the light, and the light casts shadows. */
